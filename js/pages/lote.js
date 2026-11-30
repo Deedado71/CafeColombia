@@ -1,6 +1,6 @@
 import { montar } from '../layout.js';
 import { $, h, clear, fmt, aviso, hashId, hoy } from '../util.js';
-import { cargar, guardar, normalizarLote, FERMENTACIONES, SECADOS } from '../store.js';
+import { cargar, guardar, normalizarLote, FERMENTACIONES, SECADOS, INOCULACIONES } from '../store.js';
 import { VARIEDADES, PROCESOS, TUESTES, ATRIBUTOS, CANALES, NOMBRE_CANAL, FAMILIAS, perfilLote, dominante, indiceGusto, etapasHechas, ETAPAS, alertas, BASE_MEDIDA } from '../model.js';
 import { campoNum, campoTexto, campoSelect, val } from '../forms.js';
 import { barrasFamilias } from '../charts.js';
@@ -23,6 +23,8 @@ $('#g-id').append(
   campoSelect('l-proceso', 'Proceso de beneficio', PROCESOS, l.proceso || PROCESOS[0]),
   campoTexto('l-cosecha', 'Fecha de cosecha', { valor: l.fechaCosecha || hoy(), tipo: 'date', max: 10 }),
   campoNum('l-kg', 'Kilos de cereza', { min: 0, max: 100000, valor: l.kgCereza }),
+  campoSelect('l-inoculacion', 'Biofertilización del lote', INOCULACIONES, l.inoculacion || ''),
+  campoTexto('l-cepa', 'Cepa o producto (opcional)', { valor: l.cepa, max: 60, placeholder: 'Azospirillum, consorcio nativo…' }),
 );
 $('#g-fer').append(
   campoSelect('fe-tipo', 'Tipo', FERMENTACIONES, l.fermentacion.tipo || ''),
@@ -58,7 +60,7 @@ $('#l-notas').value = l.notas || '';
 function leerForm() {
   return {
     id: loteId,
-    codigo: val('l-codigo'), fincaId: val('l-finca'), variedad: val('l-variedad'), proceso: val('l-proceso'), fechaCosecha: val('l-cosecha'), kgCereza: val('l-kg'),
+    codigo: val('l-codigo'), fincaId: val('l-finca'), variedad: val('l-variedad'), proceso: val('l-proceso'), fechaCosecha: val('l-cosecha'), kgCereza: val('l-kg'), inoculacion: val('l-inoculacion'), cepa: val('l-cepa'),
     fermentacion: { tipo: val('fe-tipo'), horas: val('fe-horas'), temp: val('fe-temp'), ph: val('fe-ph') },
     secado: { metodo: val('se-metodo'), dias: val('se-dias'), temp: val('se-temp'), humedad: val('se-humedad') },
     tueste: { nivel: val('tu-nivel'), fecha: val('tu-fecha') },

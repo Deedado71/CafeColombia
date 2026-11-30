@@ -3,8 +3,8 @@ import { h, s, $ } from './util.js';
 import { leerSesion, INACTIVIDAD_MS } from './session.js';
 import { salir } from './auth.js';
 
-const PUBLICAS = [['index.html', 'Inicio'], ['evidencia.html', 'Evidencia'], ['instrumentos.html', 'Instrumentos'], ['acerca.html', 'Acerca']];
-const PRIVADAS = [['panel.html', 'Mi panel'], ['fincas.html', 'Fincas'], ['lotes.html', 'Lotes'], ['prediccion.html', 'Predicción'], ['rueda.html', 'Rueda'], ['recomendaciones.html', 'Guía'], ['evidencia.html', 'Evidencia'], ['instrumentos.html', 'Instrumentos'], ['ajustes.html', 'Cuenta']];
+const PUBLICAS = [['index.html', 'Inicio'], ['experiencias.html', 'Experiencias'], ['evidencia.html', 'Evidencia'], ['instrumentos.html', 'Instrumentos'], ['acerca.html', 'Acerca']];
+const PRIVADAS = [['panel.html', 'Panel'], ['fincas.html', 'Fincas'], ['lotes.html', 'Lotes'], ['prediccion.html', 'Predicción'], ['rueda.html', 'Rueda'], ['experiencias.html', 'Experiencias'], ['recomendaciones.html', 'Guía'], ['evidencia.html', 'Evidencia'], ['ajustes.html', 'Cuenta']];
 
 // Protección contra clickjacking en el sitio publicado (GitHub Pages no permite cabeceras propias).
 if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
@@ -30,7 +30,7 @@ export async function montar({ privada = false } = {}) {
       : h('a', { href: 'cuenta.html', 'aria-current': actual === 'cuenta.html' ? 'page' : null, text: 'Ingresar' }));
   const top = h('header', { class: 'top' }, h('div', { class: 'top-in' },
     h('a', { class: 'brand', href: sesion ? 'panel.html' : 'index.html' }, logo(), 'CaféHuila'),
-    sesion ? h('span', { class: 'who', text: '@' + sesion.usuario }) : null,
+    sesion ? h('span', { class: 'who', title: 'Sesión abierta', text: '@' + sesion.usuario }) : null,
     nav));
   document.body.prepend(top);
 

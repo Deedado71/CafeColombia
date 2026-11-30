@@ -148,6 +148,11 @@ PAGINAS = {
         <div class="field"><label for="f-sombra">Sombra (%)</label><input id="f-sombra" type="number" min="0" max="100" step="1" inputmode="numeric"></div>
         <div class="field"><label for="f-exposicion">Exposición de la ladera</label><select id="f-exposicion"></select></div>
         <div class="field"><label for="f-suelo">Suelo</label><select id="f-suelo"></select></div>
+        <div class="field"><label for="f-arbolSombra">Árbol de sombra</label><select id="f-arbolSombra"></select></div>
+        <div class="field"><label for="f-cobertura">Cobertura entre calles</label><select id="f-cobertura"></select></div>
+        <div class="field"><label for="f-sueloFecha">Último análisis de suelo</label><input id="f-sueloFecha" type="date"></div>
+        <div class="field"><label for="f-sueloPh">pH del suelo</label><input id="f-sueloPh" type="number" min="3" max="9" step="0.1" inputmode="decimal"></div>
+        <div class="field"><label for="f-sueloMO">Materia orgánica (%)</label><input id="f-sueloMO" type="number" min="0" max="60" step="0.1" inputmode="decimal"></div>
       </div>
       <div class="field"><label for="f-notas">Notas</label><textarea id="f-notas" maxlength="500"></textarea></div>
       <div class="row"><button class="btn" type="submit">Guardar finca</button><button class="btn ghost hidden" type="button" id="btn-cancelar">Cancelar edición</button></div>
@@ -238,12 +243,90 @@ PAGINAS = {
     <div class="card"><h2>Para sus lotes</h2><div id="personales"></div></div>
     <div class="card"><h2>Guía por etapa</h2><div id="guia"></div><p class="muted">Reglas resumidas de la literatura revisada en el proyecto. Consulte la página Acerca para las referencias.</p></div>
   </div>
+  <div class="card mt" id="suelo">
+    <div class="row spread"><h2>Proyección: el suelo como primer eslabón de la taza</h2><span class="tag prop">Proyección, sin validar en Pitalito</span></div>
+    <p>Si la materia prima determina el perfil, la nutrición del cafeto es el primer eslabón que se puede medir. Esta ruta reúne bacterias fijadoras de nitrógeno, árboles de sombra y coberturas leguminosas. Complementa la fertilización según el análisis de suelo; no la reemplaza.</p>
+    <ol class="ruta">
+      <li><b>Análisis de suelo primero.</b> En un Andisol de Costa Rica el rendimiento respondió a la textura y al fósforo del suelo, no a la estrategia de fertilización nitrogenada (Giraldo-Sanclemente 2025). Sin análisis, cualquier receta es a ciegas: pídalo cada año y registre la fecha, el pH y la materia orgánica en su finca.</li>
+      <li><b>Bacterias fijadoras de nitrógeno.</b> El café ya hospeda fijadoras naturales, como <i>Gluconacetobacter diazotrophicus</i> (Jiménez-Salgado 1997): inocular refuerza una asociación que existe. En vivero, <i>Azospirillum</i> con micorriza (<i>Glomus</i>) y <i>Azotobacter</i> dio las mejores plántulas (Adriano Anaya 2011). En campo, <i>Azospirillum brasilense</i> a 6 L/ha junto con la fertilización según análisis llegó a 1.118,75 kg/ha de café oro, 4,29 veces el testigo (Santana-Aragone 2017). Las cepas nativas de la rizosfera del café pueden fijar nitrógeno, producir auxinas y solubilizar fosfato (Alcarraz Curi 2019).</li>
+      <li><b>Árbol de sombra fijador.</b> El cámbulo o chachafruto (<i>Erythrina</i>) nodula con <i>Bradyrhizobium</i> y sus hojas tienen de 4,1 a 4,9 % de nitrógeno: cada poda es abono verde (Farfán-Valencia 2016, Cenicafé). La poda y la descomposición de sus residuos son la vía principal por la que el nitrógeno fijado llega al cafeto (Van den Meersche 2019).</li>
+      <li><b>Cobertura leguminosa entre calles.</b> <i>Mucuna pruriens</i> con <i>Millettia dura</i> bajo café subió el rendimiento del cuarto ciclo en 54 % y el beneficio bruto en 86 % frente al control (Tibasiima 2023).</li>
+      <li><b>Verificación en la taza.</b> En la Amazonía peruana, los sistemas mixto y con <i>Erythrina edulis</i> alcanzaron 82,86 y 82,64 puntos, los más altos de los evaluados (Oliva 2024), y la sombra alarga la maduración del fruto, con más acidez y menos amargor (Vaast 2005). Todavía no hay un estudio que una la inoculación con el perfil de la taza: registre un lote piloto con y sin inoculación, y con y sin sombra, y compare su rueda, su cata y sus experiencias.</li>
+    </ol>
+  </div>
+</main>
+"""),
+    'experiencias': ('Experiencias', 'experiencias', """
+<main>
+  <h1>Experiencias: el café contado por quien lo cultiva, lo cata y lo toma</h1>
+  <p class="lead">Un café no es solo un conjunto de sabores. Aquí cada café y cada marca reúne lo que dijeron quienes lo probaron: la palabra que les vino, el recuerdo que les trajo, si les gustó y si lo comprarían. Las primeras voces son las del panel RATA de Pitalito; caficultores, expertos y consumidores pueden sumar las suyas.</p>
+  <div id="estado"></div>
+
+  <section id="vista-catalogo" class="stack">
+    <div class="kpis" id="kpis"></div>
+    <div class="card"><h2>Cafés y marcas</h2><div class="features" id="cafes"></div></div>
+    <div class="card hidden" id="caja-ingresar"><h2>Cuente su experiencia</h2><p>Para dejar un comentario sobre un café o registrar una marca, <a href="cuenta.html#crear">cree una cuenta</a> o <a href="cuenta.html#ingresar">ingrese</a>. Sus registros se guardan cifrados en este dispositivo.</p></div>
+    <form class="card stack hidden" id="form-cafe" novalidate>
+      <h2>Agregar un café o una marca</h2>
+      <div class="form-grid">
+        <div class="field"><label for="c-nombre">Nombre del café</label><input id="c-nombre" maxlength="80" required></div>
+        <div class="field"><label for="c-marca">Marca</label><input id="c-marca" maxlength="60"></div>
+        <div class="field"><label for="c-origen">Origen (finca, vereda, municipio)</label><input id="c-origen" maxlength="80"></div>
+        <div class="field"><label for="c-variedad">Variedad</label><input id="c-variedad" maxlength="40"></div>
+        <div class="field"><label for="c-proceso">Proceso</label><input id="c-proceso" maxlength="40"></div>
+        <div class="field"><label for="c-tostador">Tostador</label><input id="c-tostador" maxlength="60"></div>
+        <div class="field"><label for="c-lote">Uno de mis lotes (opcional)</label><select id="c-lote"></select></div>
+      </div>
+      <div class="row"><button class="btn" type="submit">Agregar café</button></div>
+    </form>
+  </section>
+
+  <section id="vista-cafe" class="stack hidden">
+    <p><a href="experiencias.html#todos">← Todos los cafés</a></p>
+    <h2 id="cafe-nombre" class="titulo-cafe"></h2>
+    <p class="muted" id="cafe-meta"></p>
+    <div class="kpis" id="cafe-kpis"></div>
+    <div class="grid-2">
+      <div class="card"><h3>Palabras más repetidas</h3><div class="chips" id="cafe-palabras"></div></div>
+      <div class="card"><h3>Gusto por voz</h3><div class="bars" id="cafe-voces-gusto"></div></div>
+    </div>
+    <div class="card">
+      <div class="row spread"><h3>Voces</h3><div class="tabs" role="group" aria-label="Filtrar por voz" id="filtro"></div></div>
+      <div class="voces" id="voces"></div>
+    </div>
+    <form class="card stack hidden" id="form-exp" novalidate>
+      <h3>Contar una experiencia con este café</h3>
+      <p class="muted">Basado en la plantilla de registro de la rueda. No escriba datos personales: el recuerdo puede ser un lugar, un momento o una persona sin nombre.</p>
+      <div class="form-grid">
+        <div class="field"><label for="e-rol">Quién lo cuenta</label><select id="e-rol"></select></div>
+        <div class="field"><label for="e-alias">Nombre o seudónimo (opcional)</label><input id="e-alias" maxlength="40"></div>
+        <div class="field"><label for="e-palabra">Una palabra para este café</label><input id="e-palabra" maxlength="40"></div>
+        <div class="field"><label for="e-analogo">¿A qué se parece?</label><input id="e-analogo" maxlength="80" placeholder="panela, mora, la greca de la abuela"></div>
+        <div class="field"><label for="e-familia">Familia que sugiere</label><select id="e-familia"></select></div>
+        <div class="field"><label for="e-donde">¿Dónde lo probó?</label><input id="e-donde" maxlength="80" placeholder="vereda, finca, ciudad"></div>
+        <div class="field"><label for="e-intensidad">Intensidad (0 a 10)</label><input id="e-intensidad" type="number" min="0" max="10" step="1" inputmode="numeric"></div>
+        <div class="field"><label for="e-gusto">¿Cuánto le gustó? (1 a 9)</label><input id="e-gusto" type="number" min="1" max="9" step="1" inputmode="numeric"></div>
+        <div class="field"><label for="e-compraria">¿Lo compraría?</label><select id="e-compraria"></select></div>
+      </div>
+      <div class="field"><label for="e-recuerdo">Recuerdo o momento que le trae</label><textarea id="e-recuerdo" maxlength="300" rows="3"></textarea></div>
+      <label class="check"><input type="checkbox" id="e-modo"> Modo cata: varias personas registran en este dispositivo, una tras otra</label>
+      <div class="row"><button class="btn" type="submit">Guardar experiencia</button></div>
+    </form>
+  </section>
+
+  <div class="card hidden mt" id="caja-exportar">
+    <h2>Llevar los registros a la rueda</h2>
+    <p>Descargue sus experiencias en el formato de la plantilla de registro de la rueda de Pitalito, para sumarlas a la categoría de esencia colombiana.</p>
+    <button class="btn ghost" type="button" id="btn-csv">Descargar mis registros (CSV)</button>
+  </div>
+  <p class="muted small">Voces del panel: 41 participantes (21 catadores básicos y 20 consumidores), 23 a 25 de octubre de 2026. Las palabras y los recuerdos están tal como se escribieron; solo se pasaron a minúsculas. Los registros de cada cuenta se guardan solo en este dispositivo; compartirlos entre dispositivos requiere un servidor.</p>
 </main>
 """),
     'evidencia': ('Evidencia', 'evidencia', """
 <main>
   <h1>Qué tan bien leen los instrumentos a un panel de café</h1>
   <p>Metaanálisis multisensorial del proyecto: 7 estudios con datos para combinar y un mapa de 23 estudios por sentido. En gusto y olfato los instrumentos predicen al panel con r ≈ 0,86–0,88; en vista, tacto y oído casi nunca se comparan contra un panel.</p>
+  <p><a class="btn ghost" href="instrumentos.html">Instrumentos por sentido: lo medido y lo que falta</a></p>
   <div class="kpis">
     <div class="kpi"><b>0,86</b><span>gusto · IC 0,82–0,89 · I² = 0 %</span></div>
     <div class="kpi"><b>0,88</b><span>olfato · IC 0,78–0,94 · I² = 81 %</span></div>
@@ -432,6 +515,8 @@ PAGINAS = {
     <div class="card">
       <h2>Referencias de las recomendaciones</h2>
       <p class="muted">Tomadas de la revisión bibliográfica del proyecto: Pajuelo-Muñoz (2026), de Melo Oliveira (2025), Benedicto (2023), Zakidou (2021), Vezzulli (2023), Barahona (2020), di Donfrancesco y Chambers (2019, Food Research International 116), Avelino et al. (2005, J. Sci. Food Agric. 85), Bravo-Moncayo et al. (2020, Food Quality and Preference 86).</p>
+      <h2>Referencias de la proyección de suelo</h2>
+      <p class="muted">Jiménez-Salgado et al. (1997, Appl. Environ. Microbiol. 63(9)); Adriano Anaya et al. (2011, biofertilización de café orgánico en vivero, Chiapas); Santana-Aragone et al. (2017, European Scientific Journal 13); Alcarraz Curi et al. (2019, Biotecnología Vegetal 19); Giraldo-Sanclemente et al. (2025, Frontiers in Agronomy 7); Farfán-Valencia et al. (2016, Avances Técnicos Cenicafé 464); Van den Meersche et al. (2019); Tibasiima et al. (2023, Sustainability 15, 2453); Oliva et al. (2024, J. Agric. Food Res. 8, 101347); Vaast et al. (2005).</p>
     </div>
   </div>
 </main>

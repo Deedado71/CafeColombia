@@ -7,7 +7,7 @@ Este documento resume cómo protegí las cuentas de los caficultores, qué prueb
 CaféHuila es un sitio estático (GitHub Pages). No hay servidor ni base de datos: cada cuenta vive cifrada en el navegador donde se creó. Por eso las amenazas que cubrí son las del lado del cliente:
 
 1. Otra persona que usa el mismo computador o celular y abre las herramientas del navegador.
-2. Texto malicioso guardado en un campo (nombre de finca, notas, código de lote) que intente ejecutar código (XSS almacenado).
+2. Texto malicioso guardado en un campo (nombre de finca, notas, código de lote, comentarios y marcas en Experiencias) que intente ejecutar código (XSS almacenado).
 3. Un respaldo JSON manipulado que se importe en la cuenta.
 4. Un archivo CSV exportado que se abra en Excel y ejecute fórmulas.
 5. Adivinar contraseñas por fuerza bruta desde la pantalla de ingreso.
@@ -33,7 +33,7 @@ CaféHuila es un sitio estático (GitHub Pages). No hay servidor ni base de dato
 
 ## Pruebas dinámicas
 
-`tests/seguridad.mjs` abre Chromium sin interfaz con Playwright y ataca el sitio como lo haría un usuario malicioso. Resultado de la última corrida: **33/33 pruebas pasan**.
+`tests/seguridad.mjs` abre Chromium sin interfaz con Playwright y ataca el sitio como lo haría un usuario malicioso. Resultado de la última corrida: **35/35 pruebas pasan**.
 
 | Categoría | Prueba | Resultado |
 |---|---|---|
@@ -43,11 +43,12 @@ CaféHuila es un sitio estático (GitHub Pages). No hay servidor ni base de dato
 | Autenticación | Rechaza contraseña contiene el usuario | Pasa |
 | Autenticación | Rechaza nombres reservados (__proto__, constructor) sin tocar Object.prototype | Pasa |
 | Autenticación | Ingresar como "constructor" da el mensaje genérico | Pasa |
-| XSS | Ninguna carga se ejecuta en 7 páginas | Pasa |
+| XSS | Comentarios y marcas en Experiencias se muestran como texto | Pasa |
+| XSS | Ninguna carga se ejecuta en 8 páginas | Pasa |
 | XSS | Las cargas no crean elementos en el DOM | Pasa |
 | XSS | El texto malicioso se muestra como texto literal | Pasa |
 | XSS | Los enlaces rechazan el esquema javascript: | Pasa |
-| CSP | Las 13 páginas declaran CSP estricta y no tienen scripts ni manejadores en línea | Pasa |
+| CSP | Las 14 páginas declaran CSP estricta y no tienen scripts ni manejadores en línea | Pasa |
 | CSP | Bloquea un script en línea inyectado | Pasa |
 | CSP | Bloquea scripts de otros dominios y estilos en línea | Pasa |
 | Cifrado | Ningún dato del caficultor aparece en claro en localStorage | Pasa |
@@ -68,6 +69,7 @@ CaféHuila es un sitio estático (GitHub Pages). No hay servidor ni base de dato
 | Sesión | Las 8 páginas privadas exigen sesión | Pasa |
 | Importación | Rechaza un respaldo con valores fuera de rango | Pasa |
 | Importación | No contamina el prototipo de Object | Pasa |
+| Importación | Rechaza experiencias de un café que no existe | Pasa |
 | Importación | Recorta textos largos y reemplaza valores no permitidos | Pasa |
 | General | Sin errores de JavaScript ni diálogos durante las pruebas | Pasa |
 

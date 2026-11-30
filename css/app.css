@@ -179,3 +179,34 @@ td.fecha { white-space: nowrap; }
 .sentido li { margin-bottom: 4px; }
 .ruta { padding-left: 22px; }
 .ruta li { margin-bottom: 8px; }
+
+/* ---------- experiencias ---------- */
+.tabs button[aria-pressed=true] { color: var(--ink); border-color: var(--leaf); }
+#filtro { border-bottom: 0; margin-bottom: 0; flex-wrap: wrap; }
+.cafe-card { display: block; color: inherit; text-decoration: none; transition: transform .15s ease, box-shadow .15s ease; }
+.cafe-card:hover { transform: translateY(-2px); }
+.cafe-card:focus-visible { outline: 3px solid var(--leaf); outline-offset: 2px; }
+.cafe-card h3 { margin-bottom: 4px; }
+.cita-corta { font: italic 400 16px/1.45 "Fraunces", Georgia, serif; color: var(--roast); margin: 12px 0 0; }
+.titulo-cafe { font: 600 clamp(28px, 4vw, 40px)/1.15 "Fraunces", Georgia, serif; margin: 4px 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { background: var(--bg2); border-radius: 999px; padding: 6px 12px; font-size: 14px; }
+.chip.en-rueda { outline: 1px solid var(--leaf); outline-offset: -1px; }
+.chip b { color: var(--muted); font-weight: 600; }
+.voces { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); margin-top: 14px; }
+.voz { background: var(--bg2); border-radius: 12px; padding: 14px 16px; border-left: 4px solid var(--muted); }
+.voz.expertos { border-left-color: var(--roast); }
+.voz.consumidores { border-left-color: var(--cherry); }
+.voz.productores { border-left-color: var(--leaf); }
+.voz.propia { outline: 1px dashed var(--line); outline-offset: -1px; }
+.voz .quien { font-size: 13px; color: var(--muted); margin: 0 0 6px; }
+.voz .quien b { color: var(--ink); }
+.voz blockquote { font: 400 19px/1.4 "Fraunces", Georgia, serif; margin: 4px 0 8px; }
+.voz blockquote::before { content: "«"; } .voz blockquote::after { content: "»"; }
+.voz .palabra { margin: 0 0 4px; }
+.voz .btn { margin-top: 8px; }
+.small { font-size: 13px; }
+.check { display: flex; gap: 10px; align-items: center; font-size: 15px; }
+.check input { width: 20px; height: 20px; min-height: 0; padding: 0; flex: none; }
+@media (max-width: 1300px) { .who { display: none; } }
+.mt { margin-top: 16px; }

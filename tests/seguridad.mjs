@@ -81,14 +81,25 @@ await page.goto(BASE + 'rueda.html');
 await page.fill('#n-nombre', CARGAS[0]); await page.fill('#n-recuerdo', CARGAS[1]); await page.fill('#n-ref', CARGAS[3]);
 await page.click('#form-nota button[type=submit]');
 await page.waitForSelector('#lista-notas b');
+await page.goto(BASE + 'experiencias.html');
+await page.waitForSelector('#form-cafe:not(.hidden)');
+await page.fill('#c-nombre', CARGAS[1]); await page.fill('#c-marca', CARGAS[0]); await page.fill('#c-origen', CARGAS[3]);
+await page.click('#form-cafe button[type=submit]');
+await page.waitForSelector('#vista-cafe:not(.hidden)');
+await page.fill('#e-alias', CARGAS[2].slice(0, 40)); await page.fill('#e-palabra', CARGAS[0]); await page.fill('#e-recuerdo', CARGAS[1]); await page.fill('#e-analogo', CARGAS[4]); await page.fill('#e-donde', CARGAS[3]);
+await page.click('#form-exp button[type=submit]');
+await page.waitForSelector('.voz.propia');
+await page.waitForTimeout(250);
+const vistaCafe = await page.evaluate(() => ({ x: window.__xss, n: document.querySelectorAll('img[src="x"], main svg[onload], script:not([src])').length, lit: document.querySelector('.voz.propia blockquote').textContent }));
+ok('XSS', 'Comentarios y marcas en Experiencias se muestran como texto', !vistaCafe.x && vistaCafe.n === 0 && vistaCafe.lit.includes('"><svg onload'), JSON.stringify(vistaCafe));
 let xss = 0, nodos = 0;
-for (const p of ['panel', 'fincas', 'lotes', 'rueda', 'recomendaciones', 'prediccion', 'ajustes']) {
+for (const p of ['panel', 'fincas', 'lotes', 'rueda', 'recomendaciones', 'prediccion', 'ajustes', 'experiencias']) {
   await page.goto(BASE + p + '.html');
   await page.waitForTimeout(250);
   xss += await page.evaluate(() => window.__xss);
   nodos += await page.evaluate(() => document.querySelectorAll('img[src="x"], main svg[onload], script:not([src])').length);
 }
-ok('XSS', 'Ninguna carga se ejecuta en 7 páginas', xss === 0, `ejecuciones=${xss}`);
+ok('XSS', 'Ninguna carga se ejecuta en 8 páginas', xss === 0, `ejecuciones=${xss}`);
 ok('XSS', 'Las cargas no crean elementos en el DOM', nodos === 0, `elementos inyectados=${nodos}`);
 await page.goto(BASE + 'panel.html');
 await page.waitForSelector('#tabla-lotes tbody a');
@@ -97,7 +108,7 @@ const hrefMalo = await page.evaluate(async () => { const { h } = await import('.
 ok('XSS', 'Los enlaces rechazan el esquema javascript:', hrefMalo === null);
 
 // ===================== 3. Política de seguridad de contenido =====================
-const paginas = ['index', 'cuenta', 'panel', 'fincas', 'lotes', 'lote', 'prediccion', 'rueda', 'recomendaciones', 'evidencia', 'ajustes', 'acerca', 'instrumentos'];
+const paginas = ['index', 'cuenta', 'panel', 'fincas', 'lotes', 'lote', 'prediccion', 'rueda', 'recomendaciones', 'evidencia', 'ajustes', 'acerca', 'instrumentos', 'experiencias'];
 let conCSP = 0;
 for (const p of paginas) {
   const html = fs.readFileSync(new URL(`../${p}.html`, import.meta.url), 'utf8');
@@ -202,12 +213,18 @@ await page.waitForSelector('#estado .msg');
 const rechazo = await page.textContent('#estado');
 ok('Importación', 'Rechaza un respaldo con valores fuera de rango', rechazo.includes('No se pudo restaurar'), rechazo.slice(0, 90));
 ok('Importación', 'No contamina el prototipo de Object', (await page.evaluate(() => ({}).contaminado)) === undefined);
-const valido = JSON.stringify({ app: 'CaféHuila', datos: { perfil: { nombre: 'B'.repeat(5000) }, fincas: [{ nombre: '<b>Finca</b>', altitud: 1500 }], lotes: [{ codigo: 'L1', variedad: '<script>', proceso: 'Natural' }], notas: 'no-es-lista' } });
+const ajeno = JSON.stringify({ app: 'CaféHuila', datos: { perfil: {}, fincas: [], lotes: [], experiencias: [{ cafe: 'zzzzzz', palabra: 'hola' }] } });
+fs.writeFileSync(`${OUT}/respaldo_ajeno.json`, ajeno);
+await page.evaluate(() => { document.querySelector('#estado').textContent = ''; });
+await page.setInputFiles('#in-importar', `${OUT}/respaldo_ajeno.json`);
+await page.waitForFunction(() => document.querySelector('#estado .msg')?.textContent.includes('No se pudo restaurar'));
+ok('Importación', 'Rechaza experiencias de un café que no existe', true);
+const valido = JSON.stringify({ app: 'CaféHuila', datos: { perfil: { nombre: 'B'.repeat(5000) }, fincas: [{ nombre: '<b>Finca</b>', altitud: 1500 }], lotes: [{ codigo: 'L1', variedad: '<script>', proceso: 'Natural' }], notas: 'no-es-lista', experiencias: [{ cafe: 'g', rol: 'administrador', palabra: 'C'.repeat(500), recuerdo: '<b>x</b>', gusto: '7' }] } });
 fs.writeFileSync(`${OUT}/respaldo_raro.json`, valido);
 await page.setInputFiles('#in-importar', `${OUT}/respaldo_raro.json`);
 await page.waitForSelector('#estado .msg.ok');
-const tras = await page.evaluate(async () => { const { cargar } = await import('./js/store.js'); const { datos } = await cargar(); return { n: datos.perfil.nombre.length, v: datos.lotes[0].variedad, notas: Array.isArray(datos.notas) }; });
-ok('Importación', 'Recorta textos largos y reemplaza valores no permitidos', tras.n === 80 && tras.v === 'Bourbon' && tras.notas, JSON.stringify(tras));
+const tras = await page.evaluate(async () => { const { cargar } = await import('./js/store.js'); const { datos } = await cargar(); return { n: datos.perfil.nombre.length, v: datos.lotes[0].variedad, notas: Array.isArray(datos.notas), rol: datos.experiencias[0].rol, p: datos.experiencias[0].palabra.length }; });
+ok('Importación', 'Recorta textos largos y reemplaza valores no permitidos', tras.n === 80 && tras.v === 'Bourbon' && tras.notas && tras.rol === 'consumidor' && tras.p === 40, JSON.stringify(tras));
 
 ok('General', 'Sin errores de JavaScript ni diálogos durante las pruebas', errores.length === 0, errores.slice(0, 3).join(' | '));
 await browser.close();

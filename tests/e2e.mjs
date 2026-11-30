@@ -59,9 +59,14 @@ await page.fill('#f-municipio', 'Pitalito');
 await page.fill('#f-altitud', '1650');
 await page.fill('#f-sombra', '35');
 await page.selectOption('#f-exposicion', { index: 1 });
+await page.selectOption('#f-arbolSombra', 'Cámbulo o chachafruto (Erythrina)');
+await page.selectOption('#f-cobertura', 'Mucuna');
+await page.fill('#f-sueloFecha', '2026-09-15'); await page.fill('#f-sueloPh', '5.4'); await page.fill('#f-sueloMO', '9.2');
 await page.click('#form-finca button[type=submit]');
 await page.waitForSelector('text=La Esperanza');
 ok('Guarda una finca nueva', (await page.textContent('#lista-fincas')).includes('1650 m'));
+const txtFincas = await page.textContent('#lista-fincas');
+ok('Guarda sombra fijadora, cobertura y análisis de suelo', ['Erythrina', 'cobertura mucuna', 'análisis de suelo 2026-09-15'].every((t) => txtFincas.includes(t)));
 await page.fill('#f-nombre', 'X');
 await page.fill('#f-altitud', '9000');
 await page.click('#form-finca button[type=submit]');
@@ -121,6 +126,7 @@ await shot('08_rueda');
 await page.goto(BASE + 'recomendaciones.html');
 await page.waitForSelector('#guia .msg');
 ok('Recomendaciones personalizadas', (await page.textContent('#personales')).includes('Geisha anaeróbico 2027'));
+ok('Guía con la proyección de suelo marcada como proyección', (await page.textContent('#suelo')).includes('Proyección, sin validar') && (await page.$$('#suelo .ruta li')).length === 5);
 await shot('09_recomendaciones');
 await page.goto(BASE + 'evidencia.html');
 await page.waitForSelector('#fig-donde svg rect');
@@ -133,6 +139,33 @@ ok('Instrumentos: seis sentidos y tribómetro como propuesta', sentidos.length =
 const navAncho = await page.evaluate(() => { const b = document.querySelector('.brand').getBoundingClientRect(), n = document.querySelector('.nav').getBoundingClientRect(); return n.height < 60 && Math.abs(n.top - b.top) < 20; });
 ok('El menú con Instrumentos cabe junto a la marca a 1280 px', navAncho);
 await shot('14_instrumentos');
+
+// 9b. experiencias
+await page.goto(BASE + 'experiencias.html');
+await page.waitForSelector('.cafe-card');
+ok('Experiencias: catálogo con los seis cafés del panel', (await page.$$('.cafe-card')).length === 6);
+await page.click('a[href="experiencias.html#cafe-g"]');
+await page.waitForSelector('.voz');
+ok('Experiencias: voces del panel por café', (await page.$$('.voz')).length >= 30 && (await page.textContent('#cafe-kpis')).includes('76 %'));
+await page.selectOption('#e-rol', 'caficultor'); await page.fill('#e-palabra', 'panela'); await page.fill('#e-recuerdo', 'La primera cosecha de la finca'); await page.fill('#e-gusto', '8');
+await page.check('#e-modo');
+await page.click('#form-exp button[type=submit]');
+await page.waitForFunction(() => document.querySelector('#estado').textContent.includes('Registro 1'));
+await page.selectOption('#e-rol', 'consumidor'); await page.fill('#e-palabra', 'frutal'); await page.fill('#e-gusto', '7');
+await page.click('#form-exp button[type=submit]');
+await page.waitForFunction(() => document.querySelector('#estado').textContent.includes('Registro 2'));
+await page.click('#filtro button:nth-child(2)');
+ok('Experiencias: modo cata guarda varios registros y filtra por voz', (await page.$$('.voz')).length === 1 && (await page.textContent('#voces')).includes('La primera cosecha'));
+const csvExp = await (async () => { const dl = page.waitForEvent('download'); await page.click('#btn-csv'); const d = await dl; return fs.readFileSync(await d.path(), 'utf8'); })();
+ok('Experiencias: CSV con el formato de la plantilla de la rueda', csvExp.includes('Descriptor nuevo (palabra propia)') && csvExp.includes('panela') && csvExp.includes('productor'));
+await page.goto(BASE + 'experiencias.html');
+await page.fill('#c-nombre', 'Café de la Cumbre'); await page.fill('#c-marca', 'La Cumbre');
+await page.click('#form-cafe button[type=submit]');
+await page.waitForSelector('#vista-cafe:not(.hidden)');
+ok('Experiencias: agrega una marca nueva', (await page.textContent('#cafe-meta')).includes('Marca La Cumbre'));
+await page.goto(BASE + 'experiencias.html#cafe-g');
+await page.waitForSelector('.voz');
+await shot('15_experiencias');
 
 // 9. cuenta: cambio de clave, salida e ingreso
 await page.goto(BASE + 'ajustes.html');
@@ -169,6 +202,10 @@ await pm.waitForSelector('#fig-donde svg');
 const ancho2 = await pm.evaluate(() => document.documentElement.scrollWidth);
 ok('Sin desbordamiento horizontal en móvil (evidencia)', ancho2 <= 390, `scrollWidth=${ancho2}`);
 await pm.screenshot({ path: `${OUT}/13_movil_evidencia.png`, fullPage: true });
+await pm.goto(BASE + 'experiencias.html#cafe-brn');
+await pm.waitForSelector('.voz');
+const ancho3 = await pm.evaluate(() => document.documentElement.scrollWidth);
+ok('Sin desbordamiento horizontal en móvil (experiencias)', ancho3 <= 390, `scrollWidth=${ancho3}`);
 
 const csp = await page.evaluate(() => window.__csp || []);
 ok('Sin violaciones de la política de contenido', csp.length === 0, csp.join(' | '));

@@ -35,6 +35,11 @@
     "detalle": ""
   },
   {
+    "nombre": "Guarda sombra fijadora, cobertura y análisis de suelo",
+    "ok": true,
+    "detalle": ""
+  },
+  {
     "nombre": "Rechaza altitud fuera de rango",
     "ok": true,
     "detalle": ""
@@ -80,6 +85,11 @@
     "detalle": ""
   },
   {
+    "nombre": "Guía con la proyección de suelo marcada como proyección",
+    "ok": true,
+    "detalle": ""
+  },
+  {
     "nombre": "Evidencia dibuja la comparación",
     "ok": true,
     "detalle": ""
@@ -91,6 +101,31 @@
   },
   {
     "nombre": "El menú con Instrumentos cabe junto a la marca a 1280 px",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Experiencias: catálogo con los seis cafés del panel",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Experiencias: voces del panel por café",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Experiencias: modo cata guarda varios registros y filtra por voz",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Experiencias: CSV con el formato de la plantilla de la rueda",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Experiencias: agrega una marca nueva",
     "ok": true,
     "detalle": ""
   },
@@ -121,6 +156,11 @@
   },
   {
     "nombre": "Sin desbordamiento horizontal en móvil (evidencia)",
+    "ok": true,
+    "detalle": "scrollWidth=390"
+  },
+  {
+    "nombre": "Sin desbordamiento horizontal en móvil (experiencias)",
     "ok": true,
     "detalle": "scrollWidth=390"
   },

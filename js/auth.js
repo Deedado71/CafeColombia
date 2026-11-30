@@ -63,7 +63,7 @@ async function iniciarSesion(id, usuario, clave) {
 
 export function bovedaVacia(perfil) {
   const ahora = new Date().toISOString();
-  return { version: 1, perfil, fincas: [], lotes: [], notas: [], creado: ahora, actualizado: ahora };
+  return { version: 1, perfil, fincas: [], lotes: [], notas: [], cafes: [], experiencias: [], creado: ahora, actualizado: ahora };
 }
 
 /** Crea una cuenta nueva y deja la sesión abierta. */

@@ -1,19 +1,56 @@
 // Bóveda cifrada del caficultor: perfil, fincas, lotes y notas de la rueda.
-import { requerirSesion, kBoveda } from './auth.js';
+import { requerirSesion, kBoveda, leerSesion } from './auth.js';
 import { sellar, abrir } from './crypto.js';
 import { texto, numero, opcion, fecha, uid } from './util.js';
 import { VARIEDADES, PROCESOS, TUESTES, CANALES, ATRIBUTOS, FAMILIAS } from './model.js';
+import { CAFES_PANEL } from './experiencias-panel.js';
+
+export const IDS_PANEL = CAFES_PANEL.map((c) => c.id.toLowerCase());
 
 export const EXPOSICIONES = ['', 'Oriente (sol de la mañana)', 'Occidente (sol de la tarde)', 'Norte', 'Sur', 'Plano'];
 export const SUELOS = ['', 'Andisol (volcánico)', 'Franco', 'Franco arcilloso', 'Arcilloso', 'Arenoso', 'Otro'];
 export const SECADOS = ['', 'Marquesina / parabólico', 'Patio al sol', 'Camas africanas', 'Silo mecánico', 'Otro'];
+export const ARBOLES_SOMBRA = ['', 'Ninguno (pleno sol)', 'Guamo (Inga)', 'Cámbulo o chachafruto (Erythrina)', 'Plátano o banano', 'Frutales', 'Mixta (varias especies)', 'Otro'];
+export const COBERTURAS = ['', 'Ninguna', 'Mucuna', 'Crotalaria', 'Maní forrajero', 'Otra leguminosa', 'Otra'];
+export const INOCULACIONES = ['', 'Sin inocular', 'Inoculado: cepa comercial', 'Inoculado: cepa nativa'];
 export const FERMENTACIONES = ['', 'Sin fermentación', 'Tanque abierto (aeróbica)', 'Anaeróbica', 'Con levaduras', 'Carbono-maceración'];
+
+// Roles de quien cuenta una experiencia, agrupados en las tres voces del proyecto.
+export const ROLES = [
+  ['caficultor', 'Caficultor o productor', 'productores'],
+  ['catador', 'Catador o experto', 'expertos'],
+  ['tostador', 'Tostador', 'expertos'],
+  ['barista', 'Barista', 'expertos'],
+  ['comerciante', 'Comerciante', 'expertos'],
+  ['consumidor', 'Consumidor', 'consumidores'],
+];
+// Familias de la plantilla de registro de la rueda (modulo_rueda/plantilla_registro.csv).
+export const FAMILIAS_REGISTRO = ['', 'Floral', 'Frutal', 'Cítrico', 'Dulce', 'Tostado', 'Especiado', 'Terroso', 'Fermentado', 'Nuez', 'Otra'];
+export const COMPRA = ['', 'Sí', 'Tal vez', 'No'];
+const ID_RE = /^[a-z0-9]{1,20}$/;
+
+function completar(d) {
+  // bóvedas creadas antes de las experiencias
+  if (!Array.isArray(d.cafes)) d.cafes = [];
+  if (!Array.isArray(d.experiencias)) d.experiencias = [];
+  return d;
+}
+
+async function abrirBoveda(sesion) {
+  const caja = JSON.parse(localStorage.getItem(kBoveda(sesion.uid)) || 'null');
+  return completar(await abrir(sesion.clave, caja, sesion.uid));
+}
 
 export async function cargar() {
   const sesion = await requerirSesion();
-  const caja = JSON.parse(localStorage.getItem(kBoveda(sesion.uid)) || 'null');
-  const datos = await abrir(sesion.clave, caja, sesion.uid);
-  return { sesion, datos };
+  return { sesion, datos: await abrirBoveda(sesion) };
+}
+
+/** Para páginas públicas: abre la bóveda si hay sesión, sin redirigir si no la hay. */
+export async function cargarOpcional() {
+  const sesion = await leerSesion();
+  if (!sesion) return null;
+  try { return { sesion, datos: await abrirBoveda(sesion) }; } catch { return null; }
 }
 
 export async function guardar(sesion, datos) {
@@ -39,6 +76,11 @@ export function normalizarFinca(f = {}) {
     sombra: numero(f.sombra, 0, 100, 'Sombra'),
     exposicion: opcion(f.exposicion, EXPOSICIONES, ''),
     suelo: opcion(f.suelo, SUELOS, ''),
+    arbolSombra: opcion(f.arbolSombra, ARBOLES_SOMBRA, ''),
+    cobertura: opcion(f.cobertura, COBERTURAS, ''),
+    sueloFecha: fecha(f.sueloFecha),
+    sueloPh: numero(f.sueloPh, 3, 9, 'pH del suelo'),
+    sueloMO: numero(f.sueloMO, 0, 60, 'Materia orgánica'),
     notas: texto(f.notas, 500),
   };
 }
@@ -64,6 +106,8 @@ export function normalizarLote(l = {}, fincas = []) {
     proceso: opcion(l.proceso, PROCESOS, PROCESOS[0]),
     fechaCosecha: fecha(l.fechaCosecha),
     kgCereza: numero(l.kgCereza, 0, 100000, 'Kilos de cereza'),
+    inoculacion: opcion(l.inoculacion, INOCULACIONES, ''),
+    cepa: texto(l.cepa, 60),
     fermentacion: {
       tipo: opcion(fe.tipo, FERMENTACIONES, ''),
       horas: numero(fe.horas, 0, 240, 'Horas de fermentación'),
@@ -105,16 +149,60 @@ export function normalizarNota(n = {}) {
   };
 }
 
+export function normalizarCafe(c = {}, lotes = []) {
+  const nombre = texto(c.nombre, 80);
+  if (!nombre) throw new RangeError('El café necesita un nombre');
+  return {
+    id: /^[a-z0-9]{6,20}$/.test(c.id || '') ? c.id : uid(),
+    nombre,
+    marca: texto(c.marca, 60),
+    origen: texto(c.origen, 80),
+    variedad: texto(c.variedad, 40),
+    proceso: texto(c.proceso, 40),
+    tostador: texto(c.tostador, 60),
+    loteId: lotes.some((l) => l.id === c.loteId) ? c.loteId : null,
+  };
+}
+
+/** Una experiencia: la plantilla de registro de la rueda más gusto y compra. */
+export function normalizarExperiencia(e = {}, idsCafe = []) {
+  const cafe = String(e.cafe || '');
+  if (!ID_RE.test(cafe) || !idsCafe.includes(cafe)) throw new RangeError('Elija un café de la lista');
+  const palabra = texto(e.palabra, 40), recuerdo = texto(e.recuerdo, 300);
+  if (!palabra && !recuerdo) throw new RangeError('Escriba al menos una palabra o un recuerdo');
+  return {
+    id: /^[a-z0-9]{6,20}$/.test(e.id || '') ? e.id : uid(),
+    cafe,
+    rol: opcion(e.rol, ROLES.map((r) => r[0]), 'consumidor'),
+    alias: texto(e.alias, 40),
+    palabra,
+    analogo: texto(e.analogo, 80),
+    familia: opcion(e.familia, FAMILIAS_REGISTRO, ''),
+    donde: texto(e.donde, 80),
+    recuerdo,
+    intensidad: numero(e.intensidad, 0, 10, 'Intensidad'),
+    gusto: numero(e.gusto, 1, 9, 'Gusto'),
+    compraria: opcion(e.compraria, COMPRA, ''),
+    fecha: fecha(e.fecha) || new Date().toISOString().slice(0, 10),
+  };
+}
+
 /** Valida y repara una bóveda importada desde un respaldo. */
 export function normalizarBoveda(d) {
   if (!d || typeof d !== 'object') throw new Error('Respaldo no válido');
   const fincas = (Array.isArray(d.fincas) ? d.fincas : []).slice(0, 200).map(normalizarFinca);
+  const lotes = (Array.isArray(d.lotes) ? d.lotes : []).slice(0, 2000).map((l) => normalizarLote(l, fincas));
+  const cafes = (Array.isArray(d.cafes) ? d.cafes : []).slice(0, 300).map((c) => normalizarCafe(c, lotes));
+  const ids = [...IDS_PANEL, ...cafes.map((c) => c.id)];
+  const experiencias = (Array.isArray(d.experiencias) ? d.experiencias : []).slice(0, 5000).map((e) => normalizarExperiencia(e, ids));
   return {
     version: 1,
     perfil: normalizarPerfil(d.perfil),
     fincas,
-    lotes: (Array.isArray(d.lotes) ? d.lotes : []).slice(0, 2000).map((l) => normalizarLote(l, fincas)),
+    lotes,
     notas: (Array.isArray(d.notas) ? d.notas : []).slice(0, 500).map(normalizarNota),
+    cafes,
+    experiencias,
     creado: typeof d.creado === 'string' ? d.creado.slice(0, 30) : new Date().toISOString(),
     actualizado: new Date().toISOString(),
   };

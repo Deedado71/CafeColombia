@@ -37,7 +37,13 @@
   },
   {
     "categoria": "XSS",
-    "nombre": "Ninguna carga se ejecuta en 7 páginas",
+    "nombre": "Comentarios y marcas en Experiencias se muestran como texto",
+    "ok": true,
+    "detalle": "{\"x\":0,\"n\":0,\"lit\":\"\\\"><svg onload=window.__xss=1>\"}"
+  },
+  {
+    "categoria": "XSS",
+    "nombre": "Ninguna carga se ejecuta en 8 páginas",
     "ok": true,
     "detalle": "ejecuciones=0"
   },
@@ -61,9 +67,9 @@
   },
   {
     "categoria": "CSP",
-    "nombre": "Las 13 páginas declaran CSP estricta y no tienen scripts ni manejadores en línea",
+    "nombre": "Las 14 páginas declaran CSP estricta y no tienen scripts ni manejadores en línea",
     "ok": true,
-    "detalle": "13/13"
+    "detalle": "14/14"
   },
   {
     "categoria": "CSP",
@@ -147,7 +153,7 @@
     "categoria": "Enumeración",
     "nombre": "Tiempo de respuesta similar con y sin usuario (ambos derivan PBKDF2)",
     "ok": true,
-    "detalle": "178 ms frente a 217 ms"
+    "detalle": "197 ms frente a 183 ms"
   },
   {
     "categoria": "Sesión",
@@ -187,9 +193,15 @@
   },
   {
     "categoria": "Importación",
+    "nombre": "Rechaza experiencias de un café que no existe",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "categoria": "Importación",
     "nombre": "Recorta textos largos y reemplaza valores no permitidos",
     "ok": true,
-    "detalle": "{\"n\":80,\"v\":\"Bourbon\",\"notas\":true}"
+    "detalle": "{\"n\":80,\"v\":\"Bourbon\",\"notas\":true,\"rol\":\"consumidor\",\"p\":40}"
   },
   {
     "categoria": "General",

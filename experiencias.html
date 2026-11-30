@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="CaféHuila: seguimiento de fincas y lotes de café con predicción sensorial exploratoria.">
+<title>Experiencias · CaféHuila</title>
+<link rel="icon" href="img/icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main>
+  <h1>Experiencias: el café contado por quien lo cultiva, lo cata y lo toma</h1>
+  <p class="lead">Un café no es solo un conjunto de sabores. Aquí cada café y cada marca reúne lo que dijeron quienes lo probaron: la palabra que les vino, el recuerdo que les trajo, si les gustó y si lo comprarían. Las primeras voces son las del panel RATA de Pitalito; caficultores, expertos y consumidores pueden sumar las suyas.</p>
+  <div id="estado"></div>
+
+  <section id="vista-catalogo" class="stack">
+    <div class="kpis" id="kpis"></div>
+    <div class="card"><h2>Cafés y marcas</h2><div class="features" id="cafes"></div></div>
+    <div class="card hidden" id="caja-ingresar"><h2>Cuente su experiencia</h2><p>Para dejar un comentario sobre un café o registrar una marca, <a href="cuenta.html#crear">cree una cuenta</a> o <a href="cuenta.html#ingresar">ingrese</a>. Sus registros se guardan cifrados en este dispositivo.</p></div>
+    <form class="card stack hidden" id="form-cafe" novalidate>
+      <h2>Agregar un café o una marca</h2>
+      <div class="form-grid">
+        <div class="field"><label for="c-nombre">Nombre del café</label><input id="c-nombre" maxlength="80" required></div>
+        <div class="field"><label for="c-marca">Marca</label><input id="c-marca" maxlength="60"></div>
+        <div class="field"><label for="c-origen">Origen (finca, vereda, municipio)</label><input id="c-origen" maxlength="80"></div>
+        <div class="field"><label for="c-variedad">Variedad</label><input id="c-variedad" maxlength="40"></div>
+        <div class="field"><label for="c-proceso">Proceso</label><input id="c-proceso" maxlength="40"></div>
+        <div class="field"><label for="c-tostador">Tostador</label><input id="c-tostador" maxlength="60"></div>
+        <div class="field"><label for="c-lote">Uno de mis lotes (opcional)</label><select id="c-lote"></select></div>
+      </div>
+      <div class="row"><button class="btn" type="submit">Agregar café</button></div>
+    </form>
+  </section>
+
+  <section id="vista-cafe" class="stack hidden">
+    <p><a href="experiencias.html#todos">← Todos los cafés</a></p>
+    <h2 id="cafe-nombre" class="titulo-cafe"></h2>
+    <p class="muted" id="cafe-meta"></p>
+    <div class="kpis" id="cafe-kpis"></div>
+    <div class="grid-2">
+      <div class="card"><h3>Palabras más repetidas</h3><div class="chips" id="cafe-palabras"></div></div>
+      <div class="card"><h3>Gusto por voz</h3><div class="bars" id="cafe-voces-gusto"></div></div>
+    </div>
+    <div class="card">
+      <div class="row spread"><h3>Voces</h3><div class="tabs" role="group" aria-label="Filtrar por voz" id="filtro"></div></div>
+      <div class="voces" id="voces"></div>
+    </div>
+    <form class="card stack hidden" id="form-exp" novalidate>
+      <h3>Contar una experiencia con este café</h3>
+      <p class="muted">Basado en la plantilla de registro de la rueda. No escriba datos personales: el recuerdo puede ser un lugar, un momento o una persona sin nombre.</p>
+      <div class="form-grid">
+        <div class="field"><label for="e-rol">Quién lo cuenta</label><select id="e-rol"></select></div>
+        <div class="field"><label for="e-alias">Nombre o seudónimo (opcional)</label><input id="e-alias" maxlength="40"></div>
+        <div class="field"><label for="e-palabra">Una palabra para este café</label><input id="e-palabra" maxlength="40"></div>
+        <div class="field"><label for="e-analogo">¿A qué se parece?</label><input id="e-analogo" maxlength="80" placeholder="panela, mora, la greca de la abuela"></div>
+        <div class="field"><label for="e-familia">Familia que sugiere</label><select id="e-familia"></select></div>
+        <div class="field"><label for="e-donde">¿Dónde lo probó?</label><input id="e-donde" maxlength="80" placeholder="vereda, finca, ciudad"></div>
+        <div class="field"><label for="e-intensidad">Intensidad (0 a 10)</label><input id="e-intensidad" type="number" min="0" max="10" step="1" inputmode="numeric"></div>
+        <div class="field"><label for="e-gusto">¿Cuánto le gustó? (1 a 9)</label><input id="e-gusto" type="number" min="1" max="9" step="1" inputmode="numeric"></div>
+        <div class="field"><label for="e-compraria">¿Lo compraría?</label><select id="e-compraria"></select></div>
+      </div>
+      <div class="field"><label for="e-recuerdo">Recuerdo o momento que le trae</label><textarea id="e-recuerdo" maxlength="300" rows="3"></textarea></div>
+      <label class="check"><input type="checkbox" id="e-modo"> Modo cata: varias personas registran en este dispositivo, una tras otra</label>
+      <div class="row"><button class="btn" type="submit">Guardar experiencia</button></div>
+    </form>
+  </section>
+
+  <div class="card hidden mt" id="caja-exportar">
+    <h2>Llevar los registros a la rueda</h2>
+    <p>Descargue sus experiencias en el formato de la plantilla de registro de la rueda de Pitalito, para sumarlas a la categoría de esencia colombiana.</p>
+    <button class="btn ghost" type="button" id="btn-csv">Descargar mis registros (CSV)</button>
+  </div>
+  <p class="muted small">Voces del panel: 41 participantes (21 catadores básicos y 20 consumidores), 23 a 25 de octubre de 2026. Las palabras y los recuerdos están tal como se escribieron; solo se pasaron a minúsculas. Los registros de cada cuenta se guardan solo en este dispositivo; compartirlos entre dispositivos requiere un servidor.</p>
+</main>
+<script type="module" src="js/pages/experiencias.js"></script>
+</body>
+</html>

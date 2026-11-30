@@ -1,6 +1,6 @@
 import { montar } from '../layout.js';
 import { $, h, clear, fmt, aviso } from '../util.js';
-import { cargar, guardar, normalizarFinca, EXPOSICIONES, SUELOS } from '../store.js';
+import { cargar, guardar, normalizarFinca, EXPOSICIONES, SUELOS, ARBOLES_SOMBRA, COBERTURAS } from '../store.js';
 import { llenarSelect, val } from '../forms.js';
 
 await montar({ privada: true });
@@ -10,8 +10,10 @@ let editando = null;
 
 llenarSelect($('#f-exposicion'), EXPOSICIONES);
 llenarSelect($('#f-suelo'), SUELOS);
+llenarSelect($('#f-arbolSombra'), ARBOLES_SOMBRA);
+llenarSelect($('#f-cobertura'), COBERTURAS);
 
-const CAMPOS = ['nombre', 'vereda', 'municipio', 'altitud', 'area', 'sombra', 'exposicion', 'suelo', 'notas'];
+const CAMPOS = ['nombre', 'vereda', 'municipio', 'altitud', 'area', 'sombra', 'exposicion', 'suelo', 'arbolSombra', 'cobertura', 'sueloFecha', 'sueloPh', 'sueloMO', 'notas'];
 
 function cargarForm(f) {
   editando = f ? f.id : null;
@@ -43,6 +45,9 @@ function pintar() {
         Number.isFinite(f.sombra) ? h('span', { class: 'tag', text: `sombra ${fmt(f.sombra, 0)} %` }) : null,
         f.exposicion ? h('span', { class: 'tag', text: f.exposicion }) : null,
         f.suelo ? h('span', { class: 'tag', text: f.suelo }) : null,
+        f.arbolSombra ? h('span', { class: 'tag', text: f.arbolSombra }) : null,
+        f.cobertura && f.cobertura !== 'Ninguna' ? h('span', { class: 'tag', text: 'cobertura ' + f.cobertura.toLowerCase() }) : null,
+        f.sueloFecha ? h('span', { class: 'tag ok', text: 'análisis de suelo ' + f.sueloFecha }) : h('span', { class: 'tag warn', text: 'sin análisis de suelo' }),
         h('span', { class: 'tag ok', text: `${n} ${n === 1 ? 'lote' : 'lotes'}` })),
       h('div', { class: 'row' }, h('button', { class: 'btn ghost', type: 'button', text: 'Editar', onclick: () => cargarForm(f) }), borrar)));
   }

@@ -120,6 +120,7 @@ export function alertas(l, finca) {
   const dom = dominante(vals);
   if (l.tueste?.nivel === 'Oscuro' && ['Frutos rojos', 'Cítricos', 'Floral', 'Frutas tropicales'].includes(dom)) out.push({ nivel: 'warn', etapa: 'Tueste', texto: `Perfil ${dom.toLowerCase()} con tueste oscuro: un tueste claro a medio conserva mejor las notas frutales y florales.` });
   if (!finca?.altitud) out.push({ nivel: 'info', etapa: 'Finca', texto: 'Registre la altitud, la exposición de la ladera, la sombra y el suelo de la finca para separar el efecto del lugar del de la variedad y el proceso.' });
+  if (finca && !finca.sueloFecha) out.push({ nivel: 'info', etapa: 'Suelo', texto: 'La finca no tiene un análisis de suelo registrado. Hágalo antes de fertilizar o inocular: es el primer paso de la ruta de suelo de la guía.' });
   return out;
 }
 
