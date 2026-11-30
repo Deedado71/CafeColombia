@@ -1,0 +1,200 @@
+[
+  {
+    "categoria": "Autenticación",
+    "nombre": "Rechaza contraseña corta",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "categoria": "Autenticación",
+    "nombre": "Rechaza contraseña sin números",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "categoria": "Autenticación",
+    "nombre": "Rechaza contraseña común",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "categoria": "Autenticación",
+    "nombre": "Rechaza contraseña contiene el usuario",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "categoria": "Autenticación",
+    "nombre": "Rechaza nombres reservados (__proto__, constructor) sin tocar Object.prototype",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "categoria": "Autenticación",
+    "nombre": "Ingresar como \"constructor\" da el mensaje genérico",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "categoria": "XSS",
+    "nombre": "Ninguna carga se ejecuta en 7 páginas",
+    "ok": true,
+    "detalle": "ejecuciones=0"
+  },
+  {
+    "categoria": "XSS",
+    "nombre": "Las cargas no crean elementos en el DOM",
+    "ok": true,
+    "detalle": "elementos inyectados=0"
+  },
+  {
+    "categoria": "XSS",
+    "nombre": "El texto malicioso se muestra como texto literal",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "categoria": "XSS",
+    "nombre": "Los enlaces rechazan el esquema javascript:",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "categoria": "CSP",
+    "nombre": "Las 12 páginas declaran CSP estricta y no tienen scripts ni manejadores en línea",
+    "ok": true,
+    "detalle": "12/12"
+  },
+  {
+    "categoria": "CSP",
+    "nombre": "Bloquea un script en línea inyectado",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "categoria": "CSP",
+    "nombre": "Bloquea scripts de otros dominios y estilos en línea",
+    "ok": true,
+    "detalle": "script-src-elem, script-src-elem, style-src-attr"
+  },
+  {
+    "categoria": "Cifrado",
+    "nombre": "Ningún dato del caficultor aparece en claro en localStorage",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "categoria": "Cifrado",
+    "nombre": "La bóveda es AES-GCM con IV de 12 bytes",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "categoria": "Cifrado",
+    "nombre": "Se guarda sal aleatoria de 16 bytes y 310 000 iteraciones, nunca la contraseña",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "categoria": "Cifrado",
+    "nombre": "La clave de sesión no se puede extraer",
+    "ok": true,
+    "detalle": "no-extraible"
+  },
+  {
+    "categoria": "CSV",
+    "nombre": "Neutraliza fórmulas al exportar",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "categoria": "Aislamiento",
+    "nombre": "Una cuenta nueva no ve los lotes de otra",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "categoria": "Aislamiento",
+    "nombre": "La clave de una cuenta no descifra la bóveda de otra",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "categoria": "Integridad",
+    "nombre": "Una bóveda copiada de otra cuenta no se acepta (datos adicionales ligados al usuario)",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "categoria": "Integridad",
+    "nombre": "Un byte alterado en la bóveda impide abrirla (etiqueta GCM)",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "categoria": "Fuerza bruta",
+    "nombre": "Tras 5 fallos bloquea incluso la contraseña correcta",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "categoria": "Enumeración",
+    "nombre": "Mismo mensaje para usuario inexistente y contraseña errónea",
+    "ok": true,
+    "detalle": "Usuario o contraseña incorrectos."
+  },
+  {
+    "categoria": "Enumeración",
+    "nombre": "Tiempo de respuesta similar con y sin usuario (ambos derivan PBKDF2)",
+    "ok": true,
+    "detalle": "194 ms frente a 200 ms"
+  },
+  {
+    "categoria": "Sesión",
+    "nombre": "Ingresa con la contraseña correcta",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "categoria": "Sesión",
+    "nombre": "La sesión vence tras 30 minutos de inactividad",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "categoria": "Sesión",
+    "nombre": "Salir borra la clave de sesión",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "categoria": "Sesión",
+    "nombre": "Las 8 páginas privadas exigen sesión",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "categoria": "Importación",
+    "nombre": "Rechaza un respaldo con valores fuera de rango",
+    "ok": true,
+    "detalle": "No se pudo restaurar: Altitud: debe estar entre 0 y 3500"
+  },
+  {
+    "categoria": "Importación",
+    "nombre": "No contamina el prototipo de Object",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "categoria": "Importación",
+    "nombre": "Recorta textos largos y reemplaza valores no permitidos",
+    "ok": true,
+    "detalle": "{\"n\":80,\"v\":\"Bourbon\",\"notas\":true}"
+  },
+  {
+    "categoria": "General",
+    "nombre": "Sin errores de JavaScript ni diálogos durante las pruebas",
+    "ok": true,
+    "detalle": ""
+  }
+]

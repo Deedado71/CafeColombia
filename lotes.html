@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="CaféHuila: seguimiento de fincas y lotes de café con predicción sensorial exploratoria.">
+<title>Lotes · CaféHuila</title>
+<link rel="icon" href="img/icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main>
+  <div class="row spread"><h1>Lotes</h1><div class="row"><a class="btn" href="lote.html#nuevo">Nuevo lote</a><button class="btn ghost" type="button" id="btn-csv">Exportar CSV</button></div></div>
+  <div class="card">
+    <div class="row"><label for="filtro-finca">Finca</label><select id="filtro-finca"></select></div>
+    <div class="scroll"><table class="stack" id="tabla"><thead><tr><th>Lote</th><th>Variedad</th><th>Proceso</th><th>Cosecha</th><th>Etapas</th><th class="num">Gusto</th><th class="num">Índice</th><th>Alertas</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</main>
+<script type="module" src="js/pages/lotes.js"></script>
+</body>
+</html>

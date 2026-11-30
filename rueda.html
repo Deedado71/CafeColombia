@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="CaféHuila: seguimiento de fincas y lotes de café con predicción sensorial exploratoria.">
+<title>Rueda · CaféHuila</title>
+<link rel="icon" href="img/icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main>
+  <h1>Rueda de aromas de Pitalito</h1>
+  <div class="grid-2">
+    <div class="card">
+      <div class="row"><label for="sel-lote">Lote</label><select id="sel-lote"></select></div>
+      <svg class="wheel" id="rueda" role="img" aria-label="Rueda de aromas: ocho familias, capa autóctona y notas propias"></svg>
+      <p class="muted">Anillo interior: intensidad de las ocho familias del lote. Puntos llenos: capa autóctona registrada por el panel. Puntos vacíos: sus notas.</p>
+    </div>
+    <div class="stack">
+      <form class="card stack" id="form-nota" novalidate>
+        <h2>Agregar una nota</h2>
+        <div id="estado"></div>
+        <div class="form-grid">
+          <div class="field"><label for="n-nombre">Aroma o sabor</label><input id="n-nombre" maxlength="50" required placeholder="Panela quemada"></div>
+          <div class="field"><label for="n-familia">Familia</label><select id="n-familia"></select></div>
+          <div class="field"><label for="n-ref">Referencia o ancla</label><input id="n-ref" maxlength="80" placeholder="Canela en infusión 1 g/100 mL"></div>
+          <div class="field"><label for="n-lugar">Dónde lo probó</label><input id="n-lugar" maxlength="80"></div>
+        </div>
+        <div class="field"><label for="n-recuerdo">Recuerdo que evoca</label><input id="n-recuerdo" maxlength="160" placeholder="La cocina de la abuela"></div>
+        <div class="row"><button class="btn" type="submit">Agregar a la rueda</button><button class="btn ghost" type="button" id="btn-csv">Exportar notas (CSV)</button></div>
+      </form>
+      <div class="card"><h2>Mis notas</h2><div id="lista-notas"></div></div>
+    </div>
+  </div>
+</main>
+<script type="module" src="js/pages/rueda.js"></script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+[
+  {
+    "nombre": "Inicio carga con cabecera y portada",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Valida contraseña débil en vivo",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Registro lleva al panel",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Panel vacío ofrece datos de ejemplo",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Carga los seis cafés de Pitalito",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Gráfico de crecimiento dibujado",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Guarda una finca nueva",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Rechaza altitud fuera de rango",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Alerta de fermentación sobre 40 °C",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Alerta de humedad fuera de 10–12 %",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Guarda el lote y cambia el hash",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Guardar dos veces no duplica el lote",
+    "ok": true,
+    "detalle": "7 lotes"
+  },
+  {
+    "nombre": "Escenarios de proceso y tueste ordenados",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Advierte que A420 sola no predice",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Nota aparece en la rueda",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Recomendaciones personalizadas",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Evidencia dibuja la comparación",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Cambia la contraseña",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Sin sesión, el panel redirige al ingreso",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "La contraseña anterior ya no sirve",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Ingresa con la contraseña nueva y conserva los lotes",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Sin desbordamiento horizontal en móvil (inicio)",
+    "ok": true,
+    "detalle": "scrollWidth=390"
+  },
+  {
+    "nombre": "Sin desbordamiento horizontal en móvil (evidencia)",
+    "ok": true,
+    "detalle": "scrollWidth=390"
+  },
+  {
+    "nombre": "Sin violaciones de la política de contenido",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Sin errores de JavaScript",
+    "ok": true,
+    "detalle": ""
+  }
+]

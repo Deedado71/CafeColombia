@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="CaféHuila: seguimiento de fincas y lotes de café con predicción sensorial exploratoria.">
+<title>Ingresar · CaféHuila</title>
+<link rel="icon" href="img/icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main>
+  <div class="grid-2">
+    <div class="card">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tab-ingresar" aria-selected="true" aria-controls="form-ingresar">Ingresar</button>
+        <button type="button" role="tab" id="tab-crear" aria-selected="false" aria-controls="form-crear">Crear cuenta</button>
+      </div>
+      <div id="estado"></div>
+      <form id="form-ingresar" class="stack" autocomplete="on" novalidate>
+        <div class="field"><label for="in-usuario">Usuario</label><input id="in-usuario" name="username" autocomplete="username" required maxlength="32"></div>
+        <div class="field"><label for="in-clave">Contraseña</label><input id="in-clave" name="password" type="password" autocomplete="current-password" required maxlength="128"></div>
+        <button class="btn" type="submit">Ingresar</button>
+      </form>
+      <form id="form-crear" class="stack hidden" autocomplete="on" novalidate>
+        <div class="field"><label for="cr-nombre">Nombre del caficultor</label><input id="cr-nombre" autocomplete="name" maxlength="80" required></div>
+        <div class="form-grid">
+          <div class="field"><label for="cr-municipio">Municipio</label><input id="cr-municipio" value="Pitalito" maxlength="60"></div>
+          <div class="field"><label for="cr-depto">Departamento</label><input id="cr-depto" value="Huila" maxlength="60"></div>
+        </div>
+        <div class="field"><label for="cr-usuario">Usuario</label><input id="cr-usuario" name="username" autocomplete="username" required maxlength="32" pattern="[a-z0-9._-]{3,32}"><small class="muted">3 a 32 caracteres: minúsculas, números, punto, guion o guion bajo.</small></div>
+        <div class="field"><label for="cr-clave">Contraseña</label><input id="cr-clave" type="password" autocomplete="new-password" required maxlength="128"><small id="cr-reglas" class="muted">Al menos 10 caracteres, con letras y números.</small></div>
+        <div class="field"><label for="cr-clave2">Repita la contraseña</label><input id="cr-clave2" type="password" autocomplete="new-password" required maxlength="128"></div>
+        <button class="btn" type="submit">Crear cuenta</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Su cuenta, en su dispositivo</h2>
+      <p>CaféHuila no envía sus datos a ningún servidor. Su contraseña se transforma con PBKDF2 (310 000 iteraciones) en una clave que cifra sus fincas y lotes con AES-GCM de 256 bits.</p>
+      <p>Por eso, si olvida la contraseña, nadie puede recuperar los datos. Guarde un respaldo desde «Cuenta» de vez en cuando.</p>
+      <p class="muted">La sesión se cierra sola tras 30 minutos sin actividad.</p>
+    </div>
+  </div>
+</main>
+<script type="module" src="js/pages/cuenta.js"></script>
+</body>
+</html>

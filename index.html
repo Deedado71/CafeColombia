@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="CaféHuila: seguimiento de fincas y lotes de café con predicción sensorial exploratoria.">
+<title>Inicio · CaféHuila</title>
+<link rel="icon" href="img/icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<section class="hero">
+  <div class="hero-in">
+    <div>
+      <h1>El cuaderno de beneficio de su finca, con la ciencia del panel</h1>
+      <p>CaféHuila acompaña a cada caficultor de la cosecha a la taza: registre sus fincas y lotes, siga cada etapa del beneficio y vea el perfil sensorial probable de su café frente a lo que dice la evidencia.</p>
+      <div class="row">
+        <a class="btn" href="cuenta.html#crear">Crear mi cuenta</a>
+        <button class="btn ghost" type="button" id="btn-demo">Probar con datos de Pitalito</button>
+      </div>
+      <p id="demo-msg" class="muted"></p>
+    </div>
+    <svg viewBox="0 0 520 420" role="img" aria-label="Rama de café con hojas y cerezas maduras">
+  <defs>
+    <radialGradient id="cer" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#FF7A86"/><stop offset=".55" stop-color="#C0283E"/><stop offset="1" stop-color="#7A1424"/></radialGradient>
+    <radialGradient id="cerv" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#F7C86B"/><stop offset="1" stop-color="#B7791F"/></radialGradient>
+    <linearGradient id="hoja" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5DB37E"/><stop offset="1" stop-color="#14402A"/></linearGradient>
+    <g id="h"><path d="M0 0 C40 -36 110 -30 150 0 C110 30 40 36 0 0 Z" fill="url(#hoja)"/><path d="M4 0 H146" stroke="#0E2E1E" stroke-width="2" opacity=".5"/></g>
+    <g id="c"><circle r="22" fill="url(#cer)"/><circle cx="-7" cy="-8" r="6" fill="#fff" opacity=".35"/><path d="M-4 -20 l4 -6 l4 6" stroke="#5A2A10" stroke-width="2" fill="none"/></g>
+    <g id="cv"><circle r="20" fill="url(#cerv)"/><circle cx="-6" cy="-7" r="5" fill="#fff" opacity=".35"/></g>
+  </defs>
+  <path d="M20 330 C150 260 300 230 500 120" stroke="#4A2E20" stroke-width="12" fill="none" stroke-linecap="round"/>
+  <use href="#h" transform="translate(120 286) rotate(-150)"/>
+  <use href="#h" transform="translate(140 280) rotate(40)"/>
+  <use href="#h" transform="translate(300 232) rotate(-120)"/>
+  <use href="#h" transform="translate(320 226) rotate(60)"/>
+  <use href="#h" transform="translate(440 160) rotate(-100)"/>
+  <use href="#h" transform="translate(455 150) rotate(20)"/>
+  <use href="#c" transform="translate(190 290)"/><use href="#c" transform="translate(225 300)"/><use href="#c" transform="translate(205 330)"/>
+  <use href="#cv" transform="translate(240 268)"/>
+  <use href="#c" transform="translate(370 228)"/><use href="#c" transform="translate(395 250)"/><use href="#cv" transform="translate(360 262)"/>
+  <use href="#c" transform="translate(80 336)"/>
+</svg>
+  </div>
+</section>
+<main>
+  <h2>Qué hace por su finca</h2>
+  <div class="features">
+    <div class="card"><h3>Una cuenta por caficultor</h3><p>Cada productor tiene su propio espacio, protegido con contraseña y cifrado en el dispositivo. Ahí quedan sus fincas, lotes y notas.</p></div>
+    <div class="card"><h3>Seguimiento por etapas</h3><p>Cosecha, fermentación, secado, tueste, cata y medición instrumental. Cada lote muestra qué falta y qué alertas tiene.</p></div>
+    <div class="card"><h3>Perfil sensorial probable</h3><p>Ocho familias de aroma estimadas desde la finca y el proceso, o desde la lengua electrónica y la absorbancia a 420 nm.</p></div>
+    <div class="card"><h3>Crecimiento en el tiempo</h3><p>La línea de cada cosecha muestra si el gusto de su café sube, y qué decisiones de proceso lo acompañaron.</p></div>
+    <div class="card"><h3>Rueda de Pitalito</h3><p>Las familias del panel, la capa autóctona (panela, tinto, greca) y las notas y recuerdos que usted agrega.</p></div>
+    <div class="card"><h3>Basado en evidencia</h3><p>Un metaanálisis de 23 estudios muestra qué tan bien los instrumentos leen a un panel, sentido por sentido.</p></div>
+  </div>
+</main>
+<script type="module" src="js/pages/inicio.js"></script>
+</body>
+</html>

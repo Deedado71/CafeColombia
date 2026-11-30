@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="CaféHuila: seguimiento de fincas y lotes de café con predicción sensorial exploratoria.">
+<title>Evidencia · CaféHuila</title>
+<link rel="icon" href="img/icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main>
+  <h1>Qué tan bien leen los instrumentos a un panel de café</h1>
+  <p>Metaanálisis multisensorial del proyecto: 7 estudios con datos para combinar y un mapa de 23 estudios por sentido. En gusto y olfato los instrumentos predicen al panel con r ≈ 0,86–0,88; en vista, tacto y oído casi nunca se comparan contra un panel.</p>
+  <div class="kpis">
+    <div class="kpi"><b>0,86</b><span>gusto · IC 0,82–0,89 · I² = 0 %</span></div>
+    <div class="kpi"><b>0,88</b><span>olfato · IC 0,78–0,94 · I² = 81 %</span></div>
+    <div class="kpi"><b>0,78</b><span>con validación externa (frente a 0,89 cruzada)</span></div>
+    <div class="kpi"><b>≈ 50</b><span>cafés para validar un modelo instrumental</span></div>
+  </div>
+  <div class="card"><h2>Dónde cae Pitalito</h2><p class="muted">Barra verde: combinado de la literatura con su IC 95 %. Cuadros rojos: los seis cafés de Pitalito. Línea punteada: correlación mínima significativa con seis cafés (0,81).</p><div class="fig" id="fig-donde"></div></div>
+  <div class="card"><h2>Mapa por sentido</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Sentido</th><th>Estudio</th><th>Instrumento</th><th>Resultado</th><th>Se compara con</th></tr></thead><tbody id="tabla-mapa"></tbody></table></div>
+  </div>
+</main>
+<script type="module" src="js/pages/evidencia.js"></script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="CaféHuila: seguimiento de fincas y lotes de café con predicción sensorial exploratoria.">
+<title>Acerca · CaféHuila</title>
+<link rel="icon" href="img/icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main>
+  <h1>Acerca de CaféHuila</h1>
+  <div class="grid-2">
+    <div class="card">
+      <h2>El proyecto</h2>
+      <p>CaféHuila es el prototipo del Proyecto de Desarrollo Profesional «Lengua electrónica, cata participativa y metaanálisis multisensorial: cafés de Pitalito, Huila, frente a la evidencia instrumental» (Universidad de los Andes). Autor: David Felipe González Pérez. Asesores: Diego Pradilla y Juliana Quintana Rojas.</p>
+      <p>Un panel de 41 catadores evaluó seis cafés con un protocolo RATA adaptado del Coffee Value Assessment, y se midieron con una lengua electrónica TS-5000Z y por absorbancia a 420 nm.</p>
+    </div>
+    <div class="card">
+      <h2>Los modelos y sus límites</h2>
+      <ul>
+        <li><b>Estimador por finca:</b> perfil base por variedad ajustado por proceso, tueste y altitud. Bourbon, Geisha y Papayo salen del panel; las demás variedades son aproximaciones.</li>
+        <li><b>Modelo instrumental (PLS):</b> ocho canales de la lengua y absorbancia a 420 nm. R² = 0,97 dentro de la muestra; dejando un café fuera, R² negativo.</li>
+        <li><b>Índice de gusto:</b> orientativo de 1 a 10, con un equivalente lineal tipo SCA. No está calibrado contra catadores Q.</li>
+        <li><b>Optimización:</b> recorre las combinaciones de proceso y tueste sobre el estimador; se volverá confiable cuando el modelo se valide con unos 50 cafés.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Seguridad y privacidad</h2>
+      <ul>
+        <li>Sin servidor: los datos de cada cuenta se guardan solo en el navegador del dispositivo.</li>
+        <li>Contraseña → PBKDF2-SHA-256 con 310 000 iteraciones y sal aleatoria → clave AES-GCM de 256 bits que cifra la bóveda de la cuenta.</li>
+        <li>La clave de sesión es no extraíble y la sesión vence a los 30 minutos sin actividad.</li>
+        <li>Política de seguridad de contenido estricta: solo se ejecutan los scripts del propio sitio, sin librerías ni recursos externos.</li>
+        <li>Para sincronizar cuentas entre dispositivos haría falta un servidor (por ejemplo Supabase o Firebase).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Referencias de las recomendaciones</h2>
+      <p class="muted">Tomadas de la revisión bibliográfica del proyecto: Pajuelo-Muñoz (2026), de Melo Oliveira (2025), Benedicto (2023), Zakidou (2021), Vezzulli (2023), Barahona (2020), di Donfrancesco y Chambers (2019, Food Research International 116), Avelino et al. (2005, J. Sci. Food Agric. 85), Bravo-Moncayo et al. (2020, Food Quality and Preference 86).</p>
+    </div>
+  </div>
+</main>
+<script type="module" src="js/pages/acerca.js"></script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+// Prueba de punta a punta con Playwright: node tests/e2e.mjs <url-base> <carpeta-capturas>
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
+// Playwright del proyecto (npm ci) o, si no está, el instalado en el sistema
+let chromium;
+try { ({ chromium } = await import('playwright')); } catch { ({ chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node-tools/node_modules/playwright')); }
+import fs from 'fs';
+
+const BASE = process.argv[2] || 'http://127.0.0.1:8765/';
+const OUT = process.argv[3] || '/tmp/ch-shots';
+fs.mkdirSync(OUT, { recursive: true });
+const resultados = [];
+const ok = (nombre, cond, detalle = '') => { resultados.push({ nombre, ok: !!cond, detalle }); console.log((cond ? 'PASA ' : 'FALLA') + ' · ' + nombre + (detalle ? ' · ' + detalle : '')); };
+
+const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome' });
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } });
+const page = await ctx.newPage();
+const errores = [];
+page.on('pageerror', (e) => errores.push('pageerror: ' + e.message));
+page.on('console', (m) => { if (m.type() === 'error') errores.push('console: ' + m.text()); });
+await page.addInitScript(() => { document.addEventListener('securitypolicyviolation', (e) => { (window.__csp = window.__csp || []).push(e.violatedDirective + ' ' + e.blockedURI); }); });
+const shot = async (n, full = true) => { await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(150); return page.screenshot({ path: `${OUT}/${n}.png`, fullPage: full }); };
+
+// 1. inicio
+await page.goto(BASE + 'index.html');
+await page.waitForSelector('.top');
+ok('Inicio carga con cabecera y portada', await page.isVisible('.hero h1'));
+await shot('01_inicio');
+
+// 2. crear cuenta
+await page.goto(BASE + 'cuenta.html#crear');
+await page.waitForSelector('#form-crear:not(.hidden)');
+await page.fill('#cr-nombre', 'Ana Caficultora');
+await page.fill('#cr-usuario', 'ana.pitalito');
+await page.fill('#cr-clave', 'corta1');
+ok('Valida contraseña débil en vivo', (await page.textContent('#cr-reglas')).includes('Falta'));
+await page.fill('#cr-clave', 'Cosecha2026Huila');
+await page.fill('#cr-clave2', 'Cosecha2026Huila');
+await shot('02_crear_cuenta', false);
+await Promise.all([page.waitForURL(/panel\.html/), page.click('#form-crear button[type=submit]')]);
+ok('Registro lleva al panel', page.url().includes('panel.html'));
+await page.waitForSelector('#vacio:not(.hidden)');
+ok('Panel vacío ofrece datos de ejemplo', await page.isVisible('#btn-ejemplo'));
+
+// 3. datos de ejemplo
+await Promise.all([page.waitForLoadState('load'), page.click('#btn-ejemplo')]);
+await page.waitForSelector('#tabla-lotes tbody tr:nth-child(6)');
+ok('Carga los seis cafés de Pitalito', (await page.$$('#tabla-lotes tbody tr')).length === 6);
+await page.waitForTimeout(400);
+ok('Gráfico de crecimiento dibujado', (await page.$$('#fig-crec svg circle')).length >= 6);
+await shot('03_panel');
+
+// 4. finca
+await page.goto(BASE + 'fincas.html');
+await page.waitForSelector('#form-finca');
+await page.fill('#f-nombre', 'La Esperanza');
+await page.fill('#f-vereda', 'Bruselas');
+await page.fill('#f-municipio', 'Pitalito');
+await page.fill('#f-altitud', '1650');
+await page.fill('#f-sombra', '35');
+await page.selectOption('#f-exposicion', { index: 1 });
+await page.click('#form-finca button[type=submit]');
+await page.waitForSelector('text=La Esperanza');
+ok('Guarda una finca nueva', (await page.textContent('#lista-fincas')).includes('1650 m'));
+await page.fill('#f-nombre', 'X');
+await page.fill('#f-altitud', '9000');
+await page.click('#form-finca button[type=submit]');
+ok('Rechaza altitud fuera de rango', (await page.textContent('#estado')).includes('Altitud'));
+await shot('04_fincas');
+
+// 5. lote nuevo con alerta
+await page.goto(BASE + 'lote.html#nuevo');
+await page.waitForSelector('#l-codigo');
+await page.fill('#l-codigo', 'Geisha anaeróbico 2027');
+await page.selectOption('#l-finca', { label: 'La Esperanza' });
+await page.selectOption('#l-variedad', 'Geisha');
+await page.selectOption('#l-proceso', 'Anaeróbico');
+await page.fill('#fe-horas', '48');
+await page.fill('#fe-temp', '45');
+await page.fill('#se-humedad', '14');
+await page.selectOption('#tu-nivel', 'Oscuro');
+await page.fill('#ca-gusto', '6.4');
+await page.waitForTimeout(200);
+const textoAlertas = await page.textContent('#alertas');
+ok('Alerta de fermentación sobre 40 °C', textoAlertas.includes('45 °C'));
+ok('Alerta de humedad fuera de 10–12 %', textoAlertas.includes('14 %'));
+await page.click('#form-lote button[type=submit]');
+await page.waitForSelector('.msg.ok');
+ok('Guarda el lote y cambia el hash', /#lote-[a-z0-9]+$/.test(page.url()));
+await page.click('#form-lote button[type=submit]');
+await page.waitForTimeout(300);
+await shot('05_lote');
+await page.goto(BASE + 'lotes.html');
+await page.waitForSelector('#tabla tbody tr');
+const nLotes = (await page.$$('#tabla tbody tr')).length;
+ok('Guardar dos veces no duplica el lote', nLotes === 7, `${nLotes} lotes`);
+await shot('06_lotes');
+
+// 6. predicción
+await page.goto(BASE + 'prediccion.html');
+await page.waitForSelector('#tabla-esc tbody tr');
+ok('Escenarios de proceso y tueste ordenados', (await page.$$('#tabla-esc tbody tr')).length === 6);
+await page.click('#form-pred details summary');
+await page.fill('#in-a420', '0.8');
+await page.waitForTimeout(150);
+ok('Advierte que A420 sola no predice', (await page.textContent('#estado')).includes('420'));
+await shot('07_prediccion');
+
+// 7. rueda
+await page.goto(BASE + 'rueda.html');
+await page.waitForSelector('#rueda path');
+await page.fill('#n-nombre', 'Panela quemada');
+await page.selectOption('#n-familia', 'Dulce');
+await page.fill('#n-recuerdo', 'La cocina de la abuela');
+await page.click('#form-nota button[type=submit]');
+await page.waitForSelector('#lista-notas b');
+ok('Nota aparece en la rueda', (await page.textContent('#rueda')).includes('Panela quemada'));
+await shot('08_rueda');
+
+// 8. recomendaciones y evidencia
+await page.goto(BASE + 'recomendaciones.html');
+await page.waitForSelector('#guia .msg');
+ok('Recomendaciones personalizadas', (await page.textContent('#personales')).includes('Geisha anaeróbico 2027'));
+await shot('09_recomendaciones');
+await page.goto(BASE + 'evidencia.html');
+await page.waitForSelector('#fig-donde svg rect');
+ok('Evidencia dibuja la comparación', (await page.$$('#fig-donde svg rect')).length >= 5);
+await shot('10_evidencia');
+
+// 9. cuenta: cambio de clave, salida e ingreso
+await page.goto(BASE + 'ajustes.html');
+await page.fill('#c-actual', 'Cosecha2026Huila');
+await page.fill('#c-nueva', 'NuevaClave2027Cafe');
+await page.fill('#c-nueva2', 'NuevaClave2027Cafe');
+await page.click('#form-clave button[type=submit]');
+await page.waitForSelector('.msg.ok');
+ok('Cambia la contraseña', (await page.textContent('#estado')).includes('cambiada'));
+await shot('11_cuenta');
+await Promise.all([page.waitForURL(/cuenta\.html/), page.click('#btn-salir')]);
+await page.goto(BASE + 'panel.html');
+await page.waitForURL(/cuenta\.html/);
+ok('Sin sesión, el panel redirige al ingreso', page.url().includes('cuenta.html'));
+await page.fill('#in-usuario', 'ana.pitalito');
+await page.fill('#in-clave', 'Cosecha2026Huila');
+await page.click('#form-ingresar button[type=submit]');
+await page.waitForSelector('.msg.bad');
+ok('La contraseña anterior ya no sirve', (await page.textContent('#estado')).includes('incorrectos'));
+await page.fill('#in-clave', 'NuevaClave2027Cafe');
+await Promise.all([page.waitForURL(/panel\.html/), page.click('#form-ingresar button[type=submit]')]);
+ok('Ingresa con la contraseña nueva y conserva los lotes', (await page.$$('#tabla-lotes tbody tr')).length === 7);
+
+// 10. móvil
+const movil = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true });
+const pm = await movil.newPage();
+await pm.goto(BASE + 'index.html');
+await pm.waitForSelector('.hero');
+const ancho = await pm.evaluate(() => document.documentElement.scrollWidth);
+ok('Sin desbordamiento horizontal en móvil (inicio)', ancho <= 390, `scrollWidth=${ancho}`);
+await pm.screenshot({ path: `${OUT}/12_movil_inicio.png`, fullPage: true });
+await pm.goto(BASE + 'evidencia.html');
+await pm.waitForSelector('#fig-donde svg');
+const ancho2 = await pm.evaluate(() => document.documentElement.scrollWidth);
+ok('Sin desbordamiento horizontal en móvil (evidencia)', ancho2 <= 390, `scrollWidth=${ancho2}`);
+await pm.screenshot({ path: `${OUT}/13_movil_evidencia.png`, fullPage: true });
+
+const csp = await page.evaluate(() => window.__csp || []);
+ok('Sin violaciones de la política de contenido', csp.length === 0, csp.join(' | '));
+ok('Sin errores de JavaScript', errores.length === 0, errores.slice(0, 3).join(' | '));
+await browser.close();
+fs.writeFileSync(`${OUT}/resultados_e2e.json`, JSON.stringify(resultados, null, 2));
+const fallas = resultados.filter((r) => !r.ok).length;
+console.log(`\n${resultados.length - fallas}/${resultados.length} pruebas pasan`);
+process.exit(fallas ? 1 : 0);

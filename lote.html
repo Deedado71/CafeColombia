@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="CaféHuila: seguimiento de fincas y lotes de café con predicción sensorial exploratoria.">
+<title>Lote · CaféHuila</title>
+<link rel="icon" href="img/icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main>
+  <div class="row spread"><h1 id="titulo">Lote</h1><a class="btn ghost" href="lotes.html">Volver a lotes</a></div>
+  <div id="estado"></div>
+  <div class="grid-2">
+    <form id="form-lote" novalidate>
+      <fieldset><legend>Identificación y cosecha</legend><div class="form-grid" id="g-id"></div></fieldset>
+      <fieldset><legend>Fermentación</legend><div class="form-grid" id="g-fer"></div></fieldset>
+      <fieldset><legend>Secado</legend><div class="form-grid" id="g-sec"></div></fieldset>
+      <fieldset><legend>Tueste</legend><div class="form-grid" id="g-tue"></div></fieldset>
+      <fieldset><legend>Cata (escala de 1 a 9)</legend><div class="form-grid" id="g-cata"></div>
+        <details><summary>Intensidad de las ocho familias (opcional, de la rueda del panel)</summary><div class="form-grid" id="g-fam"></div></details></fieldset>
+      <fieldset><legend>Medición instrumental (opcional)</legend><p class="muted">Ocho canales de la lengua electrónica TS-5000Z en mV y absorbancia de la bebida a 420 nm (dilución 1:10).</p><div class="form-grid" id="g-ins"></div></fieldset>
+      <fieldset><legend>Notas</legend><textarea id="l-notas" maxlength="800"></textarea></fieldset>
+      <div class="row"><button class="btn" type="submit">Guardar lote</button><button class="btn danger hidden" type="button" id="btn-borrar">Borrar lote</button></div>
+    </form>
+    <aside class="stack">
+      <div class="card"><h2>Perfil probable</h2><p id="modo" class="muted"></p><div id="barras"></div><p id="dominante"></p><p id="indice" class="muted"></p></div>
+      <div class="card"><h2>Etapas</h2><ol class="steps" id="etapas"></ol><div id="alertas"></div></div>
+    </aside>
+  </div>
+</main>
+<script type="module" src="js/pages/lote.js"></script>
+</body>
+</html>

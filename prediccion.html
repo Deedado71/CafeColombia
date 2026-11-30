@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="CaféHuila: seguimiento de fincas y lotes de café con predicción sensorial exploratoria.">
+<title>Predicción · CaféHuila</title>
+<link rel="icon" href="img/icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main>
+  <h1>Predicción y escenarios</h1>
+  <p>Simule el perfil de un café antes de procesarlo. El modelo recorre todas las combinaciones de proceso y tueste para su variedad y altitud y ordena las que más suben el índice de gusto. Es una exploración: el modelo se ajustó con seis cafés.</p>
+  <div class="grid-2">
+    <form class="card stack" id="form-pred" novalidate>
+      <div class="form-grid" id="g-pred"></div>
+      <details><summary>Usar la lengua electrónica (modo instrumental)</summary><div class="form-grid" id="g-ins"></div></details>
+      <div id="estado"></div>
+    </form>
+    <div class="card"><h2>Perfil probable</h2><p id="modo" class="muted"></p><div id="barras"></div><p id="dominante"></p><p id="indice"></p></div>
+  </div>
+  <div class="card"><h2>Mejores combinaciones de proceso y tueste</h2><p class="muted">Optimización por enumeración sobre el estimador de finca. Índice orientativo de 1 a 10, no validado.</p>
+    <div class="scroll"><table class="stack" id="tabla-esc"><thead><tr><th>#</th><th>Proceso</th><th>Tueste</th><th>Familia dominante</th><th class="num">Índice</th><th class="num">Equivalente SCA</th></tr></thead><tbody></tbody></table></div></div>
+</main>
+<script type="module" src="js/pages/prediccion.js"></script>
+</body>
+</html>

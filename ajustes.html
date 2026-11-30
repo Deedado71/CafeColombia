@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="CaféHuila: seguimiento de fincas y lotes de café con predicción sensorial exploratoria.">
+<title>Cuenta · CaféHuila</title>
+<link rel="icon" href="img/icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main>
+  <h1>Mi cuenta</h1>
+  <div id="estado"></div>
+  <div class="grid-2">
+    <form class="card stack" id="form-perfil" novalidate>
+      <h2>Perfil</h2>
+      <div class="field"><label for="p-nombre">Nombre</label><input id="p-nombre" maxlength="80"></div>
+      <div class="form-grid"><div class="field"><label for="p-municipio">Municipio</label><input id="p-municipio" maxlength="60"></div><div class="field"><label for="p-depto">Departamento</label><input id="p-depto" maxlength="60"></div></div>
+      <button class="btn" type="submit">Guardar perfil</button>
+    </form>
+    <form class="card stack" id="form-clave" novalidate>
+      <h2>Cambiar contraseña</h2>
+      <div class="field"><label for="c-actual">Contraseña actual</label><input id="c-actual" type="password" autocomplete="current-password" maxlength="128"></div>
+      <div class="field"><label for="c-nueva">Nueva contraseña</label><input id="c-nueva" type="password" autocomplete="new-password" maxlength="128"></div>
+      <div class="field"><label for="c-nueva2">Repita la nueva</label><input id="c-nueva2" type="password" autocomplete="new-password" maxlength="128"></div>
+      <button class="btn" type="submit">Cambiar contraseña</button>
+    </form>
+    <div class="card stack">
+      <h2>Respaldo</h2>
+      <p>Descargue sus datos en JSON para guardarlos o llevarlos a otro dispositivo. El archivo no está cifrado: guárdelo en un lugar seguro.</p>
+      <div class="row"><button class="btn" type="button" id="btn-respaldo">Descargar respaldo</button><button class="btn ghost" type="button" id="btn-csv">Lotes en CSV</button></div>
+      <div class="field"><label for="in-importar">Restaurar desde un respaldo</label><input id="in-importar" type="file" accept="application/json,.json"></div>
+    </div>
+    <form class="card stack" id="form-borrar" novalidate>
+      <h2>Borrar cuenta</h2>
+      <p>Borra la cuenta y todos sus datos de este dispositivo. No se puede deshacer.</p>
+      <div class="field"><label for="b-clave">Contraseña</label><input id="b-clave" type="password" autocomplete="current-password" maxlength="128"></div>
+      <button class="btn danger" type="submit">Borrar mi cuenta</button>
+    </form>
+  </div>
+</main>
+<script type="module" src="js/pages/ajustes.js"></script>
+</body>
+</html>
