@@ -184,6 +184,8 @@ export function normalizarExperiencia(e = {}, idsCafe = []) {
     gusto: numero(e.gusto, 1, 9, 'Gusto'),
     compraria: opcion(e.compraria, COMPRA, ''),
     fecha: fecha(e.fecha) || new Date().toISOString().slice(0, 10),
+    // identificador de la copia compartida en CaféHuila (Supabase), si se compartió
+    nube: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(e.nube || '') ? e.nube : '',
   };
 }
 

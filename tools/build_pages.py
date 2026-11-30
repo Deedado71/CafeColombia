@@ -11,7 +11,7 @@ SIN_CSP = '--sin-csp' in sys.argv
 SALIDA = RAIZ / 'dist-preview' if SIN_CSP else RAIZ
 
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; "
-       "connect-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests")
+       "connect-src 'self' https://risofzqdgtksjctjemfb.supabase.co; manifest-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests")
 
 HEAD = """<!DOCTYPE html>
 <html lang="es">
@@ -280,7 +280,7 @@ PAGINAS = {
         <div><h3>Lo que más marcó el panel</h3><ul class="rueda-leyenda" id="top-general"></ul><p class="muted small" id="nota-general"></p></div>
       </div>
     </div>
-    <div class="card hidden" id="caja-ingresar"><h2>Cuente su experiencia</h2><p>Para dejar un comentario sobre un café o registrar una marca, <a href="cuenta.html#crear">cree una cuenta</a> o <a href="cuenta.html#ingresar">ingrese</a>. Sus registros se guardan cifrados en este dispositivo.</p></div>
+    <div class="card hidden" id="caja-ingresar"><h2>Cuente su experiencia</h2><p>Abra cualquier café y deje su palabra, su recuerdo y si lo compraría: llega a CaféHuila y se publica cuando el administrador la revisa. Para registrar sus propios cafés y marcas, y guardar sus registros cifrados en este dispositivo, <a href="cuenta.html#crear">cree una cuenta</a> o <a href="cuenta.html#ingresar">ingrese</a>.</p></div>
     <form class="card stack hidden" id="form-cafe" novalidate>
       <h2>Agregar un café o una marca</h2>
       <div class="form-grid">
@@ -331,8 +331,12 @@ PAGINAS = {
         <div class="field"><label for="e-compraria">¿Lo compraría?</label><select id="e-compraria"></select></div>
       </div>
       <div class="field"><label for="e-recuerdo">Recuerdo o momento que le trae</label><textarea id="e-recuerdo" maxlength="300" rows="3"></textarea></div>
-      <label class="check"><input type="checkbox" id="e-modo"> Modo cata: varias personas registran en este dispositivo, una tras otra</label>
-      <div class="row"><button class="btn" type="submit">Guardar experiencia</button></div>
+      <div class="stack hidden" id="e-con-cuenta">
+        <label class="check"><input type="checkbox" id="e-compartir"> Compartir también en CaféHuila para que otras personas la lean (se publica cuando el administrador la revisa)</label>
+        <label class="check"><input type="checkbox" id="e-modo"> Modo cata: varias personas registran en este dispositivo, una tras otra</label>
+      </div>
+      <p class="muted small hidden" id="e-sin-cuenta">Su experiencia llega a CaféHuila y se publica cuando el administrador la revisa. No se guarda su nombre real ni su correo: el seudónimo es opcional.</p>
+      <div class="row"><button class="btn" type="submit" id="e-guardar">Guardar experiencia</button></div>
     </form>
   </section>
 
@@ -341,7 +345,8 @@ PAGINAS = {
     <p>Descargue sus experiencias en el formato de la plantilla de registro de la rueda de Pitalito, para sumarlas a la categoría de esencia colombiana.</p>
     <button class="btn ghost" type="button" id="btn-csv">Descargar mis registros (CSV)</button>
   </div>
-  <p class="muted small">Voces del panel: 41 participantes (21 catadores básicos y 20 consumidores), 23 a 25 de octubre de 2026. Las palabras y los recuerdos están tal como se escribieron; solo se pasaron a minúsculas. Los registros de cada cuenta se guardan solo en este dispositivo; compartirlos entre dispositivos requiere un servidor.</p>
+  <p class="muted small" id="nube-nota"></p>
+  <p class="muted small">Voces del panel: 41 participantes (21 catadores básicos y 20 consumidores), 23 a 25 de octubre de 2026. Las palabras y los recuerdos están tal como se escribieron; solo se pasaron a minúsculas. Los registros de cada cuenta se guardan cifrados solo en este dispositivo; las experiencias compartidas se guardan en el servidor de CaféHuila (Supabase) y solo se muestran después de que el administrador las aprueba.</p>
 </main>
 """),
     'evidencia': ('Evidencia', 'evidencia', """
@@ -527,11 +532,11 @@ PAGINAS = {
     <div class="card">
       <h2>Seguridad y privacidad</h2>
       <ul>
-        <li>Sin servidor: los datos de cada cuenta se guardan solo en el navegador del dispositivo.</li>
+        <li>Cuentas sin servidor: las fincas, los lotes y los registros de cada cuenta se guardan cifrados solo en el navegador del dispositivo.</li>
+        <li>Experiencias compartidas y visitas en Supabase: la página usa solo la clave publicable, las tablas tienen reglas de seguridad por fila (RLS), las experiencias entran como pendientes y solo un administrador las publica. Las visitas se cuentan por página y por día, sin cookies ni datos personales, y no se cuentan si el navegador pide no rastrear.</li>
         <li>Contraseña → PBKDF2-SHA-256 con 310 000 iteraciones y sal aleatoria → clave AES-GCM de 256 bits que cifra la bóveda de la cuenta.</li>
         <li>La clave de sesión es no extraíble y la sesión vence a los 30 minutos sin actividad.</li>
-        <li>Política de seguridad de contenido estricta: solo se ejecutan los scripts del propio sitio, sin librerías ni recursos externos.</li>
-        <li>Para sincronizar cuentas entre dispositivos haría falta un servidor (por ejemplo Supabase o Firebase).</li>
+        <li>Política de seguridad de contenido estricta: solo se ejecutan los scripts del propio sitio, sin librerías externas, y la página solo se conecta con el servidor de CaféHuila en Supabase.</li>
       </ul>
     </div>
     <div class="card">
@@ -544,6 +549,37 @@ PAGINAS = {
 </main>
 """),
 }
+PAGINAS.update({
+    'admin': ('Administración', 'admin', """
+<main>
+  <h1>Administración de CaféHuila</h1>
+  <div id="estado"></div>
+  <form class="card stack" id="form-admin" autocomplete="on" novalidate>
+    <h2>Ingresar como administrador</h2>
+    <p class="muted">Esta cuenta es la de Supabase (Authentication), no una cuenta de caficultor. La sesión vive solo en esta pestaña y se cierra al recargar o a la hora.</p>
+    <div class="form-grid">
+      <div class="field"><label for="ad-correo">Correo</label><input id="ad-correo" name="username" type="email" autocomplete="username" required maxlength="120"></div>
+      <div class="field"><label for="ad-clave">Contraseña</label><input id="ad-clave" name="password" type="password" autocomplete="current-password" required maxlength="128"></div>
+    </div>
+    <div class="row"><button class="btn" type="submit" id="ad-entrar">Ingresar</button></div>
+  </form>
+  <section id="vista-admin" class="stack hidden">
+    <div class="row spread"><p class="muted" id="ad-quien"></p><button class="btn ghost" type="button" id="ad-salir">Salir</button></div>
+    <div class="kpis" id="ad-kpis"></div>
+    <div class="card">
+      <div class="row spread"><h2>Experiencias para moderar</h2><div class="tabs" role="group" aria-label="Estado" id="ad-filtro"></div></div>
+      <div class="voces" id="ad-lista"></div>
+    </div>
+    <div class="card">
+      <div class="row spread"><h2>Visitas</h2><div class="tabs" role="group" aria-label="Periodo" id="ad-periodo"></div></div>
+      <div class="bars" id="ad-dias"></div>
+      <div class="scroll mt"><table id="ad-paginas"><thead><tr><th>Página</th><th class="num">Vistas</th><th class="num">Hoy</th></tr></thead><tbody></tbody></table></div>
+      <p class="muted small">Vistas de página por día, sin cookies ni datos personales. No se cuentan las visitas de navegadores que piden no rastrear ni las de esta página.</p>
+    </div>
+  </section>
+</main>
+"""),
+})
 
 ICONO = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1F5135"/><ellipse cx="13" cy="17" rx="7" ry="9.5" fill="#C0283E"/><ellipse cx="20.5" cy="15" rx="6.5" ry="8.5" fill="#E04B5D"/><path d="M13 8.5C11 14 15 20 13 26.5" stroke="#7A1424" stroke-width="1.5" fill="none"/></svg>"""
 
@@ -553,6 +589,8 @@ def main():
     csp = '' if SIN_CSP else f'<meta http-equiv="Content-Security-Policy" content="{CSP}">\n'
     for nombre, (titulo, script, cuerpo) in PAGINAS.items():
         html = HEAD.format(csp=csp, titulo=titulo) + cuerpo.strip() + '\n' + FOOT.format(script=script)
+        if nombre == 'admin':
+            html = html.replace('<meta name="referrer"', '<meta name="robots" content="noindex, nofollow">\n<meta name="referrer"', 1)
         (SALIDA / f'{nombre}.html').write_text(html, encoding='utf-8')
     (RAIZ / 'img').mkdir(exist_ok=True)
     (RAIZ / 'img' / 'icono.svg').write_text(ICONO, encoding='utf-8')

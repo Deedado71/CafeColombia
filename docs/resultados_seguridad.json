@@ -67,9 +67,15 @@
   },
   {
     "categoria": "CSP",
-    "nombre": "Las 14 páginas declaran CSP estricta y no tienen scripts ni manejadores en línea",
+    "nombre": "Las 15 páginas declaran CSP estricta y no tienen scripts ni manejadores en línea",
     "ok": true,
-    "detalle": "14/14"
+    "detalle": "15/15"
+  },
+  {
+    "categoria": "CSP",
+    "nombre": "Las páginas solo se conectan con el propio sitio y con el proyecto de Supabase",
+    "ok": true,
+    "detalle": ""
   },
   {
     "categoria": "CSP",
@@ -153,7 +159,7 @@
     "categoria": "Enumeración",
     "nombre": "Tiempo de respuesta similar con y sin usuario (ambos derivan PBKDF2)",
     "ok": true,
-    "detalle": "211 ms frente a 220 ms"
+    "detalle": "257 ms frente a 267 ms"
   },
   {
     "categoria": "Sesión",
@@ -202,6 +208,48 @@
     "nombre": "Recorta textos largos y reemplaza valores no permitidos",
     "ok": true,
     "detalle": "{\"n\":80,\"v\":\"Bourbon\",\"notas\":true,\"rol\":\"consumidor\",\"p\":40}"
+  },
+  {
+    "categoria": "Servidor",
+    "nombre": "El código no contiene claves secretas (sb_secret, service_role ni JWT)",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "categoria": "Servidor",
+    "nombre": "Descarta registros malformados y limpia los válidos antes de mostrarlos",
+    "ok": true,
+    "detalle": "[\"Consumidor · Anónimo · CaféHuila<svg onload=\\\"window.__xss=3\\\">En una palabra: PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP\"]"
+  },
+  {
+    "categoria": "Servidor",
+    "nombre": "Un HTML enviado desde el servidor se muestra como texto y no se ejecuta",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "categoria": "Servidor",
+    "nombre": "Sin conexión con Supabase la página sigue mostrando el panel",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "categoria": "Servidor",
+    "nombre": "La sesión del administrador no sobrevive a una recarga (vive solo en memoria)",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "categoria": "Servidor",
+    "nombre": "El token del administrador solo viaja a las rutas de administración",
+    "ok": true,
+    "detalle": "/rest/v1/administradores,/rest/v1/experiencias_compartidas,/rest/v1/visitas,/rest/v1/experiencias_compartidas"
+  },
+  {
+    "categoria": "Servidor",
+    "nombre": "La clave publicable nunca va en la cabecera Authorization",
+    "ok": true,
+    "detalle": ""
   },
   {
     "categoria": "General",

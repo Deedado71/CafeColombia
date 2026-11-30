@@ -110,7 +110,7 @@
     "detalle": ""
   },
   {
-    "nombre": "Experiencias: catálogo con los seis cafés del panel",
+    "nombre": "Experiencias: catálogo con los seis cafés del panel y uno compartido por la comunidad",
     "ok": true,
     "detalle": ""
   },
@@ -121,6 +121,21 @@
   },
   {
     "nombre": "Experiencias: voces del panel por café",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Experiencias: muestra las aprobadas de CaféHuila como texto (sin ejecutar HTML)",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Experiencias: las pendientes no se muestran al público",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Con cuenta: guarda local y comparte como pendiente",
     "ok": true,
     "detalle": ""
   },
@@ -161,6 +176,76 @@
   },
   {
     "nombre": "Ingresa con la contraseña nueva y conserva los lotes",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Sin cuenta: el formulario de experiencias está disponible y sin modo cata",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Sin cuenta: pide al menos una palabra o un recuerdo",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Sin cuenta: la experiencia llega pendiente y no se guarda en el dispositivo",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "La clave publicable va solo en apikey; los envíos públicos no llevan token",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Administración: no aparece en el menú y no se indexa",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Administración: rechaza una contraseña incorrecta",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Administración: una cuenta sin rol no entra",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Administración: lista las pendientes (incluidas las nuevas)",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Administración: kpis y visitas por página",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Administración: el token no se guarda en el navegador",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Administración: publicar una experiencia la hace pública",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Administración: sale y vuelve al ingreso",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "La experiencia publicada aparece para todos",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Visitas: se cuentan por página y no se cuenta la de administración",
     "ok": true,
     "detalle": ""
   },

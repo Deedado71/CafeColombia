@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://risofzqdgtksjctjemfb.supabase.co; manifest-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="CaféHuila: seguimiento de fincas y lotes de café con predicción sensorial exploratoria.">
 <title>Experiencias · CaféHuila</title>
@@ -26,7 +26,7 @@
         <div><h3>Lo que más marcó el panel</h3><ul class="rueda-leyenda" id="top-general"></ul><p class="muted small" id="nota-general"></p></div>
       </div>
     </div>
-    <div class="card hidden" id="caja-ingresar"><h2>Cuente su experiencia</h2><p>Para dejar un comentario sobre un café o registrar una marca, <a href="cuenta.html#crear">cree una cuenta</a> o <a href="cuenta.html#ingresar">ingrese</a>. Sus registros se guardan cifrados en este dispositivo.</p></div>
+    <div class="card hidden" id="caja-ingresar"><h2>Cuente su experiencia</h2><p>Abra cualquier café y deje su palabra, su recuerdo y si lo compraría: llega a CaféHuila y se publica cuando el administrador la revisa. Para registrar sus propios cafés y marcas, y guardar sus registros cifrados en este dispositivo, <a href="cuenta.html#crear">cree una cuenta</a> o <a href="cuenta.html#ingresar">ingrese</a>.</p></div>
     <form class="card stack hidden" id="form-cafe" novalidate>
       <h2>Agregar un café o una marca</h2>
       <div class="form-grid">
@@ -77,8 +77,12 @@
         <div class="field"><label for="e-compraria">¿Lo compraría?</label><select id="e-compraria"></select></div>
       </div>
       <div class="field"><label for="e-recuerdo">Recuerdo o momento que le trae</label><textarea id="e-recuerdo" maxlength="300" rows="3"></textarea></div>
-      <label class="check"><input type="checkbox" id="e-modo"> Modo cata: varias personas registran en este dispositivo, una tras otra</label>
-      <div class="row"><button class="btn" type="submit">Guardar experiencia</button></div>
+      <div class="stack hidden" id="e-con-cuenta">
+        <label class="check"><input type="checkbox" id="e-compartir"> Compartir también en CaféHuila para que otras personas la lean (se publica cuando el administrador la revisa)</label>
+        <label class="check"><input type="checkbox" id="e-modo"> Modo cata: varias personas registran en este dispositivo, una tras otra</label>
+      </div>
+      <p class="muted small hidden" id="e-sin-cuenta">Su experiencia llega a CaféHuila y se publica cuando el administrador la revisa. No se guarda su nombre real ni su correo: el seudónimo es opcional.</p>
+      <div class="row"><button class="btn" type="submit" id="e-guardar">Guardar experiencia</button></div>
     </form>
   </section>
 
@@ -87,7 +91,8 @@
     <p>Descargue sus experiencias en el formato de la plantilla de registro de la rueda de Pitalito, para sumarlas a la categoría de esencia colombiana.</p>
     <button class="btn ghost" type="button" id="btn-csv">Descargar mis registros (CSV)</button>
   </div>
-  <p class="muted small">Voces del panel: 41 participantes (21 catadores básicos y 20 consumidores), 23 a 25 de octubre de 2026. Las palabras y los recuerdos están tal como se escribieron; solo se pasaron a minúsculas. Los registros de cada cuenta se guardan solo en este dispositivo; compartirlos entre dispositivos requiere un servidor.</p>
+  <p class="muted small" id="nube-nota"></p>
+  <p class="muted small">Voces del panel: 41 participantes (21 catadores básicos y 20 consumidores), 23 a 25 de octubre de 2026. Las palabras y los recuerdos están tal como se escribieron; solo se pasaron a minúsculas. Los registros de cada cuenta se guardan cifrados solo en este dispositivo; las experiencias compartidas se guardan en el servidor de CaféHuila (Supabase) y solo se muestran después de que el administrador las aprueba.</p>
 </main>
 <script type="module" src="js/pages/experiencias.js"></script>
 </body>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://risofzqdgtksjctjemfb.supabase.co; manifest-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="CaféHuila: seguimiento de fincas y lotes de café con predicción sensorial exploratoria.">
 <title>Acerca · CaféHuila</title>
@@ -31,11 +31,11 @@
     <div class="card">
       <h2>Seguridad y privacidad</h2>
       <ul>
-        <li>Sin servidor: los datos de cada cuenta se guardan solo en el navegador del dispositivo.</li>
+        <li>Cuentas sin servidor: las fincas, los lotes y los registros de cada cuenta se guardan cifrados solo en el navegador del dispositivo.</li>
+        <li>Experiencias compartidas y visitas en Supabase: la página usa solo la clave publicable, las tablas tienen reglas de seguridad por fila (RLS), las experiencias entran como pendientes y solo un administrador las publica. Las visitas se cuentan por página y por día, sin cookies ni datos personales, y no se cuentan si el navegador pide no rastrear.</li>
         <li>Contraseña → PBKDF2-SHA-256 con 310 000 iteraciones y sal aleatoria → clave AES-GCM de 256 bits que cifra la bóveda de la cuenta.</li>
         <li>La clave de sesión es no extraíble y la sesión vence a los 30 minutos sin actividad.</li>
-        <li>Política de seguridad de contenido estricta: solo se ejecutan los scripts del propio sitio, sin librerías ni recursos externos.</li>
-        <li>Para sincronizar cuentas entre dispositivos haría falta un servidor (por ejemplo Supabase o Firebase).</li>
+        <li>Política de seguridad de contenido estricta: solo se ejecutan los scripts del propio sitio, sin librerías externas, y la página solo se conecta con el servidor de CaféHuila en Supabase.</li>
       </ul>
     </div>
     <div class="card">

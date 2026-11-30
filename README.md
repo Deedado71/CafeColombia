@@ -35,11 +35,21 @@ Las fechas de cosecha y los detalles de fermentación de la cuenta de demostraci
 
 ## Cuentas y seguridad
 
-No hay servidor: cada cuenta se guarda cifrada (PBKDF2 + AES-GCM-256) en el navegador donde se creó. El detalle de controles, pruebas y límites está en [SEGURIDAD.md](SEGURIDAD.md). Resumen de la última corrida:
+Las cuentas de los caficultores no usan servidor: cada una se guarda cifrada (PBKDF2 + AES-GCM-256) en el navegador donde se creó. Lo único que va a un servidor (Supabase) son las experiencias que alguien decide compartir, que se publican solo después de que el administrador las aprueba, y un conteo de visitas por página y día, sin cookies ni datos personales. El detalle de controles, pruebas y límites está en [SEGURIDAD.md](SEGURIDAD.md). Resumen de la última corrida:
 
-- 38/38 pruebas funcionales de punta a punta.
-- 35/35 pruebas de seguridad (XSS almacenado, CSP, cifrado en reposo, aislamiento entre cuentas, fuerza bruta, enumeración, sesión, importación maliciosa, inyección en CSV, comentarios en Experiencias).
+- 55/55 pruebas funcionales de punta a punta, con un Supabase simulado.
+- 43/43 pruebas de seguridad (XSS almacenado, CSP, cifrado en reposo, aislamiento entre cuentas, fuerza bruta, enumeración, sesión, importación maliciosa, inyección en CSV, comentarios en Experiencias, respuestas maliciosas del servidor, claves y sesión del administrador).
 - ESLint con `no-unsanitized` y `security`: 0 errores.
+
+## Experiencias compartidas y administración (Supabase)
+
+1. En Supabase, **SQL Editor → New query**: pegar [`supabase/esquema.sql`](supabase/esquema.sql) y pulsar **Run**. Crea las tablas, las reglas de seguridad por fila (RLS) y las funciones `enviar_experiencia`, `moderar_experiencia`, `borrar_experiencia` y `registrar_visita`.
+2. **Authentication → Users → Add user → Create new user**: correo y contraseña del administrador, con *Auto Confirm User*.
+3. Pegar [`supabase/administrador.sql`](supabase/administrador.sql) (con ese correo) y pulsar **Run**.
+4. Recomendado: en **Authentication → Sign In / Providers**, desactivar *Allow new users to sign up*, para que nadie más cree cuentas en el proyecto.
+5. Entrar a `admin.html` (no aparece en el menú) para moderar las experiencias y ver las visitas.
+
+La página usa solo la clave **publicable** (`sb_publishable_…`), que está hecha para ir en el navegador. La clave secreta y la `service_role` nunca van en el código.
 
 ## Ejecutar en local
 
@@ -86,8 +96,8 @@ Para regenerar las páginas después de editar plantillas: `python3 tools/build_
 | ![](docs/capturas/inicio.jpg) | ![](docs/capturas/lote.jpg) | ![](docs/capturas/rueda.jpg) |
 | **Predicción** | **Evidencia** | **Instrumentos** |
 | ![](docs/capturas/prediccion.jpg) | ![](docs/capturas/evidencia.jpg) | ![](docs/capturas/instrumentos.jpg) |
-| **Experiencias** | | |
-| ![](docs/capturas/experiencias.jpg) | | |
+| **Experiencias** | **Administración** | |
+| ![](docs/capturas/experiencias.jpg) | ![](docs/capturas/admin.jpg) | |
 
 ## Licencia
 

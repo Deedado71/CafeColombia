@@ -5,6 +5,7 @@ const require = createRequire(import.meta.url);
 let chromium;
 try { ({ chromium } = await import('playwright')); } catch { ({ chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node-tools/node_modules/playwright')); }
 import fs from 'fs';
+import { crearNube, URL_NUBE, ADMIN } from './nube-falsa.mjs';
 
 const BASE = process.argv[2] || 'http://127.0.0.1:8765/';
 const OUT = process.argv[3] || '/tmp/ch-sec';
@@ -13,7 +14,9 @@ const R = [];
 const ok = (cat, nombre, cond, detalle = '') => { R.push({ categoria: cat, nombre, ok: !!cond, detalle }); console.log((cond ? 'PASA ' : 'FALLA') + ` · [${cat}] ${nombre}` + (detalle ? ' · ' + detalle : '')); };
 
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+const nube = crearNube();
 const ctx = await browser.newContext({ acceptDownloads: true });
+await nube.conectar(ctx);
 await ctx.addInitScript(() => {
   window.__xss = 0;
   window.__csp = [];
@@ -108,13 +111,15 @@ const hrefMalo = await page.evaluate(async () => { const { h } = await import('.
 ok('XSS', 'Los enlaces rechazan el esquema javascript:', hrefMalo === null);
 
 // ===================== 3. Política de seguridad de contenido =====================
-const paginas = ['index', 'cuenta', 'panel', 'fincas', 'lotes', 'lote', 'prediccion', 'rueda', 'recomendaciones', 'evidencia', 'ajustes', 'acerca', 'instrumentos', 'experiencias'];
+const paginas = ['index', 'cuenta', 'panel', 'fincas', 'lotes', 'lote', 'prediccion', 'rueda', 'recomendaciones', 'evidencia', 'ajustes', 'acerca', 'instrumentos', 'experiencias', 'admin'];
 let conCSP = 0;
 for (const p of paginas) {
   const html = fs.readFileSync(new URL(`../${p}.html`, import.meta.url), 'utf8');
   if (/http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'/.test(html) && !/<script>(?!<\/script>)/.test(html) && !/ on[a-z]+=/.test(html)) conCSP++;
 }
 ok('CSP', `Las ${paginas.length} páginas declaran CSP estricta y no tienen scripts ni manejadores en línea`, conCSP === paginas.length, `${conCSP}/${paginas.length}`);
+const conectaSolo = paginas.every((p) => /connect-src 'self' https:\/\/risofzqdgtksjctjemfb\.supabase\.co;/.test(fs.readFileSync(new URL(`../${p}.html`, import.meta.url), 'utf8')));
+ok('CSP', 'Las páginas solo se conectan con el propio sitio y con el proyecto de Supabase', conectaSolo);
 await page.goto(BASE + 'panel.html');
 await page.evaluate(() => { const s = document.createElement('script'); s.textContent = 'window.__xss=2'; document.body.append(s); });
 await page.evaluate(() => { const s = document.createElement('script'); s.src = 'https://cdn.example.com/x.js'; document.body.append(s); });
@@ -225,6 +230,60 @@ await page.setInputFiles('#in-importar', `${OUT}/respaldo_raro.json`);
 await page.waitForSelector('#estado .msg.ok');
 const tras = await page.evaluate(async () => { const { cargar } = await import('./js/store.js'); const { datos } = await cargar(); return { n: datos.perfil.nombre.length, v: datos.lotes[0].variedad, notas: Array.isArray(datos.notas), rol: datos.experiencias[0].rol, p: datos.experiencias[0].palabra.length }; });
 ok('Importación', 'Recorta textos largos y reemplaza valores no permitidos', tras.n === 80 && tras.v === 'Bourbon' && tras.notas && tras.rol === 'consumidor' && tras.p === 40, JSON.stringify(tras));
+
+// ===================== 10. Servidor (Supabase) =====================
+// claves: en el código del navegador solo puede estar la publicable
+const codigo = fs.readdirSync(new URL('../js/', import.meta.url), { recursive: true }).filter((f) => f.endsWith('.js')).map((f) => fs.readFileSync(new URL(`../js/${f}`, import.meta.url), 'utf8')).join('\n');
+ok('Servidor', 'El código no contiene claves secretas (sb_secret, service_role ni JWT)', !/sb_secret_|service_role|eyJhbGciOi/.test(codigo) && /sb_publishable_/.test(codigo));
+// respuestas maliciosas o malformadas del servidor no rompen la página ni se ejecutan
+const raro = await browser.newContext();
+await raro.addInitScript(() => { window.__xss = 0; });
+await raro.route(`${URL_NUBE}/**`, (route) => {
+  const u = new URL(route.request().url());
+  if (u.pathname === '/rest/v1/experiencias_compartidas') {
+    const malas = [
+      { id: 'no-es-uuid', cafe: 'g', palabra: 'x' },
+      { id: '00000000-0000-4000-8000-000000000001', cafe: '../../etc', palabra: 'y' },
+      { id: '00000000-0000-4000-8000-000000000002', cafe: 'g', palabra: '', recuerdo: '' },
+      { id: '00000000-0000-4000-8000-000000000003', cafe: 'g', rol: 'admin', palabra: 'P'.repeat(500), recuerdo: '<svg onload="window.__xss=3">', gusto: 99, intensidad: '7', familia: 'Veneno', compraria: '<b>', cafe_nombre: 'javascript:alert(1)' },
+      null, 'texto', [1, 2],
+    ];
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(malas) });
+  }
+  return route.fulfill({ status: 204, body: '' });
+});
+const pr = await raro.newPage();
+const erroresRaro = [];
+pr.on('pageerror', (e) => erroresRaro.push(e.message));
+await pr.goto(BASE + 'experiencias.html#cafe-g');
+await pr.waitForSelector('.voz.comunidad');
+const voz = await pr.evaluate(() => [...document.querySelectorAll('.voz.comunidad')].map((v) => v.textContent));
+ok('Servidor', 'Descarta registros malformados y limpia los válidos antes de mostrarlos', voz.length === 1 && voz[0].includes('Consumidor') && voz[0].includes('P'.repeat(40)) && !voz[0].includes('P'.repeat(41)) && !voz[0].includes('gusto 99'), JSON.stringify(voz).slice(0, 160));
+ok('Servidor', 'Un HTML enviado desde el servidor se muestra como texto y no se ejecuta', (await pr.evaluate(() => window.__xss)) === 0 && (await pr.$$('.voz.comunidad svg')).length === 0 && erroresRaro.length === 0, erroresRaro.join(' | '));
+// servidor caído: la página sigue funcionando con el panel
+const caido = await browser.newContext();
+await caido.route(`${URL_NUBE}/**`, (route) => route.abort('connectionfailed'));
+const pc = await caido.newPage();
+const erroresCaido = [];
+pc.on('pageerror', (e) => erroresCaido.push(e.message));
+await pc.goto(BASE + 'experiencias.html#cafe-g');
+await pc.waitForFunction(() => document.querySelector('#nube-nota').textContent.includes('no se pudieron cargar'));
+ok('Servidor', 'Sin conexión con Supabase la página sigue mostrando el panel', (await pc.$$('.voz')).length >= 30 && erroresCaido.length === 0);
+// el administrador: sesión solo en memoria y sin token en peticiones públicas
+const pa = await raro.newPage();
+await raro.unroute(`${URL_NUBE}/**`);
+await nube.conectar(raro);
+await pa.goto(BASE + 'admin.html');
+await pa.fill('#ad-correo', ADMIN.correo); await pa.fill('#ad-clave', ADMIN.clave);
+await pa.click('#ad-entrar');
+await pa.waitForSelector('#vista-admin:not(.hidden)');
+await pa.reload();
+await pa.waitForSelector('#form-admin');
+ok('Servidor', 'La sesión del administrador no sobrevive a una recarga (vive solo en memoria)', await pa.isVisible('#form-admin') && !(await pa.isVisible('#vista-admin')));
+const conToken = nube.estado.peticiones.filter((x) => x.auth === `Bearer ${ADMIN.token}`).map((x) => x.ruta);
+ok('Servidor', 'El token del administrador solo viaja a las rutas de administración', conToken.length > 0 && conToken.every((r) => /^\/rest\/v1\/(administradores|experiencias_compartidas|visitas|rpc\/(moderar|borrar)_experiencia)$|^\/auth\/v1\/logout$/.test(r)) && !conToken.includes('/rest/v1/rpc/registrar_visita'), conToken.join(','));
+ok('Servidor', 'La clave publicable nunca va en la cabecera Authorization', nube.estado.malas.length === 0);
+await raro.close(); await caido.close();
 
 ok('General', 'Sin errores de JavaScript ni diálogos durante las pruebas', errores.length === 0, errores.slice(0, 3).join(' | '));
 await browser.close();

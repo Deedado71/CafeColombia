@@ -5,6 +5,7 @@ const require = createRequire(import.meta.url);
 let chromium;
 try { ({ chromium } = await import('playwright')); } catch { ({ chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node-tools/node_modules/playwright')); }
 import fs from 'fs';
+import { crearNube, ADMIN } from './nube-falsa.mjs';
 
 const BASE = process.argv[2] || 'http://127.0.0.1:8765/';
 const OUT = process.argv[3] || '/tmp/ch-shots';
@@ -13,7 +14,9 @@ const resultados = [];
 const ok = (nombre, cond, detalle = '') => { resultados.push({ nombre, ok: !!cond, detalle }); console.log((cond ? 'PASA ' : 'FALLA') + ' · ' + nombre + (detalle ? ' · ' + detalle : '')); };
 
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+const nube = crearNube();
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } });
+await nube.conectar(ctx);
 const page = await ctx.newPage();
 const errores = [];
 page.on('pageerror', (e) => errores.push('pageerror: ' + e.message));
@@ -136,6 +139,7 @@ ok('Evidencia dibuja la comparación', (await page.$$('#fig-donde svg rect')).le
 await shot('10_evidencia');
 await page.click('a[href="instrumentos.html"]:not(nav a)');
 await page.waitForSelector('.sentido');
+await page.waitForSelector('.top .nav');
 const sentidos = await page.$$eval('.sentido h2', (e) => e.map((x) => x.textContent));
 ok('Instrumentos: seis sentidos y tribómetro como propuesta', sentidos.length === 6 && (await page.textContent('#tacto')).includes('todavía no existe'));
 const navAncho = await page.evaluate(() => { const b = document.querySelector('.brand').getBoundingClientRect(), n = document.querySelector('.nav').getBoundingClientRect(); return n.height < 60 && Math.abs(n.top - b.top) < 20; });
@@ -145,11 +149,16 @@ await shot('14_instrumentos');
 // 9b. experiencias
 await page.goto(BASE + 'experiencias.html');
 await page.waitForSelector('.cafe-card');
-ok('Experiencias: catálogo con los seis cafés del panel', (await page.$$('.cafe-card')).length === 6);
+await page.waitForFunction(() => !document.querySelector('#kpis').textContent.includes('…'));
+ok('Experiencias: catálogo con los seis cafés del panel y uno compartido por la comunidad', (await page.$$('.cafe-card')).length === 7 && (await page.textContent('#cafes')).includes('Tostadores del Sur'));
 ok('Rueda general: 4 categorías y 28 descriptores del documento', (await page.$$('#rueda-general .seg')).length === 28 && (await page.textContent('#top-general')).includes('Chocolate amargo'));
 await page.click('a[href="experiencias.html#cafe-g"]');
 await page.waitForSelector('.voz');
 ok('Experiencias: voces del panel por café', (await page.$$('.voz')).length >= 30 && (await page.textContent('#cafe-kpis')).includes('76 %'));
+await page.waitForSelector('.voz.comunidad');
+const comunidad = await page.textContent('.voz.comunidad');
+ok('Experiencias: muestra las aprobadas de CaféHuila como texto (sin ejecutar HTML)', comunidad.includes('<img src=x') && comunidad.includes('Lucía') && !(await page.evaluate(() => window.__xss)) && (await page.$$('.voz.comunidad img')).length === 0);
+ok('Experiencias: las pendientes no se muestran al público', !(await page.textContent('body')).includes('Esta no debe verse'));
 await page.selectOption('#e-rol', 'caficultor'); await page.fill('#e-palabra', 'panela'); await page.fill('#e-recuerdo', 'La primera cosecha de la finca'); await page.fill('#e-gusto', '8');
 await page.check('#e-modo');
 await page.click('#form-exp button[type=submit]');
@@ -157,6 +166,13 @@ await page.waitForFunction(() => document.querySelector('#estado').textContent.i
 await page.selectOption('#e-rol', 'consumidor'); await page.fill('#e-palabra', 'frutal'); await page.fill('#e-gusto', '7');
 await page.click('#form-exp button[type=submit]');
 await page.waitForFunction(() => document.querySelector('#estado').textContent.includes('Registro 2'));
+await page.fill('#e-palabra', 'mora'); await page.fill('#e-recuerdo', 'La finca de mi abuela en Bruselas'); await page.fill('#e-gusto', '9');
+await page.uncheck('#e-modo'); await page.check('#e-compartir');
+const antes = nube.estado.experiencias.length;
+await page.click('#form-exp button[type=submit]');
+await page.waitForFunction(() => document.querySelector('#estado').textContent.includes('administrador la revise'));
+const enviada = nube.estado.experiencias.at(-1);
+ok('Con cuenta: guarda local y comparte como pendiente', nube.estado.experiencias.length === antes + 1 && enviada.estado === 'pendiente' && enviada.palabra === 'mora' && enviada.cafe === 'g' && (await page.textContent('#voces')).includes('compartida'));
 await page.click('#filtro button:nth-child(2)');
 ok('Rueda del café: crece con las experiencias (Panela •)', (await page.textContent('#rueda-cafe')).includes('Panela •'));
 ok('Experiencias: modo cata guarda varios registros y filtra por voz', (await page.$$('.voz')).length === 1 && (await page.textContent('#voces')).includes('La primera cosecha'));
@@ -194,8 +210,63 @@ await Promise.all([page.waitForURL(/panel\.html/), page.click('#form-ingresar bu
 await page.waitForSelector('#tabla-lotes tbody a');
 ok('Ingresa con la contraseña nueva y conserva los lotes', (await page.$$('#tabla-lotes tbody tr')).length === 7);
 
+// 9c. sin cuenta: contar una experiencia que queda pendiente
+const anon = await browser.newContext({ viewport: { width: 1280, height: 860 } });
+await nube.conectar(anon);
+const pa = await anon.newPage();
+pa.on('pageerror', (e) => errores.push('pageerror: ' + e.message));
+await pa.goto(BASE + 'experiencias.html#cafe-brn');
+await pa.waitForSelector('#form-exp:not(.hidden)');
+ok('Sin cuenta: el formulario de experiencias está disponible y sin modo cata', await pa.isVisible('#e-sin-cuenta') && !(await pa.isVisible('#e-modo')) && (await pa.textContent('#e-guardar')) === 'Enviar experiencia');
+await pa.click('#e-guardar');
+await pa.waitForSelector('.msg.bad');
+ok('Sin cuenta: pide al menos una palabra o un recuerdo', (await pa.textContent('#estado')).includes('al menos una palabra'));
+await pa.selectOption('#e-rol', 'catador'); await pa.fill('#e-alias', 'Catador de Garzón'); await pa.fill('#e-palabra', 'vino'); await pa.fill('#e-gusto', '8'); await pa.selectOption('#e-compraria', 'Sí');
+await pa.click('#e-guardar');
+await pa.waitForSelector('.msg.ok');
+const anonima = nube.estado.experiencias.at(-1);
+ok('Sin cuenta: la experiencia llega pendiente y no se guarda en el dispositivo', anonima.palabra === 'vino' && anonima.estado === 'pendiente' && anonima.cafe === 'brn' && anonima.gusto === 8 && !(await pa.textContent('#voces')).includes('Catador de Garzón'));
+const sinBearer = nube.estado.peticiones.filter((x) => x.ruta.startsWith('/rest/v1/rpc/enviar') ).every((x) => x.auth === '');
+ok('La clave publicable va solo en apikey; los envíos públicos no llevan token', nube.estado.malas.length === 0 && sinBearer, nube.estado.malas.join(','));
+
+// 9d. administrador: moderación y visitas
+await pa.goto(BASE + 'admin.html');
+await pa.waitForSelector('#form-admin');
+ok('Administración: no aparece en el menú y no se indexa', !(await pa.textContent('.nav')).includes('Admin') && (await pa.getAttribute('meta[name=robots]', 'content')).includes('noindex'));
+await pa.fill('#ad-correo', ADMIN.correo); await pa.fill('#ad-clave', 'mala');
+await pa.click('#ad-entrar');
+await pa.waitForSelector('.msg.bad');
+ok('Administración: rechaza una contraseña incorrecta', (await pa.textContent('#estado')).includes('incorrectos'));
+await pa.fill('#ad-correo', 'otro@cafehuila.test'); await pa.fill('#ad-clave', 'loquesea');
+await pa.click('#ad-entrar');
+await pa.waitForFunction(() => document.querySelector('#estado').textContent.includes('permisos de administrador'));
+ok('Administración: una cuenta sin rol no entra', await pa.isVisible('#form-admin') && !(await pa.isVisible('#vista-admin')));
+await pa.fill('#ad-correo', ADMIN.correo); await pa.fill('#ad-clave', ADMIN.clave);
+await pa.click('#ad-entrar');
+await pa.waitForSelector('#vista-admin:not(.hidden) .voz.moderar');
+const pendientes = await pa.textContent('#ad-lista');
+ok('Administración: lista las pendientes (incluidas las nuevas)', pendientes.includes('Esta no debe verse') && pendientes.includes('Catador de Garzón') && pendientes.includes('mora'));
+ok('Administración: kpis y visitas por página', (await pa.textContent('#ad-kpis')).includes('pendientes de revisar') && (await pa.textContent('#ad-paginas')).includes('evidencia') && (await pa.textContent('#ad-paginas')).includes('experiencias'));
+const guardado = await pa.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }));
+ok('Administración: el token no se guarda en el navegador', !guardado.includes(ADMIN.token));
+const tarjeta = pa.locator('.voz.moderar', { hasText: 'Catador de Garzón' });
+await tarjeta.getByRole('button', { name: 'Publicar' }).click();
+await pa.waitForFunction(() => document.querySelector('#estado').textContent.includes('publicada'));
+ok('Administración: publicar una experiencia la hace pública', nube.estado.experiencias.find((x) => x.alias === 'Catador de Garzón').estado === 'aprobada');
+await pa.screenshot({ path: `${OUT}/16_admin.png`, fullPage: true });
+await pa.click('#ad-salir');
+await pa.waitForSelector('#form-admin:not(.hidden)');
+ok('Administración: sale y vuelve al ingreso', !(await pa.isVisible('#vista-admin')));
+await pa.goto(BASE + 'experiencias.html#cafe-brn');
+await pa.waitForSelector('.voz.comunidad');
+ok('La experiencia publicada aparece para todos', (await pa.textContent('#voces')).includes('Catador de Garzón'));
+const vistas = nube.estado.peticiones.filter((x) => x.ruta === '/rest/v1/rpc/registrar_visita').map((x) => x.cuerpo.p_pagina);
+ok('Visitas: se cuentan por página y no se cuenta la de administración', vistas.includes('index') && vistas.includes('experiencias') && !vistas.includes('admin'));
+await anon.close();
+
 // 10. móvil
 const movil = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true });
+await nube.conectar(movil);
 const pm = await movil.newPage();
 await pm.goto(BASE + 'index.html');
 await pm.waitForSelector('.hero');

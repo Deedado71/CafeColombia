@@ -1,17 +1,21 @@
 // Experiencias por café y marca: voces del panel RATA y registros de caficultores, expertos y consumidores.
 import { montar } from '../layout.js';
 import { $, h, clear, fmt, aviso, aCSV, descargar } from '../util.js';
-import { cargarOpcional, guardar, normalizarCafe, normalizarExperiencia, ROLES, FAMILIAS_REGISTRO, COMPRA, IDS_PANEL } from '../store.js';
+import { cargarOpcional, guardar, normalizarCafe, normalizarExperiencia, ROLES, FAMILIAS_REGISTRO, COMPRA } from '../store.js';
 import { llenarSelect, val } from '../forms.js';
 import { CAFES_PANEL, VOCES_PANEL, PANEL_INFO } from '../experiencias-panel.js';
 import { AUTOCTONA } from '../wheel.js';
 import { armarRueda, masMarcados, dibujarRuedaCompleta } from '../rueda-completa.js';
+import { experienciasAprobadas, compartirExperiencia } from '../nube.js';
 
 await montar();
 const abierta = await cargarOpcional();
 const sesion = abierta?.sesion || null;
 const datos = abierta?.datos || null;
 const estado = $('#estado');
+// experiencias aprobadas por el administrador; null mientras cargan o si no hay conexión
+let compartidas = null;
+const compartidasDe = (id) => (compartidas || []).filter((x) => x.cafe === id);
 
 const ROL = Object.fromEntries(ROLES.map(([k, t, g]) => [k, { t, g }]));
 const GRUPOS = [['todas', 'Todas'], ['productores', 'Productores'], ['expertos', 'Expertos'], ['consumidores', 'Consumidores']];
@@ -25,7 +29,7 @@ function partirNombre(nombre) {
   const k = Math.ceil(w.length / 2);
   return [w.slice(0, k).join(' ').slice(0, 16), w.slice(k).join(' ').slice(0, 16)];
 }
-const NOTA_RUEDA = 'Color más intenso: más catadores marcaron ese descriptor. Los de esencia colombiana, la panela y lo quemado se cuentan en las palabras y los recuerdos. Un punto (•) indica que hay registros suyos; los segmentos punteados son descriptores nuevos que llegaron por las experiencias.';
+const NOTA_RUEDA = 'Color más intenso: más catadores marcaron ese descriptor. Los de esencia colombiana, la panela y lo quemado se cuentan en las palabras y los recuerdos. Un punto (•) indica que hay registros suyos o compartidos en CaféHuila; los segmentos punteados son descriptores nuevos que llegaron por las experiencias.';
 function pintarRueda(svg, lista, nota, rueda, titulo) {
   dibujarRuedaCompleta(svg, rueda, titulo);
   const top = clear(lista);
@@ -40,7 +44,15 @@ function pintarRueda(svg, lista, nota, rueda, titulo) {
 function catalogo() {
   const panel = CAFES_PANEL.map((c) => ({ ...c, id: c.id.toLowerCase(), codigo: c.id, delPanel: true, origen: 'Pitalito, Huila' }));
   const propios = (datos?.cafes || []).map((c) => ({ ...c, delPanel: false }));
-  return [...panel, ...propios];
+  // cafés y marcas que otras personas compartieron (sus experiencias ya fueron aprobadas)
+  const vistos = new Set([...panel, ...propios].map((c) => c.id));
+  const comunidad = [];
+  for (const x of compartidas || []) {
+    if (vistos.has(x.cafe)) continue;
+    vistos.add(x.cafe);
+    comunidad.push({ id: x.cafe, nombre: x.cafeNombre || 'Café de la comunidad', origen: 'compartido en CaféHuila', delPanel: false, comunidad: true });
+  }
+  return [...panel, ...propios, ...comunidad];
 }
 
 /** Voces de un café: panel (anónimas) y registros de esta cuenta, en un mismo formato. */
@@ -51,8 +63,13 @@ function voces(cafe) {
       out.push({ grupo: v.rol === 'catador' ? 'expertos' : 'consumidores', quien: v.rol === 'catador' ? 'Catador básico' : 'Consumidor', fuente: `Participante ${v.n} · panel RATA`, palabra: v.p, recuerdo: v.r, gusto: v.g, disfruto: v.d, compraria: v.b, propia: null });
     }
   }
-  for (const e of (datos?.experiencias || []).filter((x) => x.cafe === cafe.id)) {
-    out.push({ grupo: ROL[e.rol].g, quien: ROL[e.rol].t, fuente: [e.alias || 'Sin nombre', e.donde, e.fecha].filter(Boolean).join(' · '), palabra: e.palabra, recuerdo: e.recuerdo, analogo: e.analogo, familia: e.familia, intensidad: e.intensidad, gusto: e.gusto, compraria: e.compraria, propia: e });
+  const mias = (datos?.experiencias || []).filter((x) => x.cafe === cafe.id);
+  for (const e of mias) {
+    out.push({ grupo: ROL[e.rol].g, quien: ROL[e.rol].t, fuente: [e.alias || 'Sin nombre', e.donde, e.fecha, e.nube ? 'compartida' : ''].filter(Boolean).join(' · '), palabra: e.palabra, recuerdo: e.recuerdo, analogo: e.analogo, familia: e.familia, intensidad: e.intensidad, gusto: e.gusto, compraria: e.compraria, propia: e });
+  }
+  const ya = new Set(mias.map((e) => e.nube).filter(Boolean));
+  for (const x of compartidasDe(cafe.id).filter((x) => !ya.has(x.id))) {
+    out.push({ grupo: ROL[x.rol].g, quien: ROL[x.rol].t, fuente: [x.alias || 'Anónimo', x.donde, x.fecha, 'CaféHuila'].filter(Boolean).join(' · '), palabra: x.palabra, recuerdo: x.recuerdo, analogo: x.analogo, familia: x.familia, intensidad: x.intensidad, gusto: x.gusto, compraria: x.compraria, propia: null, comunidad: true });
   }
   return out;
 }
@@ -69,8 +86,9 @@ function pintarCatalogo() {
     kpi(String(lista.length), lista.length === 1 ? 'café' : 'cafés y marcas'),
     kpi(String(PANEL_INFO.participantes), 'participantes del panel'),
     kpi(String(VOCES_PANEL.filter((v) => v.r).length), 'recuerdos del panel'),
+    kpi(compartidas ? String(compartidas.length) : '…', compartidas?.length === 1 ? 'experiencia compartida' : 'experiencias compartidas'),
     kpi(String(propias), propias === 1 ? 'registro suyo' : 'registros suyos'));
-  pintarRueda($('#rueda-general'), $('#top-general'), $('#nota-general'), armarRueda(null, datos?.experiencias || []), ['Rueda general', 'de Pitalito']);
+  pintarRueda($('#rueda-general'), $('#top-general'), $('#nota-general'), armarRueda(null, [...(datos?.experiencias || []), ...(compartidas || [])]), ['Rueda general', 'de Pitalito']);
   const cont = clear($('#cafes'));
   for (const c of lista) {
     const vs = voces(c);
@@ -81,7 +99,7 @@ function pintarCatalogo() {
       h('p', { class: 'muted', text: meta || 'Sin datos de origen' }),
       h('div', { class: 'row' },
         c.delPanel && c.perfil ? h('span', { class: 'tag', text: 'perfil ' + c.perfil }) : null,
-        c.delPanel ? h('span', { class: 'tag ok', text: `gusto ${fmt(c.panel.gusto, 1)} · ${fmt(c.panel.disfruto, 0)} % lo disfrutó` }) : h('span', { class: 'tag', text: c.marca ? 'marca' : 'café propio' }),
+        c.delPanel ? h('span', { class: 'tag ok', text: `gusto ${fmt(c.panel.gusto, 1)} · ${fmt(c.panel.disfruto, 0)} % lo disfrutó` }) : h('span', { class: 'tag', text: c.comunidad ? 'de la comunidad' : c.marca ? 'marca' : 'café propio' }),
         h('span', { class: 'tag', text: `${vs.length} ${vs.length === 1 ? 'voz' : 'voces'}` })),
       recuerdo ? h('p', { class: 'cita-corta', text: `«${recuerdo}»` }) : null));
   }
@@ -96,7 +114,9 @@ function pintarCafe(c) {
     k.append(kpi(fmt(c.panel.gusto, 1), `gusto medio del panel (${c.panel.n} hojas)`), kpi(fmt(c.panel.disfruto, 0) + ' %', 'lo disfrutó'), kpi(fmt(c.panel.compraria, 0) + ' %', 'lo compraría'));
   }
   const propias = vs.filter((v) => v.propia);
+  const deComunidad = vs.filter((v) => v.comunidad);
   if (propias.length) k.append(kpi(fmt(media(propias.map((v) => v.gusto)), 1), `gusto en ${propias.length} ${propias.length === 1 ? 'registro suyo' : 'registros suyos'}`));
+  if (deComunidad.length) k.append(kpi(fmt(media(deComunidad.map((v) => v.gusto)), 1), `gusto en ${deComunidad.length} ${deComunidad.length === 1 ? 'experiencia compartida' : 'experiencias compartidas'}`));
   if (!k.childElementCount) k.append(kpi('0', 'experiencias registradas'));
 
   // palabras
@@ -114,13 +134,15 @@ function pintarCafe(c) {
   for (const [g, t] of GRUPOS.slice(1)) {
     const m = media(propias.filter((v) => v.grupo === g).map((v) => v.gusto));
     if (m !== null) filas.push([`${t} (sus registros)`, m]);
+    const mc = media(deComunidad.filter((v) => v.grupo === g).map((v) => v.gusto));
+    if (mc !== null) filas.push([`${t} (CaféHuila)`, mc]);
   }
   if (!filas.length) barras.append(h('p', { class: 'muted', text: 'Sin calificaciones todavía.' }));
   for (const [t, m] of filas) {
     const fill = h('div', { class: 'fill' }); fill.style.width = `${(100 * m) / 9}%`;
     barras.append(h('div', { class: 'bar' }, h('span', { text: t }), h('div', { class: 'track' }, fill), h('b', { text: fmt(m, 1) })));
   }
-  const propiasCafe = (datos?.experiencias || []).filter((e) => e.cafe === c.id);
+  const propiasCafe = [...(datos?.experiencias || []).filter((e) => e.cafe === c.id), ...compartidasDe(c.id)];
   pintarRueda($('#rueda-cafe'), $('#top-cafe'), $('#nota-cafe'), armarRueda(c.delPanel ? c.codigo : false, propiasCafe), partirNombre(c.nombre));
   pintarVoces(c, vs);
 }
@@ -146,7 +168,7 @@ function pintarVoces(c, vs) {
       v.familia ? `familia ${v.familia.toLowerCase()}` : null,
       Number.isFinite(v.intensidad) ? `intensidad ${fmt(v.intensidad, 0)}/10` : null,
     ].filter(Boolean).join(' · ');
-    const borrar = v.propia ? h('button', { class: 'btn ghost', type: 'button', text: 'Borrar' }) : null;
+    const borrar = v.propia ? h('button', { class: 'btn ghost', type: 'button', text: v.propia.nube ? 'Borrar de este dispositivo' : 'Borrar' }) : null;
     if (borrar) {
       let confirmar = false;
       borrar.addEventListener('click', async () => {
@@ -157,7 +179,7 @@ function pintarVoces(c, vs) {
         mostrar();
       });
     }
-    cont.append(h('article', { class: 'voz ' + v.grupo + (v.propia ? ' propia' : '') },
+    cont.append(h('article', { class: 'voz ' + v.grupo + (v.propia ? ' propia' : '') + (v.comunidad ? ' comunidad' : '') },
       h('p', { class: 'quien' }, h('b', { text: v.quien }), ' · ', v.fuente),
       v.recuerdo ? h('blockquote', { text: v.recuerdo }) : null,
       v.palabra ? h('p', { class: 'palabra' }, 'En una palabra: ', h('b', { text: v.palabra })) : null,
@@ -167,16 +189,21 @@ function pintarVoces(c, vs) {
 }
 
 // ---------- formularios (solo con sesión) ----------
+// Cualquier persona puede contar su experiencia y compartirla (queda pendiente de revisión).
+// Con cuenta, además, se guarda cifrada en el dispositivo y puede registrar sus propios cafés.
+$('#form-exp').classList.remove('hidden');
+llenarSelect($('#e-rol'), ROLES.map(([k, t]) => [k, t]), 'consumidor');
+llenarSelect($('#e-familia'), FAMILIAS_REGISTRO.map((f) => [f, f || '—']));
+llenarSelect($('#e-compraria'), COMPRA.map((f) => [f, f || '—']));
 if (sesion) {
   $('#form-cafe').classList.remove('hidden');
-  $('#form-exp').classList.remove('hidden');
   $('#caja-exportar').classList.remove('hidden');
+  $('#e-con-cuenta').classList.remove('hidden');
   llenarSelect($('#c-lote'), [['', 'Ninguno'], ...datos.lotes.map((l) => [l.id, l.codigo])]);
-  llenarSelect($('#e-rol'), ROLES.map(([k, t]) => [k, t]), 'consumidor');
-  llenarSelect($('#e-familia'), FAMILIAS_REGISTRO.map((f) => [f, f || '—']));
-  llenarSelect($('#e-compraria'), COMPRA.map((f) => [f, f || '—']));
 } else {
   $('#caja-ingresar').classList.remove('hidden');
+  $('#e-sin-cuenta').classList.remove('hidden');
+  $('#e-guardar').textContent = 'Enviar experiencia';
 }
 
 $('#form-cafe').addEventListener('submit', async (ev) => {
@@ -197,21 +224,40 @@ let enModo = 0;
 $('#form-exp').addEventListener('submit', async (ev) => {
   ev.preventDefault();
   try {
-    const ids = [...IDS_PANEL, ...datos.cafes.map((c) => c.id)];
+    const ids = catalogo().map((c) => c.id);
     const e = normalizarExperiencia({ cafe: actual?.id, rol: val('e-rol'), alias: val('e-alias'), palabra: val('e-palabra'), analogo: val('e-analogo'), familia: val('e-familia'), donde: val('e-donde'), recuerdo: val('e-recuerdo'), intensidad: val('e-intensidad'), gusto: val('e-gusto'), compraria: val('e-compraria') }, ids);
-    if (datos.experiencias.length >= 5000) throw new RangeError('Llegó al máximo de 5000 experiencias');
-    datos.experiencias.push(e);
-    await guardar(sesion, datos);
+    const compartir = !sesion || $('#e-compartir').checked;
+    const boton = $('#e-guardar');
+    boton.disabled = true;
+    let enviada = false, fallo = '';
+    try {
+      if (compartir) {
+        const nombre = actual.delPanel ? '' : [actual.marca, actual.nombre].filter(Boolean).join(' · ');
+        try { const id = await compartirExperiencia(e, nombre); if (typeof id === 'string') e.nube = id; enviada = true; } catch (err) { fallo = err.message; }
+      }
+      if (!sesion) {
+        if (!enviada) throw new Error(`No se pudo enviar: ${fallo}`);
+        $('#form-exp').reset();
+        aviso(estado, 'ok', 'Gracias. Su experiencia llegó a CaféHuila y se publicará cuando el administrador la revise.');
+        return;
+      }
+      if (datos.experiencias.length >= 5000) throw new RangeError('Llegó al máximo de 5000 experiencias');
+      datos.experiencias.push(e);
+      await guardar(sesion, datos);
+    } finally { boton.disabled = false; }
+    const extra = compartir ? (enviada ? ' Además se envió a CaféHuila y se publicará cuando el administrador la revise.' : ` No se pudo compartir (${fallo}); quedó guardada solo en este dispositivo.`) : '';
     const modo = $('#e-modo').checked;
     const rol = $('#e-rol').value, donde = $('#e-donde').value;
+    const compartirAntes = $('#e-compartir').checked;
     $('#form-exp').reset();
+    $('#e-compartir').checked = compartirAntes;
     if (modo) {
       enModo += 1;
       $('#e-modo').checked = true; $('#e-rol').value = rol; $('#e-donde').value = donde;
-      aviso(estado, 'ok', `Registro ${enModo} guardado. Puede pasar el dispositivo a la siguiente persona.`);
+      aviso(estado, compartir && !enviada ? 'bad' : 'ok', `Registro ${enModo} guardado.${extra} Puede pasar el dispositivo a la siguiente persona.`);
       $('#e-palabra').focus();
     } else {
-      aviso(estado, 'ok', 'Gracias. Su experiencia quedó guardada.');
+      aviso(estado, compartir && !enviada ? 'bad' : 'ok', `Gracias. Su experiencia quedó guardada.${extra}`);
     }
     pintarCafe(actual);
   } catch (err) { aviso(estado, 'bad', err.message); }
@@ -240,3 +286,16 @@ function mostrar() {
 }
 addEventListener('hashchange', () => { clear(estado); mostrar(); });
 mostrar();
+// las experiencias compartidas llegan después, sin frenar la página
+experienciasAprobadas()
+  .then((lista) => { compartidas = lista; })
+  .catch(() => { compartidas = []; $('#nube-nota').textContent = 'Por ahora no se pudieron cargar las experiencias compartidas en CaféHuila; se muestran las del panel y las suyas.'; })
+  .finally(() => {
+    const desplazado = scrollY;
+    const m = location.hash.match(/^#cafe-([a-z0-9]{1,20})$/);
+    actual = m ? catalogo().find((c) => c.id === m[1]) || null : null;
+    $('#vista-catalogo').classList.toggle('hidden', Boolean(actual));
+    $('#vista-cafe').classList.toggle('hidden', !actual);
+    if (actual) pintarCafe(actual); else pintarCatalogo();
+    scrollTo(0, desplazado);
+  });

@@ -2,6 +2,7 @@
 import { h, s, $ } from './util.js';
 import { leerSesion, INACTIVIDAD_MS } from './session.js';
 import { salir } from './auth.js';
+import { registrarVisita } from './nube-base.js';
 
 const PUBLICAS = [['index.html', 'Inicio'], ['experiencias.html', 'Experiencias'], ['evidencia.html', 'Evidencia'], ['instrumentos.html', 'Instrumentos'], ['acerca.html', 'Acerca']];
 const PRIVADAS = [['panel.html', 'Panel'], ['fincas.html', 'Fincas'], ['lotes.html', 'Lotes'], ['prediccion.html', 'Predicción'], ['rueda.html', 'Rueda'], ['experiencias.html', 'Experiencias'], ['recomendaciones.html', 'Guía'], ['evidencia.html', 'Evidencia'], ['ajustes.html', 'Cuenta']];
@@ -22,6 +23,9 @@ function logo() {
 
 export async function montar({ privada = false } = {}) {
   const actual = location.pathname.split('/').pop() || 'index.html';
+  // conteo de visitas por página (sin cookies ni identificadores); la de administración no se cuenta
+  const pagina = actual.replace(/\.html$/, '');
+  if (pagina !== 'admin') registrarVisita(pagina);
   const sesion = await leerSesion();
   const enlaces = sesion ? PRIVADAS : PUBLICAS;
   const nav = h('nav', { class: 'nav', 'aria-label': 'Principal' },
@@ -36,7 +40,7 @@ export async function montar({ privada = false } = {}) {
 
   document.body.append(h('footer', { class: 'pie' }, h('div', {},
     h('p', { text: 'CaféHuila · Prototipo del Proyecto de Desarrollo Profesional de David Felipe González Pérez, Universidad de los Andes (asesores: Diego Pradilla y Juliana Quintana Rojas).' }),
-    h('p', { text: 'Herramienta educativa y de trazabilidad: sus modelos son exploratorios y no reemplazan la evaluación de un catador. Los datos de cada cuenta se guardan cifrados solo en este navegador.' }))));
+    h('p', { text: 'Herramienta educativa y de trazabilidad: sus modelos son exploratorios y no reemplazan la evaluación de un catador. Los datos de cada cuenta se guardan cifrados solo en este navegador; las experiencias que usted decide compartir se publican después de una revisión.' }))));
 
   document.body.append(h('dialog', { id: 'dlg-copia', 'aria-labelledby': 'dlg-copia-t' },
     h('h3', { id: 'dlg-copia-t' }, 'Copie el contenido de ', h('span', { id: 'dlg-copia-nombre' })),
