@@ -25,7 +25,7 @@ const MAPA = [
   ['Olfato', 'Ribeiro 2009 y 2012', 'Cromatografía de gases', 'r = 0,89–0,95', 'Panel'],
   ['Olfato', 'Liberto 2019', 'HS-SPME-MS', 'R² = 0,54–0,82 (150 cafés)', 'Panel'],
   ['Olfato', 'Cascos 2024', 'Nariz de óxidos metálicos', 'R² = 0,88 (frutal)', 'Panel'],
-  ['Olfato', 'Wu 2023', 'NIR + nariz', 'R = 0,91 en descriptores', 'Panel descriptivo'],
+  ['Olfato', 'Wu 2024', 'NIR + nariz', 'R = 0,91 en descriptores', 'Panel descriptivo'],
   ['Vista', 'Leme 2018', 'Visión artificial', 'Grado de tueste', 'Tueste'],
   ['Vista', 'García Rivas 2025', 'Aprendizaje automático y CNN', 'Clase de tueste', 'Tueste'],
   ['Vista', 'Yeager 2022', 'Colorimetría de la bebida', 'Tueste y temperatura cambian el color', 'Bebida'],
