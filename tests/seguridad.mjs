@@ -12,7 +12,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const R = [];
 const ok = (cat, nombre, cond, detalle = '') => { R.push({ categoria: cat, nombre, ok: !!cond, detalle }); console.log((cond ? 'PASA ' : 'FALLA') + ` · [${cat}] ${nombre}` + (detalle ? ' · ' + detalle : '')); };
 
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome' });
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const ctx = await browser.newContext({ acceptDownloads: true });
 await ctx.addInitScript(() => {
   window.__xss = 0;
