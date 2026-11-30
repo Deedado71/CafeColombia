@@ -210,3 +210,18 @@ td.fecha { white-space: nowrap; }
 .check input { width: 20px; height: 20px; min-height: 0; padding: 0; flex: none; }
 @media (max-width: 1300px) { .who { display: none; } }
 .mt { margin-top: 16px; }
+
+/* ---------- rueda completa ---------- */
+.rueda-completa { width: 100%; max-width: 680px; display: block; margin: 0 auto; }
+.rueda-completa text { font-family: "Inter", system-ui, sans-serif; fill: var(--ink); }
+.rueda-completa .wd { font-size: 12.5px; }
+.rueda-completa .wd.nuevo { font-style: italic; }
+.rueda-completa .wf { font-size: 11px; font-weight: 600; }
+.rueda-completa .wc { font-size: 13px; font-weight: 600; }
+.rueda-completa .wt { font: 600 15px "Fraunces", Georgia, serif; }
+.rueda-completa .claro { fill: #fff; }
+.rueda-completa .seg { transition: fill-opacity .15s; }
+.rueda-completa .seg:hover { fill-opacity: 1; }
+.rueda-leyenda { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.rueda-leyenda li { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding: 6px 0; }
+.rueda-caja { align-items: center; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }

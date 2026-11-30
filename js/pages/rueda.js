@@ -4,6 +4,8 @@ import { cargar, guardar, normalizarNota } from '../store.js';
 import { FAMILIAS, BASE, perfilLote } from '../model.js';
 import { llenarSelect, val } from '../forms.js';
 import { dibujarRueda } from '../wheel.js';
+import { armarRueda, masMarcados, dibujarRuedaCompleta } from '../rueda-completa.js';
+import { CAFES_PANEL } from '../experiencias-panel.js';
 
 await montar({ privada: true });
 const { sesion, datos } = await cargar();
@@ -25,6 +27,33 @@ function pintar() {
       h('button', { class: 'btn ghost', type: 'button', text: 'Quitar', onclick: async () => { datos.notas = datos.notas.filter((x) => x.id !== n.id); await guardar(sesion, datos); pintar(); } })));
   }
 }
+
+// ---------- rueda participativa: general, por café del panel o por café propio ----------
+const OPC = [['general', 'Rueda general (6 cafés del panel)'], ...CAFES_PANEL.map((c) => ['p-' + c.id, c.nombre]), ...datos.cafes.map((c) => ['c-' + c.id, [c.marca, c.nombre].filter(Boolean).join(' · ')])];
+llenarSelect($('#sel-rueda'), OPC, 'general');
+function pintarParticipativa() {
+  const v = $('#sel-rueda').value;
+  let rueda, titulo;
+  if (v.startsWith('p-')) {
+    const c = CAFES_PANEL.find((x) => 'p-' + x.id === v);
+    rueda = armarRueda(c.id, datos.experiencias.filter((e) => e.cafe === c.id.toLowerCase()));
+    titulo = [c.nombre.split(' ').slice(0, 2).join(' '), c.nombre.split(' ').slice(2).join(' ')];
+  } else if (v.startsWith('c-')) {
+    const c = datos.cafes.find((x) => 'c-' + x.id === v);
+    rueda = armarRueda(false, datos.experiencias.filter((e) => e.cafe === c.id));
+    titulo = ['Rueda de', c.nombre.slice(0, 16)];
+  } else {
+    rueda = armarRueda(null, datos.experiencias);
+    titulo = ['Rueda general', 'de Pitalito'];
+  }
+  dibujarRuedaCompleta($('#rueda-part'), rueda, titulo);
+  const top = clear($('#top-part'));
+  const m = masMarcados(rueda);
+  if (!m.length) top.append(h('li', { class: 'muted', text: 'Este café no pasó por el panel: su rueda se arma con sus registros.' }));
+  for (const d of m) top.append(h('li', {}, h('span', {}, h('b', { text: d.nombre }), ' · ', d.fam.toLowerCase()), h('span', { text: String(Math.round(d.pct)) + ' %' })));
+}
+$('#sel-rueda').addEventListener('change', pintarParticipativa);
+pintarParticipativa();
 
 $('#sel-lote').addEventListener('change', pintar);
 $('#form-nota').addEventListener('submit', async (ev) => {

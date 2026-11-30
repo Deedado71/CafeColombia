@@ -80,6 +80,11 @@
     "detalle": ""
   },
   {
+    "nombre": "Rueda participativa por café en la página Rueda",
+    "ok": true,
+    "detalle": ""
+  },
+  {
     "nombre": "Recomendaciones personalizadas",
     "ok": true,
     "detalle": ""
@@ -110,7 +115,17 @@
     "detalle": ""
   },
   {
+    "nombre": "Rueda general: 4 categorías y 28 descriptores del documento",
+    "ok": true,
+    "detalle": ""
+  },
+  {
     "nombre": "Experiencias: voces del panel por café",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Rueda del café: crece con las experiencias (Panela •)",
     "ok": true,
     "detalle": ""
   },

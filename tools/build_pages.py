@@ -212,6 +212,14 @@ PAGINAS = {
     'rueda': ('Rueda', 'rueda', """
 <main>
   <h1>Rueda de aromas de Pitalito</h1>
+  <div class="card">
+    <div class="row spread"><h2>Rueda participativa</h2><div class="row"><label for="sel-rueda">Ver</label><select id="sel-rueda"></select></div></div>
+    <div class="grid-2 rueda-caja">
+      <svg class="rueda-completa" id="rueda-part" role="img" aria-label="Rueda de Pitalito por categorías, familias y descriptores"></svg>
+      <div><h3>Lo que más marcó el panel</h3><ul class="rueda-leyenda" id="top-part"></ul><p class="muted small">La rueda general reúne los seis cafés del panel; la de cada café usa sus 41 hojas de cata. Las experiencias que usted registra en <a href="experiencias.html">Experiencias</a> la hacen crecer: un punto (•) marca un descriptor con registros suyos y los segmentos punteados son descriptores nuevos.</p></div>
+    </div>
+  </div>
+  <h2 class="mt">Perfil de mis lotes</h2>
   <div class="grid-2">
     <div class="card">
       <div class="row"><label for="sel-lote">Lote</label><select id="sel-lote"></select></div>
@@ -265,6 +273,13 @@ PAGINAS = {
   <section id="vista-catalogo" class="stack">
     <div class="kpis" id="kpis"></div>
     <div class="card"><h2>Cafés y marcas</h2><div class="features" id="cafes"></div></div>
+    <div class="card">
+      <h2>Rueda general de Pitalito</h2>
+      <div class="grid-2 rueda-caja">
+        <svg class="rueda-completa" id="rueda-general" role="img" aria-label="Rueda general: cuatro categorías, ocho familias y sus descriptores, con la intensidad de lo que marcó el panel en los seis cafés"></svg>
+        <div><h3>Lo que más marcó el panel</h3><ul class="rueda-leyenda" id="top-general"></ul><p class="muted small" id="nota-general"></p></div>
+      </div>
+    </div>
     <div class="card hidden" id="caja-ingresar"><h2>Cuente su experiencia</h2><p>Para dejar un comentario sobre un café o registrar una marca, <a href="cuenta.html#crear">cree una cuenta</a> o <a href="cuenta.html#ingresar">ingrese</a>. Sus registros se guardan cifrados en este dispositivo.</p></div>
     <form class="card stack hidden" id="form-cafe" novalidate>
       <h2>Agregar un café o una marca</h2>
@@ -289,6 +304,13 @@ PAGINAS = {
     <div class="grid-2">
       <div class="card"><h3>Palabras más repetidas</h3><div class="chips" id="cafe-palabras"></div></div>
       <div class="card"><h3>Gusto por voz</h3><div class="bars" id="cafe-voces-gusto"></div></div>
+    </div>
+    <div class="card">
+      <h3 id="rueda-cafe-titulo">Rueda de este café</h3>
+      <div class="grid-2 rueda-caja">
+        <svg class="rueda-completa" id="rueda-cafe" role="img" aria-label="Rueda de este café: intensidad de cada descriptor según el panel y los registros"></svg>
+        <div><h3>Lo que más marcó el panel</h3><ul class="rueda-leyenda" id="top-cafe"></ul><p class="muted small" id="nota-cafe"></p></div>
+      </div>
     </div>
     <div class="card">
       <div class="row spread"><h3>Voces</h3><div class="tabs" role="group" aria-label="Filtrar por voz" id="filtro"></div></div>

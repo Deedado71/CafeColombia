@@ -153,7 +153,7 @@
     "categoria": "Enumeración",
     "nombre": "Tiempo de respuesta similar con y sin usuario (ambos derivan PBKDF2)",
     "ok": true,
-    "detalle": "197 ms frente a 183 ms"
+    "detalle": "211 ms frente a 220 ms"
   },
   {
     "categoria": "Sesión",

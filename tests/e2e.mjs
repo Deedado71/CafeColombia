@@ -120,6 +120,8 @@ await page.fill('#n-recuerdo', 'La cocina de la abuela');
 await page.click('#form-nota button[type=submit]');
 await page.waitForSelector('#lista-notas b');
 ok('Nota aparece en la rueda', (await page.textContent('#rueda')).includes('Panela quemada'));
+await page.selectOption('#sel-rueda', 'p-BRN');
+ok('Rueda participativa por café en la página Rueda', (await page.textContent('#top-part')).includes('Vino tinto') && (await page.$$('#rueda-part .seg')).length >= 28);
 await shot('08_rueda');
 
 // 8. recomendaciones y evidencia
@@ -144,6 +146,7 @@ await shot('14_instrumentos');
 await page.goto(BASE + 'experiencias.html');
 await page.waitForSelector('.cafe-card');
 ok('Experiencias: catálogo con los seis cafés del panel', (await page.$$('.cafe-card')).length === 6);
+ok('Rueda general: 4 categorías y 28 descriptores del documento', (await page.$$('#rueda-general .seg')).length === 28 && (await page.textContent('#top-general')).includes('Chocolate amargo'));
 await page.click('a[href="experiencias.html#cafe-g"]');
 await page.waitForSelector('.voz');
 ok('Experiencias: voces del panel por café', (await page.$$('.voz')).length >= 30 && (await page.textContent('#cafe-kpis')).includes('76 %'));
@@ -155,6 +158,7 @@ await page.selectOption('#e-rol', 'consumidor'); await page.fill('#e-palabra', '
 await page.click('#form-exp button[type=submit]');
 await page.waitForFunction(() => document.querySelector('#estado').textContent.includes('Registro 2'));
 await page.click('#filtro button:nth-child(2)');
+ok('Rueda del café: crece con las experiencias (Panela •)', (await page.textContent('#rueda-cafe')).includes('Panela •'));
 ok('Experiencias: modo cata guarda varios registros y filtra por voz', (await page.$$('.voz')).length === 1 && (await page.textContent('#voces')).includes('La primera cosecha'));
 const csvExp = await (async () => { const dl = page.waitForEvent('download'); await page.click('#btn-csv'); const d = await dl; return fs.readFileSync(await d.path(), 'utf8'); })();
 ok('Experiencias: CSV con el formato de la plantilla de la rueda', csvExp.includes('Descriptor nuevo (palabra propia)') && csvExp.includes('panela') && csvExp.includes('productor'));
@@ -187,6 +191,7 @@ await page.waitForSelector('.msg.bad');
 ok('La contraseña anterior ya no sirve', (await page.textContent('#estado')).includes('incorrectos'));
 await page.fill('#in-clave', 'NuevaClave2027Cafe');
 await Promise.all([page.waitForURL(/panel\.html/), page.click('#form-ingresar button[type=submit]')]);
+await page.waitForSelector('#tabla-lotes tbody a');
 ok('Ingresa con la contraseña nueva y conserva los lotes', (await page.$$('#tabla-lotes tbody tr')).length === 7);
 
 // 10. móvil

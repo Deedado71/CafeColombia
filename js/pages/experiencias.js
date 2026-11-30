@@ -5,6 +5,7 @@ import { cargarOpcional, guardar, normalizarCafe, normalizarExperiencia, ROLES, 
 import { llenarSelect, val } from '../forms.js';
 import { CAFES_PANEL, VOCES_PANEL, PANEL_INFO } from '../experiencias-panel.js';
 import { AUTOCTONA } from '../wheel.js';
+import { armarRueda, masMarcados, dibujarRuedaCompleta } from '../rueda-completa.js';
 
 await montar();
 const abierta = await cargarOpcional();
@@ -17,6 +18,23 @@ const GRUPOS = [['todas', 'Todas'], ['productores', 'Productores'], ['expertos',
 // Las 31 notas de la hoja de cata más la capa autóctona: para marcar si una palabra ya está en la rueda.
 const NOTAS_RUEDA = ['Fresa', 'Ciruela', 'Cereza', 'Vino tinto', 'Maracuyá', 'Mango', 'Durazno', 'Lima', 'Limón', 'Limón mandarino', 'Naranja', 'Bergamota', 'Jazmín', 'Rosa', 'Manzanilla', 'Azúcar morena', 'Caramelo', 'Galleta', 'Malta', 'Miel de abejas', 'Nuez', 'Avellana', 'Almendra', 'Chocolate de leche', 'Cocoa', 'Chocolate amargo', 'Canela', 'Cardamomo', 'Tabaco', 'Tierra mojada', 'Madera'];
 const EN_RUEDA = new Set([...NOTAS_RUEDA, ...Object.values(AUTOCTONA).flat()].map((t) => t.toLowerCase()));
+
+// ---------- ruedas ----------
+function partirNombre(nombre) {
+  const w = nombre.split(/\s+/);
+  const k = Math.ceil(w.length / 2);
+  return [w.slice(0, k).join(' ').slice(0, 16), w.slice(k).join(' ').slice(0, 16)];
+}
+const NOTA_RUEDA = 'Color más intenso: más catadores marcaron ese descriptor. Los de esencia colombiana, la panela y lo quemado se cuentan en las palabras y los recuerdos. Un punto (•) indica que hay registros suyos; los segmentos punteados son descriptores nuevos que llegaron por las experiencias.';
+function pintarRueda(svg, lista, nota, rueda, titulo) {
+  dibujarRuedaCompleta(svg, rueda, titulo);
+  const top = clear(lista);
+  const marcados = masMarcados(rueda);
+  if (!marcados.length) top.append(h('li', { class: 'muted', text: 'Este café no pasó por el panel: su rueda se arma con los registros.' }));
+  for (const d of marcados) top.append(h('li', {}, h('span', {}, h('b', { text: d.nombre }), ' · ', d.fam.toLowerCase()), h('span', { text: fmt(d.pct, 0) + ' %' })));
+  const nuevos = rueda.flatMap((c) => c.familias.flatMap((f) => f.desc.filter((d) => d.nuevo).map((d) => d.nombre)));
+  nota.textContent = NOTA_RUEDA + (nuevos.length ? ` Nuevos en esta rueda: ${nuevos.join(', ')}.` : '');
+}
 
 // ---------- catálogo: cafés del panel y cafés propios ----------
 function catalogo() {
@@ -52,6 +70,7 @@ function pintarCatalogo() {
     kpi(String(PANEL_INFO.participantes), 'participantes del panel'),
     kpi(String(VOCES_PANEL.filter((v) => v.r).length), 'recuerdos del panel'),
     kpi(String(propias), propias === 1 ? 'registro suyo' : 'registros suyos'));
+  pintarRueda($('#rueda-general'), $('#top-general'), $('#nota-general'), armarRueda(null, datos?.experiencias || []), ['Rueda general', 'de Pitalito']);
   const cont = clear($('#cafes'));
   for (const c of lista) {
     const vs = voces(c);
@@ -101,6 +120,8 @@ function pintarCafe(c) {
     const fill = h('div', { class: 'fill' }); fill.style.width = `${(100 * m) / 9}%`;
     barras.append(h('div', { class: 'bar' }, h('span', { text: t }), h('div', { class: 'track' }, fill), h('b', { text: fmt(m, 1) })));
   }
+  const propiasCafe = (datos?.experiencias || []).filter((e) => e.cafe === c.id);
+  pintarRueda($('#rueda-cafe'), $('#top-cafe'), $('#nota-cafe'), armarRueda(c.delPanel ? c.codigo : false, propiasCafe), partirNombre(c.nombre));
   pintarVoces(c, vs);
 }
 

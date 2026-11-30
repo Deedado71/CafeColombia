@@ -16,9 +16,9 @@ Lo construí como parte de mi Proyecto de Desarrollo Profesional en la Universid
 | `fincas.html` | Datos de campo: vereda, altitud, sombra y árbol de sombra, cobertura, suelo, análisis de suelo (fecha, pH, materia orgánica) y exposición. |
 | `lotes.html` / `lote.html` | Registro por etapas: cosecha, fermentación, secado, tueste, cata y medición instrumental. |
 | `prediccion.html` | Perfil de ocho familias estimado por finca y proceso, o por lengua electrónica + A420, y escenarios de proceso × tueste ordenados por índice de gusto. |
-| `rueda.html` | Rueda de aromas de Pitalito con la capa autóctona del panel (panela, tinto, greca) y las notas propias del caficultor. |
+| `rueda.html` | Rueda participativa del documento (4 categorías, 8 familias, 28 descriptores) general o por café, que crece con las experiencias registradas, y el perfil de cada lote con las notas propias del caficultor. |
 | `recomendaciones.html` | Guía por etapa con las referencias del proyecto y la proyección de suelo: análisis de suelo, bacterias fijadoras de nitrógeno, árboles de sombra y coberturas leguminosas. |
-| `experiencias.html` | Experiencias por café y marca: las 215 voces del panel RATA (palabra, recuerdo, gusto, si lo disfrutó y si lo compraría) y los registros de caficultores, expertos y consumidores, con modo cata para registrar a varias personas en un dispositivo y exportación al formato de la plantilla de la rueda. |
+| `experiencias.html` | Experiencias por café y marca: las 215 voces del panel RATA (palabra, recuerdo, gusto, si lo disfrutó y si lo compraría) y los registros de caficultores, expertos y consumidores, con modo cata para registrar a varias personas en un dispositivo y exportación al formato de la plantilla de la rueda. Incluye la rueda general de Pitalito y la rueda de cada café. |
 | `evidencia.html` | Qué tan bien leen los instrumentos a un panel, sentido por sentido, según el metaanálisis. |
 | `instrumentos.html` | Lo que medí en Pitalito y lo que falta por sentido: nariz electrónica sin modelo, tribómetro en propuesta (sin construir), NIR, cromatografía, visión artificial, acústica y EEG de la literatura, y la hoja de ruta. |
 | `ajustes.html` | Respaldo JSON, exportación CSV, cambio de contraseña y borrado de la cuenta. |
@@ -37,7 +37,7 @@ Las fechas de cosecha y los detalles de fermentación de la cuenta de demostraci
 
 No hay servidor: cada cuenta se guarda cifrada (PBKDF2 + AES-GCM-256) en el navegador donde se creó. El detalle de controles, pruebas y límites está en [SEGURIDAD.md](SEGURIDAD.md). Resumen de la última corrida:
 
-- 35/35 pruebas funcionales de punta a punta.
+- 38/38 pruebas funcionales de punta a punta.
 - 35/35 pruebas de seguridad (XSS almacenado, CSP, cifrado en reposo, aislamiento entre cuentas, fuerza bruta, enumeración, sesión, importación maliciosa, inyección en CSV, comentarios en Experiencias).
 - ESLint con `no-unsanitized` y `security`: 0 errores.
 
