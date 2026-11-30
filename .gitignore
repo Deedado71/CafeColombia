@@ -1,5 +1,5 @@
 node_modules/
-dist-preview/
-capturas/
-informe-seguridad/
+/dist-preview/
+/capturas/
+/informe-seguridad/
 .DS_Store

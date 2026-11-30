@@ -3,8 +3,8 @@ import { h, s, $ } from './util.js';
 import { leerSesion, INACTIVIDAD_MS } from './session.js';
 import { salir } from './auth.js';
 
-const PUBLICAS = [['index.html', 'Inicio'], ['evidencia.html', 'Evidencia'], ['acerca.html', 'Acerca']];
-const PRIVADAS = [['panel.html', 'Mi panel'], ['fincas.html', 'Fincas'], ['lotes.html', 'Lotes'], ['prediccion.html', 'Predicción'], ['rueda.html', 'Rueda'], ['recomendaciones.html', 'Recomendaciones'], ['evidencia.html', 'Evidencia'], ['ajustes.html', 'Cuenta']];
+const PUBLICAS = [['index.html', 'Inicio'], ['evidencia.html', 'Evidencia'], ['instrumentos.html', 'Instrumentos'], ['acerca.html', 'Acerca']];
+const PRIVADAS = [['panel.html', 'Mi panel'], ['fincas.html', 'Fincas'], ['lotes.html', 'Lotes'], ['prediccion.html', 'Predicción'], ['rueda.html', 'Rueda'], ['recomendaciones.html', 'Guía'], ['evidencia.html', 'Evidencia'], ['instrumentos.html', 'Instrumentos'], ['ajustes.html', 'Cuenta']];
 
 // Protección contra clickjacking en el sitio publicado (GitHub Pages no permite cabeceras propias).
 if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {

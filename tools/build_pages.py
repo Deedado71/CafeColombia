@@ -231,9 +231,9 @@ PAGINAS = {
   </div>
 </main>
 """),
-    'recomendaciones': ('Recomendaciones', 'recomendaciones', """
+    'recomendaciones': ('Guía por etapa', 'recomendaciones', """
 <main>
-  <h1>Recomendaciones</h1>
+  <h1>Guía por etapa</h1>
   <div class="grid-2">
     <div class="card"><h2>Para sus lotes</h2><div id="personales"></div></div>
     <div class="card"><h2>Guía por etapa</h2><div id="guia"></div><p class="muted">Reglas resumidas de la literatura revisada en el proyecto. Consulte la página Acerca para las referencias.</p></div>
@@ -254,6 +254,7 @@ PAGINAS = {
   <div class="card"><h2>Mapa por sentido</h2>
     <div class="scroll"><table class="stack"><thead><tr><th>Sentido</th><th>Estudio</th><th>Instrumento</th><th>Resultado</th><th>Se compara con</th></tr></thead><tbody id="tabla-mapa"></tbody></table></div>
   </div>
+  <div class="card"><h2>Lo que todavía no comparé</h2><p>La nariz electrónica, el tribómetro (propuesta, sin construir) y los instrumentos de vista y oído de la literatura están reunidos en <a href="instrumentos.html">Instrumentos por sentido</a>.</p></div>
 </main>
 """),
     'ajustes': ('Cuenta', 'ajustes', """
@@ -286,6 +287,117 @@ PAGINAS = {
       <div class="field"><label for="b-clave">Contraseña</label><input id="b-clave" type="password" autocomplete="current-password" maxlength="128"></div>
       <button class="btn danger" type="submit">Borrar mi cuenta</button>
     </form>
+  </div>
+</main>
+"""),
+    'instrumentos': ('Instrumentos por sentido', 'instrumentos', """
+<main>
+  <h1>Instrumentos por sentido: lo que medí y lo que falta</h1>
+  <p class="lead">En Pitalito comparé contra el panel la lengua electrónica, la absorbancia a 420 nm y los atributos de la cata. La nariz electrónica la medí pero todavía no tiene un modelo contra el panel, el tribómetro es una propuesta sin construir y otros instrumentos solo aparecen en la literatura. Esta página reúne los cinco sentidos y su integración.</p>
+  <div class="leyenda" aria-label="Estados">
+    <span class="tag ok">Medido y comparado con el panel</span>
+    <span class="tag warn">Medido, sin modelo contra el panel</span>
+    <span class="tag prop">Propuesta, sin construir</span>
+    <span class="tag">No medido en Pitalito</span>
+  </div>
+
+  <div class="card"><h2>Resumen</h2>
+    <div class="scroll"><table class="stack resumen">
+      <thead><tr><th>Sentido</th><th>En Pitalito</th><th>Estado</th><th>Instrumentos que no comparé</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Sentido">Gusto</td><td data-l="En Pitalito">Lengua electrónica TS-5000Z</td><td data-l="Estado"><span class="tag ok">Comparado</span></td><td data-l="Sin comparar">NIR</td></tr>
+        <tr><td data-l="Sentido">Olfato</td><td data-l="En Pitalito">Nariz electrónica de 10 sensores</td><td data-l="Estado"><span class="tag warn">Sin modelo</span></td><td data-l="Sin comparar">Cromatografía de gases, HS-SPME-MS, NIR + nariz</td></tr>
+        <tr><td data-l="Sentido">Vista</td><td data-l="En Pitalito">UV-Vis a 420 nm</td><td data-l="Estado"><span class="tag ok">Comparado</span></td><td data-l="Sin comparar">Colorimetría, visión artificial</td></tr>
+        <tr><td data-l="Sentido">Tacto</td><td data-l="En Pitalito">Canal AE1 de la lengua</td><td data-l="Estado"><span class="tag ok">Comparado</span></td><td data-l="Sin comparar">Tribómetro <span class="tag prop">Propuesta</span></td></tr>
+        <tr><td data-l="Sentido">Oído</td><td data-l="En Pitalito">No medido</td><td data-l="Estado"><span class="tag">No medido</span></td><td data-l="Sin comparar">Acústica del tueste, ruido de la sala de cata</td></tr>
+        <tr><td data-l="Sentido">Integración</td><td data-l="En Pitalito">Atributos de la cata</td><td data-l="Estado"><span class="tag ok">Comparado</span></td><td data-l="Sin comparar">EEG, variables de proceso</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="sentidos">
+    <article class="card sentido" id="gusto">
+      <h2>Gusto <span class="tag ok">Comparado</span></h2>
+      <h3>En Pitalito</h3>
+      <p>La lengua electrónica siguió la acidez del panel (r = 0,81) pero no el amargor (r = −0,18).</p>
+      <h3>Sin comparar</h3>
+      <p><b>NIR (espectroscopía de infrarrojo cercano).</b> En la literatura alcanza un r combinado de 0,83 contra el panel en atributos gustativos (Tolessa 2016; Ribeiro 2011; Baqueta 2019).</p>
+      <h3>Qué falta</h3>
+      <p>Validar la lengua con unos 50 cafés y con cafés externos al ajuste.</p>
+    </article>
+
+    <article class="card sentido" id="olfato">
+      <h2>Olfato <span class="tag warn">Sin modelo</span></h2>
+      <h3>En Pitalito</h3>
+      <p>Medí una nariz electrónica de 10 sensores. Distinguió patrones de aroma, pero no separó los seis cafés, así que no la incluí en el análisis contra el panel.</p>
+      <h3>Sin comparar</h3>
+      <ul>
+        <li><b>Cromatografía de gases:</b> r = 0,89–0,95 contra el panel (Ribeiro 2009 y 2012).</li>
+        <li><b>HS-SPME-MS:</b> R² = 0,54–0,82 en 150 cafés (Liberto 2019).</li>
+        <li><b>Nariz de óxidos metálicos:</b> R² = 0,88 en lo frutal, en café verde (Cascos 2024).</li>
+        <li><b>NIR + nariz:</b> R = 0,91 en descriptores (Wu 2023).</li>
+      </ul>
+      <h3>Qué falta</h3>
+      <p>Un modelo de la nariz contra el panel. Es el sentido con la evidencia más fuerte (r combinado 0,88) y el que más le falta a Pitalito.</p>
+    </article>
+
+    <article class="card sentido" id="vista">
+      <h2>Vista <span class="tag ok">Comparado</span></h2>
+      <h3>En Pitalito</h3>
+      <p>La absorbancia a 420 nm fue de 0,59 en Caturro a 0,93 en Bourbon rosado. Su correlación con las ocho familias quedó entre −0,45 y 0,45, y al predecirlas dejando un café fuera el R² medio fue −0,61. El color informa sobre el tueste y la extracción, no sobre las notas del panel.</p>
+      <h3>Sin comparar</h3>
+      <ul>
+        <li><b>Visión artificial:</b> clasifica el grado de tueste (Leme 2018; García Rivas 2025).</li>
+        <li><b>Colorimetría de la bebida:</b> el color cambia con el tueste y la temperatura (Yeager 2022).</li>
+      </ul>
+      <p class="muted">Ninguno de estos estudios compara el color contra un panel.</p>
+      <h3>Qué falta</h3>
+      <p>Medir la absorbancia a 420 nm en más cafés.</p>
+    </article>
+
+    <article class="card sentido" id="tacto">
+      <h2>Tacto <span class="tag prop">Tribómetro en propuesta</span></h2>
+      <h3>En Pitalito</h3>
+      <p>Usé el canal de astringencia de la lengua (AE1) como aproximación. Fue en sentido contrario al panel (r = −0,59).</p>
+      <h3>Sin comparar</h3>
+      <p><b>Tribómetro:</b> mide la fricción entre dos superficies lubricadas con saliva y la bebida. Propongo construirlo para medir la astringencia del café; todavía no existe.</p>
+      <p>Se apoya en Brossard 2016, donde la fricción con saliva explicó la astringencia con R² = 0,93. Ese resultado es de vino tinto, no de café.</p>
+      <h3>Qué falta</h3>
+      <p>Construir el tribómetro y compararlo con la astringencia que puntúa el panel.</p>
+    </article>
+
+    <article class="card sentido" id="oido">
+      <h2>Oído <span class="tag">No medido</span></h2>
+      <h3>En Pitalito</h3>
+      <p>No medí sonido.</p>
+      <h3>Sin comparar</h3>
+      <ul>
+        <li><b>Acústica del tueste:</b> el primer crack es más fuerte y grave que el segundo (Wilson 2014); el NIR <i>in situ</i> predice sus tiempos (Yergenson 2020) y un bosque aleatorio los detecta con 95,7 % de exactitud (Shi 2026). Sirve para controlar el tueste, no para predecir al panel.</li>
+        <li><b>Ruido de la sala:</b> con unos 85 dBA los consumidores percibieron menos dulzor, amargor, acidez y aroma del mismo café (Bravo-Moncayo 2020).</li>
+      </ul>
+      <h3>Qué falta</h3>
+      <p>Controlar el ruido de la sala en las próximas catas.</p>
+    </article>
+
+    <article class="card sentido" id="integracion">
+      <h2>Integración <span class="tag ok">Comparado</span></h2>
+      <h3>En Pitalito</h3>
+      <p>Los atributos de la cata predijeron el agrado con r = 0,89 y un error de 0,22 puntos en la escala de 1 a 9.</p>
+      <h3>Sin comparar</h3>
+      <ul>
+        <li><b>EEG:</b> el electroencefalograma de un panel experto predijo atributos con sujetos fuera del ajuste (Bilucaglia 2025).</li>
+        <li><b>Variables de proceso:</b> predijeron el puntaje SCA con R² = 0,53 y un error de 0,80 puntos (Ferraz 2026).</li>
+      </ul>
+    </article>
+  </div>
+
+  <div class="card"><h2>Hoja de ruta</h2>
+    <ol class="ruta">
+      <li><b>Unos 50 cafés.</b> Más lotes por variedad y proceso, con altitud y suelo, para validar un modelo con todos los canales en cafés externos.</li>
+      <li><b>Los sentidos sin comparar.</b> Un modelo de la nariz electrónica, el tribómetro para la astringencia y la absorbancia a 420 nm con más cafés, todos contra el panel.</li>
+      <li><b>Condiciones de cata.</b> Controlar el ruido de la sala y seguir con el registro de memoria sensorial.</li>
+    </ol>
+    <p class="muted">Cuando existan esos datos se podrán cargar en CaféHuila para que sus predicciones dejen de ser exploratorias. Las cifras de la literatura vienen del <a href="evidencia.html">metaanálisis</a>.</p>
   </div>
 </main>
 """),

@@ -26,7 +26,7 @@ const CANALES = ['AAE', 'CT0', 'CA0', 'C00', 'AE1', 'CPA1(AAE)', 'CPA1(C00)', 'C
 const ATR = ['fragancia', 'aroma', 'acidez', 'dulzor', 'amargor', 'cuerpo', 'astringencia', 'residual'];
 
 const LOTES = [
-  { c: 'CAT', codigo: 'Caturra lavado', variedad: 'Caturra', proceso: 'Lavado (convencional)', cosecha: '2026-04-10', fer: { tipo: 'Sin fermentación' }, tueste: 'Medio' },
+  { c: 'CAT', codigo: 'Caturro lavado', variedad: 'Caturra', proceso: 'Lavado (convencional)', cosecha: '2026-04-10', fer: { tipo: 'Sin fermentación' }, tueste: 'Medio' },
   { c: 'PAP', codigo: 'Papayo lavado', variedad: 'Papayo', proceso: 'Lavado (convencional)', cosecha: '2026-05-02', fer: { tipo: 'Tanque abierto (aeróbica)', horas: 20, temp: 24 }, tueste: 'Medio' },
   { c: 'MH', codigo: 'María Elena fermentado', variedad: 'Otra', proceso: 'Lavado (convencional)', cosecha: '2026-05-20', fer: { tipo: 'Tanque abierto (aeróbica)', horas: 30, temp: 26 }, tueste: 'Oscuro' },
   { c: 'BR', codigo: 'Bourbon rosado lavado', variedad: 'Pink Bourbon', proceso: 'Lavado (convencional)', cosecha: '2026-06-15', fer: { tipo: 'Tanque abierto (aeróbica)', horas: 22, temp: 23 }, tueste: 'Medio' },

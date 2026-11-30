@@ -47,7 +47,7 @@ CaféHuila es un sitio estático (GitHub Pages). No hay servidor ni base de dato
 | XSS | Las cargas no crean elementos en el DOM | Pasa |
 | XSS | El texto malicioso se muestra como texto literal | Pasa |
 | XSS | Los enlaces rechazan el esquema javascript: | Pasa |
-| CSP | Las 12 páginas declaran CSP estricta y no tienen scripts ni manejadores en línea | Pasa |
+| CSP | Las 13 páginas declaran CSP estricta y no tienen scripts ni manejadores en línea | Pasa |
 | CSP | Bloquea un script en línea inyectado | Pasa |
 | CSP | Bloquea scripts de otros dominios y estilos en línea | Pasa |
 | Cifrado | Ningún dato del caficultor aparece en claro en localStorage | Pasa |

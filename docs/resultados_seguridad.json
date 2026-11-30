@@ -61,9 +61,9 @@
   },
   {
     "categoria": "CSP",
-    "nombre": "Las 12 páginas declaran CSP estricta y no tienen scripts ni manejadores en línea",
+    "nombre": "Las 13 páginas declaran CSP estricta y no tienen scripts ni manejadores en línea",
     "ok": true,
-    "detalle": "12/12"
+    "detalle": "13/13"
   },
   {
     "categoria": "CSP",
@@ -147,7 +147,7 @@
     "categoria": "Enumeración",
     "nombre": "Tiempo de respuesta similar con y sin usuario (ambos derivan PBKDF2)",
     "ok": true,
-    "detalle": "194 ms frente a 200 ms"
+    "detalle": "178 ms frente a 217 ms"
   },
   {
     "categoria": "Sesión",

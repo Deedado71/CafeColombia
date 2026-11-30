@@ -97,13 +97,13 @@ const hrefMalo = await page.evaluate(async () => { const { h } = await import('.
 ok('XSS', 'Los enlaces rechazan el esquema javascript:', hrefMalo === null);
 
 // ===================== 3. Política de seguridad de contenido =====================
-const paginas = ['index', 'cuenta', 'panel', 'fincas', 'lotes', 'lote', 'prediccion', 'rueda', 'recomendaciones', 'evidencia', 'ajustes', 'acerca'];
+const paginas = ['index', 'cuenta', 'panel', 'fincas', 'lotes', 'lote', 'prediccion', 'rueda', 'recomendaciones', 'evidencia', 'ajustes', 'acerca', 'instrumentos'];
 let conCSP = 0;
 for (const p of paginas) {
   const html = fs.readFileSync(new URL(`../${p}.html`, import.meta.url), 'utf8');
   if (/http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'/.test(html) && !/<script>(?!<\/script>)/.test(html) && !/ on[a-z]+=/.test(html)) conCSP++;
 }
-ok('CSP', 'Las 12 páginas declaran CSP estricta y no tienen scripts ni manejadores en línea', conCSP === paginas.length, `${conCSP}/${paginas.length}`);
+ok('CSP', `Las ${paginas.length} páginas declaran CSP estricta y no tienen scripts ni manejadores en línea`, conCSP === paginas.length, `${conCSP}/${paginas.length}`);
 await page.goto(BASE + 'panel.html');
 await page.evaluate(() => { const s = document.createElement('script'); s.textContent = 'window.__xss=2'; document.body.append(s); });
 await page.evaluate(() => { const s = document.createElement('script'); s.src = 'https://cdn.example.com/x.js'; document.body.append(s); });

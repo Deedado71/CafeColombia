@@ -126,6 +126,13 @@ await page.goto(BASE + 'evidencia.html');
 await page.waitForSelector('#fig-donde svg rect');
 ok('Evidencia dibuja la comparación', (await page.$$('#fig-donde svg rect')).length >= 5);
 await shot('10_evidencia');
+await page.click('a[href="instrumentos.html"]:not(nav a)');
+await page.waitForSelector('.sentido');
+const sentidos = await page.$$eval('.sentido h2', (e) => e.map((x) => x.textContent));
+ok('Instrumentos: seis sentidos y tribómetro como propuesta', sentidos.length === 6 && (await page.textContent('#tacto')).includes('todavía no existe'));
+const navAncho = await page.evaluate(() => { const b = document.querySelector('.brand').getBoundingClientRect(), n = document.querySelector('.nav').getBoundingClientRect(); return n.height < 60 && Math.abs(n.top - b.top) < 20; });
+ok('El menú con Instrumentos cabe junto a la marca a 1280 px', navAncho);
+await shot('14_instrumentos');
 
 // 9. cuenta: cambio de clave, salida e ingreso
 await page.goto(BASE + 'ajustes.html');
