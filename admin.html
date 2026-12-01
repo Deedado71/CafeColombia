@@ -28,7 +28,22 @@
       <div class="field"><label for="ad-correo">Correo</label><input id="ad-correo" name="username" type="email" autocomplete="username" required maxlength="120"></div>
       <div class="field"><label for="ad-clave">Contraseña</label><input id="ad-clave" name="password" type="password" autocomplete="current-password" required maxlength="128"></div>
     </div>
-    <div class="row"><button class="btn" type="submit" id="ad-entrar">Ingresar</button></div>
+    <div class="row"><button class="btn" type="submit" id="ad-entrar">Ingresar</button><button class="btn ghost" type="button" id="ad-olvido">¿Olvidó la contraseña?</button></div>
+  </form>
+  <form class="card stack hidden" id="form-olvido" method="post" novalidate>
+    <h2>Recuperar la contraseña de administrador</h2>
+    <p class="muted">Supabase le envía un correo con un enlace que lo trae de vuelta a esta página para poner una contraseña nueva. Si tiene activado el doble factor, también le pedirá el código de la app autenticadora.</p>
+    <div class="field"><label for="ol-correo">Correo</label><input id="ol-correo" name="username" type="email" autocomplete="username" required maxlength="120"></div>
+    <div class="row"><button class="btn" type="submit" id="ol-enviar">Enviar enlace</button><button class="btn ghost" type="button" id="ol-volver">Volver</button></div>
+  </form>
+  <form class="card stack hidden" id="form-nueva" method="post" novalidate>
+    <h2>Contraseña nueva de administrador</h2>
+    <p class="muted" id="nv-quien"></p>
+    <div class="form-grid">
+      <div class="field"><label for="nv-clave">Contraseña nueva (12 caracteres o más)</label><input id="nv-clave" name="new-password" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></div>
+      <div class="field"><label for="nv-clave2">Repítala</label><input id="nv-clave2" name="new-password-2" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></div>
+    </div>
+    <div class="row"><button class="btn" type="submit" id="nv-guardar">Guardar contraseña</button></div>
   </form>
   <form class="card stack hidden" id="form-mfa" method="post" novalidate>
     <h2>Segundo factor</h2>

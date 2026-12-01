@@ -35,6 +35,13 @@
       <div class="field"><label for="c-nueva2">Repita la nueva</label><input id="c-nueva2" type="password" autocomplete="new-password" maxlength="128"></div>
       <button class="btn" type="submit">Cambiar contraseña</button>
     </form>
+    <form class="card stack" id="form-codigo" method="post" novalidate>
+      <h2>Código de recuperación</h2>
+      <p id="rec-estado">Con él se pone una contraseña nueva si la olvida. Si lo perdió o cree que alguien lo vio, genere uno nuevo: el anterior deja de servir.</p>
+      <div class="field"><label for="g-clave">Contraseña actual</label><input id="g-clave" type="password" autocomplete="current-password" maxlength="128"></div>
+      <button class="btn" type="submit" id="g-generar">Generar código nuevo</button>
+      <div id="g-codigo" class="stack hidden"></div>
+    </form>
     <div class="card stack">
       <h2>Respaldo</h2>
       <p>Descargue sus datos en JSON para guardarlos o llevarlos a otro dispositivo. El archivo no está cifrado: guárdelo en un lugar seguro.</p>

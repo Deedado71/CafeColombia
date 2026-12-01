@@ -35,7 +35,12 @@ async function crearCuenta(page, tipo, nombre, usuario) {
   await page.fill('#cr-usuario', usuario);
   await page.fill('#cr-clave', 'CicloCafe2026Huila');
   await page.fill('#cr-clave2', 'CicloCafe2026Huila');
-  await Promise.all([page.waitForURL(/panel\.html/), page.click('#form-crear button[type=submit]')]);
+  await page.click('#form-crear button[type=submit]');
+  await page.waitForSelector('#caja-codigo:not(.hidden)');
+  const codigoRec = await page.textContent('#cod-texto');
+  await page.check('#cod-listo');
+  await Promise.all([page.waitForURL(/panel\.html/), page.click('#cod-seguir')]);
+  return codigoRec;
   await page.waitForSelector('.top .nav');
 }
 const menu = async (page) => (await page.$$eval('.top .nav a', (as) => as.map((a) => a.textContent.trim())));
@@ -182,6 +187,40 @@ await con.page.selectOption('#p-tipo', 'experto');
 await Promise.all([con.page.waitForURL(/panel\.html/), con.page.click('#form-perfil button[type=submit]')]);
 await con.page.waitForSelector('#panel-experto:not(.hidden)');
 ok('Cuenta: cambiar de consumidor a experto cambia el menú y el panel', (await menu(con.page)).includes('Mis catas'));
+
+// ===== 9. El administrador olvidó su contraseña (enlace del correo + código de la app)
+const recA = await persona();
+await recA.page.goto(BASE + 'admin.html');
+await recA.page.click('#ad-olvido');
+await recA.page.fill('#ol-correo', 'admin@cafehuila.test');
+await recA.page.click('#ol-enviar');
+await recA.page.waitForSelector('#estado .ok, #estado [class*=ok]');
+const pedido = nube.estado.correosRecuperacion.at(-1);
+ok('Admin olvidó la contraseña: pide el enlace a Supabase y vuelve a admin.html', pedido?.email === 'admin@cafehuila.test' && /\/admin\.html$/.test(pedido?.redirect || ''), JSON.stringify(pedido));
+await recA.page.goto(BASE + `admin.html#access_token=token-recuperacion-aal1&expires_in=3600&refresh_token=r&token_type=bearer&type=recovery`);
+await recA.page.waitForSelector('#form-mfa:not(.hidden)');
+ok('Admin: el enlace se borra de la barra de direcciones y pide el código de la app', !recA.page.url().includes('#') && !recA.page.url().includes('token') && await recA.page.isVisible('#mfa-pide'));
+await recA.page.fill('#mfa-codigo', '123456');
+await recA.page.click('#mfa-verificar');
+await recA.page.waitForSelector('#form-nueva:not(.hidden)');
+ok('Admin: con el código pasa a la contraseña nueva (sin entrar a moderar)', !(await recA.page.isVisible('#vista-admin')) && (await recA.page.textContent('#nv-quien')).includes('admin@cafehuila.test'));
+await recA.page.fill('#nv-clave', 'NuevaClaveAdmin2026'); await recA.page.fill('#nv-clave2', 'OtraDistinta2026xx');
+await recA.page.click('#nv-guardar');
+await recA.page.waitForFunction(() => document.querySelector('#estado').textContent.includes('no coinciden'));
+await recA.page.fill('#nv-clave2', 'NuevaClaveAdmin2026');
+await recA.page.click('#nv-guardar');
+await recA.page.waitForSelector('#form-admin:not(.hidden)');
+ok('Admin: guarda la contraseña nueva y vuelve al ingreso', nube.estado.claveAdmin === 'NuevaClaveAdmin2026' && (await recA.page.textContent('#estado')).includes('Contraseña cambiada') && (await recA.page.inputValue('#ad-correo')) === 'admin@cafehuila.test');
+await recA.page.fill('#ad-clave', 'NuevaClaveAdmin2026');
+await recA.page.click('#ad-entrar');
+await recA.page.waitForSelector('#form-mfa:not(.hidden)');
+await recA.page.fill('#mfa-codigo', '123456'); await recA.page.click('#mfa-verificar');
+await recA.page.waitForSelector('#vista-admin:not(.hidden)');
+ok('Admin: ingresa con la contraseña nueva y el código', await recA.page.isVisible('#vista-admin'));
+await recA.page.goto(BASE + 'admin.html#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired');
+await recA.page.waitForFunction(() => document.querySelector('#estado').textContent.includes('venció'));
+ok('Admin: un enlace vencido muestra un mensaje claro y no un error', !recA.page.url().includes('#') && await recA.page.isVisible('#form-admin'));
+await recA.ctx.close();
 
 ok('Sin errores de JavaScript en el ciclo', errores.length === 0, errores.slice(0, 3).join(' | '));
 ok('La clave publicable nunca va en Authorization', nube.estado.malas.length === 0);

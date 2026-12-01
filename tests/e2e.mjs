@@ -40,7 +40,14 @@ ok('Valida contraseña débil en vivo', (await page.textContent('#cr-reglas')).i
 await page.fill('#cr-clave', 'Cosecha2026Huila');
 await page.fill('#cr-clave2', 'Cosecha2026Huila');
 await shot('02_crear_cuenta', false);
-await Promise.all([page.waitForURL(/panel\.html/), page.click('#form-crear button[type=submit]')]);
+await page.click('#form-crear button[type=submit]');
+await page.waitForSelector('#caja-codigo:not(.hidden)');
+const codigoAna = (await page.textContent('#cod-texto')).trim();
+ok('Al crear la cuenta muestra usuario y código de recuperación (XXXXX-XXXXX-XXXXX-XXXXX)', /^[0-9A-HJKMNP-TV-Z]{5}(-[0-9A-HJKMNP-TV-Z]{5}){3}$/.test(codigoAna) && (await page.textContent('#cod-usuario')) === 'ana.pitalito', codigoAna);
+ok('No deja seguir hasta confirmar que guardó el código', await page.isDisabled('#cod-seguir'));
+await shot('02b_codigo_recuperacion', false);
+await page.check('#cod-listo');
+await Promise.all([page.waitForURL(/panel\.html/), page.click('#cod-seguir')]);
 ok('Registro lleva al panel', page.url().includes('panel.html'));
 await page.waitForSelector('#vacio:not(.hidden)');
 ok('Panel vacío ofrece datos de ejemplo', await page.isVisible('#btn-ejemplo'));
@@ -250,7 +257,7 @@ ok('Administración: una cuenta sin rol no entra', await pa.isVisible('#form-adm
 await pa.fill('#ad-correo', ADMIN.correo); await pa.fill('#ad-clave', ADMIN.clave);
 await pa.click('#ad-entrar');
 await pa.waitForSelector('#form-mfa:not(.hidden)');
-ok('Administración: la primera vez pide registrar la app autenticadora (QR y clave)', await pa.isVisible('#mfa-registro') && (await pa.getAttribute('#mfa-qr', 'src')).startsWith('data:image/svg+xml') && (await pa.textContent('#mfa-secreto')) === 'JBSWY3DPEHPK3PXP' && !(await pa.isVisible('#vista-admin')));
+ok('Administración: la primera vez pide registrar la app autenticadora (QR y clave)', await pa.isVisible('#mfa-registro') && (await pa.getAttribute('#mfa-qr', 'src')).startsWith('data:image/svg+xml') && await pa.isVisible('#mfa-qr') && (await pa.evaluate(() => { const i = document.querySelector('#mfa-qr'); return i.decode().then(() => i.naturalWidth).catch(() => 0); })) > 0 && (await pa.textContent('#mfa-secreto')) === 'JBSWY3DPEHPK3PXP' && !(await pa.isVisible('#vista-admin')));
 await pa.fill('#mfa-codigo', '000000'); await pa.click('#mfa-verificar');
 await pa.waitForFunction(() => document.querySelector('#estado').textContent.includes('Código incorrecto'));
 ok('Administración: un código equivocado no deja entrar', !(await pa.isVisible('#vista-admin')));

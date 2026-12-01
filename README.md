@@ -48,12 +48,12 @@ Las fechas de cosecha y los detalles de fermentación de la cuenta de demostraci
 
 ## Cuentas y seguridad
 
-Las cuentas no usan servidor: cada una se guarda cifrada (PBKDF2 + AES-GCM-256) en el navegador donde se creó. Lo único que va a un servidor (Supabase) es lo que alguien decide compartir (cafés, catas y experiencias, que se publican solo después de que el administrador los aprueba) y un conteo de visitas por página y día, sin cookies ni datos personales. El detalle de controles, pruebas y límites está en [SEGURIDAD.md](SEGURIDAD.md). Resumen de la última corrida:
+Las cuentas no usan servidor: cada una se guarda cifrada (PBKDF2 + AES-GCM-256) en el navegador donde se creó. Al crearla se entrega un código de recuperación de 20 letras y números: con él se pone una contraseña nueva, o se encuentra el usuario olvidado, sin perder los datos. Lo único que va a un servidor (Supabase) es lo que alguien decide compartir (cafés, catas y experiencias, que se publican solo después de que el administrador los aprueba) y un conteo de visitas por página y día, sin cookies ni datos personales. El detalle de controles, pruebas y límites está en [SEGURIDAD.md](SEGURIDAD.md). Resumen de la última corrida:
 
-- 60/60 pruebas funcionales de punta a punta, con un Supabase simulado.
-- 44/44 pruebas de seguridad: XSS almacenado, CSP y Trusted Types, cifrado en reposo, aislamiento entre cuentas, fuerza bruta, enumeración, sesión, importación maliciosa, inyección en CSV, respuestas maliciosas del servidor, claves y sesión del administrador.
-- 34/34 pruebas del ciclo con las tres cuentas y el administrador con doble factor.
-- 5/5 propiedades de fuzzing (fast-check, 400 entradas cada una) y 40/40 pruebas de calidad (accesibilidad WCAG 2.1 AA, enlaces, móvil, metadatos y peso).
+- 62/62 pruebas funcionales de punta a punta, con un Supabase simulado.
+- 63/63 pruebas de seguridad: código de recuperación, XSS almacenado, CSP y Trusted Types, cifrado en reposo, aislamiento entre cuentas, fuerza bruta, enumeración, sesión, importación maliciosa, inyección en CSV, respuestas maliciosas del servidor, claves y sesión del administrador.
+- 40/40 pruebas del ciclo con las tres cuentas y el administrador con doble factor (incluida la recuperación de su contraseña).
+- 7/7 propiedades de fuzzing (fast-check, 400 entradas cada una) y 40/40 pruebas de calidad (accesibilidad WCAG 2.1 AA, enlaces, móvil, metadatos y peso).
 - 43/43 pruebas de las reglas de Supabase en PostgreSQL 16, y una sonda contra el proyecto real.
 - ESLint con `no-unsanitized` y `security`: 0 errores. `npm audit`: 0 vulnerabilidades.
 
@@ -63,8 +63,9 @@ Las cuentas no usan servidor: cada una se guarda cifrada (PBKDF2 + AES-GCM-256) 
 2. **Authentication → Users → Add user → Create new user**: correo y contraseña del administrador, con *Auto Confirm User*.
 3. Pegar [`supabase/administrador.sql`](supabase/administrador.sql) (con ese correo) y pulsar **Run**.
 4. Recomendado: en **Authentication → Sign In / Providers**, desactivar *Allow new users to sign up*, para que nadie más cree cuentas en el proyecto.
-5. Entrar a `admin.html`. La primera vez muestra un código QR para registrar una app autenticadora (Google Authenticator, Microsoft Authenticator, Authy…); desde entonces pide la contraseña y el código de 6 dígitos.
-6. En GitHub, **Actions → Sonda contra Supabase → Run workflow** comprueba las reglas contra el proyecto real. Después, en `admin.html → Mantenimiento`, borre los registros «prueba-automatica» que deja.
+5. En **Authentication → URL Configuration**, poner como *Site URL* `https://deedado71.github.io/CafeColombia/admin.html` y agregarla en *Redirect URLs*, para que el correo de «¿Olvidó la contraseña?» vuelva a la página.
+6. Entrar a `admin.html`. La primera vez muestra un código QR para registrar una app autenticadora (Google Authenticator, Microsoft Authenticator, Authy…); desde entonces pide la contraseña y el código de 6 dígitos.
+7. En GitHub, **Actions → Sonda contra Supabase → Run workflow** comprueba las reglas contra el proyecto real. Después, en `admin.html → Mantenimiento`, borre los registros «prueba-automatica» que deja.
 
 La página usa solo la clave **publicable** (`sb_publishable_…`), que está hecha para ir en el navegador. La clave secreta y la `service_role` nunca van en el código.
 

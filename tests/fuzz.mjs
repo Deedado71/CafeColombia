@@ -23,7 +23,7 @@ const page = await ctx.newPage();
 await page.goto(BASE + 'acerca.html');
 // módulos del sitio cargados en la página, con la CSP real
 await page.evaluate(async () => {
-  window.__m = { ...(await import('./js/store.js')), ...(await import('./js/nube.js')) };
+  window.__m = { ...(await import('./js/store.js')), ...(await import('./js/nube.js')), ...(await import('./js/crypto.js')) };
 });
 
 // Textos hostiles: control, HTML, comillas, unicode raro, muy largos
@@ -85,6 +85,16 @@ await propiedad('normalizarBoveda (respaldos importados) rechaza o devuelve una 
   return (Array.isArray(r.fincas) && Array.isArray(r.lotes) && Array.isArray(r.cafes) && Array.isArray(r.experiencias)
     && ['caficultor', 'experto', 'consumidor'].includes(r.perfil.tipo)
     && r.experiencias.every((e) => r.cafes.some((c) => c.id === e.cafe) || ['g', 'brn', 'pap', 'cat', 'mh', 'br'].includes(e.cafe))) || 'bóveda inválida';
+}`);
+
+await propiedad('urlQR solo deja pasar una imagen SVG en data: (nunca javascript:, http: ni HTML suelto)', fc.oneof(fc.string(), fc.constantFrom('<svg/onload=alert(1)>', '<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg"></svg>', 'javascript:alert(1)', 'data:text/html,<script>x</script>', 'https://malo.example/qr.svg'), fc.string().map((t) => '<svg>' + t)), `(m, x) => {
+  const r = m.urlQR(x);
+  return r === '' || r.startsWith('data:image/svg+xml') || 'devolvió ' + r.slice(0, 60);
+}`);
+await propiedad('Los códigos de recuperación tienen siempre 20 símbolos válidos y se leen igual con espacios o minúsculas', fc.constant(0), `(m) => {
+  const c = m.codigoRecuperacionNuevo();
+  const n = m.normalizarCodigo(c), n2 = m.normalizarCodigo(' ' + c.toLowerCase().replaceAll('-', ' ') + ' ');
+  return (/^[0-9A-Z]{5}(-[0-9A-Z]{5}){3}$/.test(c) && m.CODIGO_RE.test(n) && n === n2) || 'código raro ' + c;
 }`);
 
 // pintado: el servidor devuelve basura al azar y la página no se rompe ni ejecuta nada

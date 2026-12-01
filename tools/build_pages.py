@@ -96,7 +96,8 @@ PAGINAS = {
 """),
     'cuenta': ('Ingresar', 'cuenta', """
 <main>
-  <div class="grid-2">
+  <section class="card stack hidden" id="caja-codigo" aria-live="polite"></section>
+  <div class="grid-2" id="cuenta-principal">
     <div class="card">
       <div class="tabs" role="tablist">
         <button type="button" role="tab" id="tab-ingresar" aria-selected="true" aria-controls="form-ingresar">Ingresar</button>
@@ -106,7 +107,16 @@ PAGINAS = {
       <form id="form-ingresar" class="stack" method="post" autocomplete="on" novalidate>
         <div class="field"><label for="in-usuario">Usuario</label><input id="in-usuario" name="username" autocomplete="username" required maxlength="32"></div>
         <div class="field"><label for="in-clave">Contraseña</label><input id="in-clave" name="password" type="password" autocomplete="current-password" required maxlength="128"></div>
-        <button class="btn" type="submit">Ingresar</button>
+        <div class="row"><button class="btn" type="submit">Ingresar</button><a class="btn ghost" href="#recuperar" id="lnk-recuperar">¿Olvidó su contraseña o su usuario?</a></div>
+      </form>
+      <form id="form-recuperar" class="stack hidden" method="post" autocomplete="off" novalidate>
+        <h2>Recuperar la cuenta</h2>
+        <p class="muted">Use el código de recuperación que se le entregó al crear la cuenta. Si no recuerda el usuario, déjelo en blanco: se busca la cuenta de este dispositivo a la que pertenece el código.</p>
+        <div class="field"><label for="rc-usuario">Usuario (opcional)</label><input id="rc-usuario" name="username" autocomplete="username" maxlength="32"></div>
+        <div class="field"><label for="rc-codigo">Código de recuperación</label><input id="rc-codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="XXXXX-XXXXX-XXXXX-XXXXX"></div>
+        <div class="field"><label for="rc-clave">Contraseña nueva</label><input id="rc-clave" type="password" autocomplete="new-password" maxlength="128"><small id="rc-reglas" class="muted">Al menos 10 caracteres, con letras y números.</small></div>
+        <div class="field"><label for="rc-clave2">Repita la contraseña nueva</label><input id="rc-clave2" type="password" autocomplete="new-password" maxlength="128"></div>
+        <div class="row"><button class="btn" type="submit">Poner contraseña nueva</button><a class="btn ghost" href="#ingresar">Volver</a></div>
       </form>
       <form id="form-crear" class="stack hidden" method="post" autocomplete="on" novalidate>
         <fieldset class="tipos"><legend>¿Cómo va a usar CaféHuila?</legend><div id="cr-tipos" class="opciones-tipo"></div></fieldset>
@@ -124,7 +134,7 @@ PAGINAS = {
     <div class="card">
       <h2>Su cuenta, en su dispositivo</h2>
       <p>CaféHuila no envía sus datos a ningún servidor. Su contraseña se transforma con PBKDF2 (310 000 iteraciones) en una clave que cifra sus fincas y lotes con AES-GCM de 256 bits.</p>
-      <p>Por eso, si olvida la contraseña, nadie puede recuperar los datos. Guarde un respaldo desde «Cuenta» de vez en cuando.</p>
+      <p>Al crear la cuenta recibe un <b>código de recuperación</b> de 20 letras y números. Si olvida la contraseña o el usuario, con ese código pone una contraseña nueva sin perder sus datos. Sin el código, nadie puede abrirlos, ni siquiera CaféHuila: guárdelo impreso o en un lugar seguro, y descargue un respaldo desde «Cuenta» de vez en cuando.</p>
       <p class="muted">La sesión se cierra sola tras 30 minutos sin actividad.</p>
     </div>
   </div>
@@ -465,6 +475,13 @@ PAGINAS = {
       <div class="field"><label for="c-nueva2">Repita la nueva</label><input id="c-nueva2" type="password" autocomplete="new-password" maxlength="128"></div>
       <button class="btn" type="submit">Cambiar contraseña</button>
     </form>
+    <form class="card stack" id="form-codigo" method="post" novalidate>
+      <h2>Código de recuperación</h2>
+      <p id="rec-estado">Con él se pone una contraseña nueva si la olvida. Si lo perdió o cree que alguien lo vio, genere uno nuevo: el anterior deja de servir.</p>
+      <div class="field"><label for="g-clave">Contraseña actual</label><input id="g-clave" type="password" autocomplete="current-password" maxlength="128"></div>
+      <button class="btn" type="submit" id="g-generar">Generar código nuevo</button>
+      <div id="g-codigo" class="stack hidden"></div>
+    </form>
     <div class="card stack">
       <h2>Respaldo</h2>
       <p>Descargue sus datos en JSON para guardarlos o llevarlos a otro dispositivo. El archivo no está cifrado: guárdelo en un lugar seguro.</p>
@@ -677,7 +694,22 @@ PAGINAS.update({
       <div class="field"><label for="ad-correo">Correo</label><input id="ad-correo" name="username" type="email" autocomplete="username" required maxlength="120"></div>
       <div class="field"><label for="ad-clave">Contraseña</label><input id="ad-clave" name="password" type="password" autocomplete="current-password" required maxlength="128"></div>
     </div>
-    <div class="row"><button class="btn" type="submit" id="ad-entrar">Ingresar</button></div>
+    <div class="row"><button class="btn" type="submit" id="ad-entrar">Ingresar</button><button class="btn ghost" type="button" id="ad-olvido">¿Olvidó la contraseña?</button></div>
+  </form>
+  <form class="card stack hidden" id="form-olvido" method="post" novalidate>
+    <h2>Recuperar la contraseña de administrador</h2>
+    <p class="muted">Supabase le envía un correo con un enlace que lo trae de vuelta a esta página para poner una contraseña nueva. Si tiene activado el doble factor, también le pedirá el código de la app autenticadora.</p>
+    <div class="field"><label for="ol-correo">Correo</label><input id="ol-correo" name="username" type="email" autocomplete="username" required maxlength="120"></div>
+    <div class="row"><button class="btn" type="submit" id="ol-enviar">Enviar enlace</button><button class="btn ghost" type="button" id="ol-volver">Volver</button></div>
+  </form>
+  <form class="card stack hidden" id="form-nueva" method="post" novalidate>
+    <h2>Contraseña nueva de administrador</h2>
+    <p class="muted" id="nv-quien"></p>
+    <div class="form-grid">
+      <div class="field"><label for="nv-clave">Contraseña nueva (12 caracteres o más)</label><input id="nv-clave" name="new-password" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></div>
+      <div class="field"><label for="nv-clave2">Repítala</label><input id="nv-clave2" name="new-password-2" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></div>
+    </div>
+    <div class="row"><button class="btn" type="submit" id="nv-guardar">Guardar contraseña</button></div>
   </form>
   <form class="card stack hidden" id="form-mfa" method="post" novalidate>
     <h2>Segundo factor</h2>

@@ -32,7 +32,12 @@ async function crearCuenta(page, tipo, usuario) {
   await page.fill('#cr-usuario', usuario);
   await page.fill('#cr-clave', 'CalidadCafe2026Huila');
   await page.fill('#cr-clave2', 'CalidadCafe2026Huila');
-  await Promise.all([page.waitForURL(/panel\.html/), page.click('#form-crear button[type=submit]')]);
+  await page.click('#form-crear button[type=submit]');
+  await page.waitForSelector('#caja-codigo:not(.hidden)');
+  const codigoRec = await page.textContent('#cod-texto');
+  await page.check('#cod-listo');
+  await Promise.all([page.waitForURL(/panel\.html/), page.click('#cod-seguir')]);
+  return codigoRec;
 }
 
 const visitadas = new Map(); // ruta → [páginas que la enlazan]

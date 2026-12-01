@@ -3,8 +3,9 @@
 // con doble factor, consentimiento obligatorio, puntajes y notas filtrados).
 export const URL_NUBE = 'https://risofzqdgtksjctjemfb.supabase.co';
 export const CLAVE = 'sb_publishable_TYNIaUpJCl4k341dZLG77w_OWGi0gGJ';
-export const ADMIN = { correo: 'admin@cafehuila.test', clave: 'ClaveAdmin2026!', token: 'token-admin-aal2', tokenParcial: 'token-admin-aal1', codigo: '123456' };
-const QR = 'data:image/svg+xml;utf-8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="%23000"/></svg>';
+export const ADMIN = { correo: 'admin@cafehuila.test', clave: 'ClaveAdmin2026!', token: 'token-admin-aal2', tokenParcial: 'token-admin-aal1', codigo: '123456', tokenRecuperacion: 'token-recuperacion-aal1' };
+// como la API real de Supabase: SVG crudo, sin el prefijo data: (ese lo agrega supabase-js)
+const QR = '<?xml version="1.0"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#fff"/><rect x="20" y="20" width="60" height="60" fill="#000"/></svg>';
 const ATRIBUTOS = ['fragancia', 'aroma', 'acidez', 'dulzor', 'amargor', 'cuerpo', 'astringencia', 'residual', 'gusto'];
 const NOTAS = ['Fresa', 'Ciruela', 'Cereza', 'Vino tinto', 'Maracuyá', 'Mango', 'Durazno', 'Lima', 'Limón', 'Limón mandarino', 'Naranja', 'Bergamota', 'Jazmín', 'Rosa', 'Manzanilla', 'Azúcar morena', 'Caramelo', 'Galleta', 'Malta', 'Miel de abejas', 'Nuez', 'Avellana', 'Almendra', 'Chocolate de leche', 'Cocoa', 'Chocolate amargo', 'Canela', 'Cardamomo', 'Tabaco', 'Tierra mojada', 'Madera'];
 
@@ -22,6 +23,8 @@ export function crearNube({ factorVerificado = false } = {}) {
     ],
     visitas: [{ dia: new Date().toISOString().slice(0, 10), pagina: 'evidencia', vistas: 4 }],
     factores: factorVerificado ? [{ id: 'factor-1', factor_type: 'totp', status: 'verified' }] : [],
+    claveAdmin: ADMIN.clave,
+    correosRecuperacion: [],
     peticiones: [],
     malas: [],
   };
@@ -37,7 +40,7 @@ export function crearNube({ factorVerificado = false } = {}) {
     const hdr = req.headers();
     const auth = hdr.authorization || '';
     const esAdmin = auth === `Bearer ${ADMIN.token}`;                 // aal2
-    const conClave = esAdmin || auth === `Bearer ${ADMIN.tokenParcial}`; // aal1 o aal2
+    const conClave = esAdmin || auth === `Bearer ${ADMIN.tokenParcial}` || auth === `Bearer ${ADMIN.tokenRecuperacion}`; // aal1 o aal2
     let cuerpo = null;
     try { cuerpo = req.postData() ? JSON.parse(req.postData()) : null; } catch { cuerpo = null; }
     estado.peticiones.push({ metodo: req.method(), ruta: u.pathname, query: u.search, cuerpo, auth, apikey: hdr.apikey });
@@ -78,11 +81,23 @@ export function crearNube({ factorVerificado = false } = {}) {
     }
     // ----- autenticación con doble factor
     if (ruta === '/auth/v1/token') {
-      if (cuerpo?.email === ADMIN.correo && cuerpo?.password === ADMIN.clave) return json(200, { access_token: ADMIN.tokenParcial, expires_in: 3600, user: { email: ADMIN.correo } });
+      if (cuerpo?.email === ADMIN.correo && cuerpo?.password === estado.claveAdmin) return json(200, { access_token: ADMIN.tokenParcial, expires_in: 3600, user: { email: ADMIN.correo } });
       if (cuerpo?.email === 'otro@cafehuila.test') return json(200, { access_token: 'token-sin-permiso', expires_in: 3600, user: { email: 'otro@cafehuila.test' } });
       return json(400, { error: 'invalid_grant', error_description: 'Invalid login credentials' });
     }
     if (ruta === '/auth/v1/logout') return json(204);
+    if (ruta === '/auth/v1/recover' && req.method() === 'POST') {
+      estado.correosRecuperacion.push({ email: cuerpo?.email, redirect: u.searchParams.get('redirect_to') });
+      return json(200, {});
+    }
+    if (ruta === '/auth/v1/user' && req.method() === 'PUT') {
+      // como Supabase: con MFA activo, cambiar la contraseña exige una sesión aal2
+      const conMfa = estado.factores.some((f) => f.status === 'verified');
+      if (!(conMfa ? esAdmin : conClave)) return json(403, { error_code: 'insufficient_aal', msg: 'AAL2 session is required' });
+      if (typeof cuerpo?.password !== 'string' || cuerpo.password === estado.claveAdmin) return json(422, { error_code: 'same_password' });
+      estado.claveAdmin = cuerpo.password;
+      return json(200, { email: ADMIN.correo });
+    }
     if (ruta === '/auth/v1/user') return conClave ? json(200, { email: ADMIN.correo, factors: estado.factores }) : json(401, { message: 'no' });
     if (ruta === '/auth/v1/factors' && req.method() === 'POST') {
       if (!conClave) return json(401, { message: 'no' });

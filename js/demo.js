@@ -57,7 +57,7 @@ export async function sembrarDemo(sesion, datos) {
 export async function crearCuentaDemo() {
   const usuario = 'demo-' + uid(6);
   const clave = uid(24) + '9A';
-  await registrar(usuario, clave, { nombre: 'Cuenta de demostración', municipio: 'Pitalito', departamento: 'Huila' });
+  await registrar(usuario, clave, { nombre: 'Cuenta de demostración', municipio: 'Pitalito', departamento: 'Huila' }, { conRecuperacion: false });
   const { sesion, datos } = await cargar();
   await sembrarDemo(sesion, datos);
 }

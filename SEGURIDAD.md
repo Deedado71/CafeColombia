@@ -26,6 +26,8 @@ CaféHuila es un sitio estático (GitHub Pages). Las cuentas no tienen servidor:
 | Contraseñas | Mínimo 10 caracteres, letras y números, sin el nombre de usuario y fuera de una lista de contraseñas comunes. Usuarios reservados (`__proto__`, `constructor`) rechazados. |
 | Derivación de clave | PBKDF2-SHA-256 con 310 000 iteraciones y sal aleatoria de 16 bytes. La contraseña nunca se guarda. |
 | Cifrado en reposo | AES-GCM-256 con IV aleatorio de 12 bytes. El identificador del usuario va como dato adicional autenticado, así que una bóveda copiada de otra cuenta no abre. |
+| Cifrado en sobre | La bóveda se cifra con una clave de datos aleatoria de 256 bits. Esa clave se guarda dos veces, envuelta con AES-GCM: una con la clave derivada de la contraseña y otra con la derivada del código de recuperación (cada una con su sal y su dato adicional, `uid|clave` y `uid|recuperacion`). Cambiar la contraseña solo vuelve a envolver la clave de datos. Las cuentas creadas antes se migran al ingresar. |
+| Código de recuperación | 20 símbolos Crockford base32 (100 bits de azar, sin I, L, O ni U para evitar confusiones), derivados con PBKDF2 igual que la contraseña. Se muestra una sola vez al crear la cuenta, no queda guardado en el navegador y se cambia por uno nuevo cada vez que se usa o se genera en «Cuenta» (pide la contraseña actual). Con él se pone una contraseña nueva y, si se deja el usuario en blanco, se encuentra la cuenta del dispositivo. Mismo mensaje genérico ante un código errado y bloqueo tras 5 fallos. |
 | Sesión | La clave AES se guarda en IndexedDB como `CryptoKey` no extraíble. Vence tras 30 min sin actividad o 12 h en total. Salir la borra; las cuentas de demostración se eliminan al salir. |
 | Fuerza bruta | Tras 5 fallos, espera de 30 s que se duplica en cada intento hasta 15 min. |
 | Enumeración | El mismo mensaje para usuario inexistente o contraseña errónea; con usuario inexistente se deriva igual una clave PBKDF2 para que el tiempo no lo delate. |
@@ -36,7 +38,7 @@ CaféHuila es un sitio estático (GitHub Pages). Las cuentas no tienen servidor:
 | Supabase: RLS | RLS activado en las cinco tablas. El público solo lee cafés y experiencias con estado `aprobada`; las pendientes, las visitas y la tabla de límites solo las ve un administrador con doble factor (o nadie). Se revocaron `insert`, `update` y `delete` directos para `anon` y `authenticated`. |
 | Supabase: escritura | Solo por funciones `security definer` con `search_path` vacío. `enviar_experiencia` exige el consentimiento, valida café, rol, familia, respuesta de compra y longitudes, guarda solo los 9 atributos de la cata (enteros de 1 a 9) y solo notas de la hoja (máximo 8), quita caracteres de control y deja todo en `pendiente` (un campo `estado` enviado se ignora). `publicar_cafe` no deja sobrescribir un café ya enviado ni suplantar los del panel. `registrar_visita` solo acepta las páginas del sitio. |
 | Supabase: abuso | Máximo 6 envíos cada 10 minutos por origen y 300 por hora en total. El origen se toma de `cf-connecting-ip`, que pone Cloudflare delante de Supabase y el cliente no puede falsificar; `X-Forwarded-For` solo se usa entera como respaldo, porque su primer valor sí lo inventa el cliente. Se guarda una huella md5, nunca la IP, y se borra al día. |
-| Administrador | Ingresa en `admin.html` (sin enlace en el menú y con `noindex`) con su cuenta de Supabase Auth **y** un código de 6 dígitos de una app autenticadora (TOTP). `es_admin()` exige que la sesión sea `aal2`: con solo la contraseña no se puede moderar ni leer pendientes. Los tokens viven solo en memoria de la pestaña, vencen a la hora y no se guardan en `localStorage`, `sessionStorage` ni IndexedDB; el QR y la clave del factor se borran de la página al entrar. |
+| Administrador | Ingresa en `admin.html` (sin enlace en el menú y con `noindex`) con su cuenta de Supabase Auth **y** un código de 6 dígitos de una app autenticadora (TOTP). `es_admin()` exige que la sesión sea `aal2`: con solo la contraseña no se puede moderar ni leer pendientes. Los tokens viven solo en memoria de la pestaña, vencen a la hora y no se guardan en `localStorage`, `sessionStorage` ni IndexedDB; el QR y la clave del factor se borran de la página al entrar. Si olvida la contraseña, «¿Olvidó la contraseña?» pide a Supabase un enlace por correo que vuelve a `admin.html`; el token del enlace se lee del fragmento, se borra de la barra de direcciones y, con el doble factor activo, exige el código de la app (sesión `aal2`) antes de aceptar la contraseña nueva. |
 | Tipos de cuenta | El tipo (caficultor, experto, consumidor) va cifrado en la bóveda y en la sesión; decide el menú, el panel y los roles con que se puede publicar. Un rol fuera de los permitidos para la cuenta se rechaza aunque se manipule el formulario. El formulario de cata solo existe para cuentas de experto. |
 | Consentimiento | Compartir exige marcar la autorización de tratamiento de datos, que enlaza a `privacidad.html` (Ley 1581 de 2012 y Decreto 1377 de 2013). El servidor rechaza cualquier envío sin `acepta: "si"`. |
 | Datos del servidor | Antes de mostrarse, cada café y cada experiencia pasan por `limpiarCafe` y `limpiarCompartida`: identificadores con formato válido, textos recortados, puntajes y notas filtrados y listas cerradas; lo que no cumple se descarta. Todo se pinta con `textContent`. |
@@ -50,7 +52,7 @@ CaféHuila es un sitio estático (GitHub Pages). Las cuentas no tienen servidor:
 
 Todas las suites abren Chromium sin interfaz con Playwright. Supabase se reemplaza por un servidor simulado (`tests/nube-falsa.mjs`) con las mismas reglas del esquema, incluidos el doble factor y el consentimiento.
 
-### Ataques (`tests/seguridad.mjs`): 44/44 pasan
+### Ataques (`tests/seguridad.mjs`): 63/63 pasan (19 nuevas sobre el código de recuperación)
 
 | Categoría | Prueba | Resultado |
 |---|---|---|
@@ -99,7 +101,7 @@ Todas las suites abren Chromium sin interfaz con Playwright. Supabase se reempla
 | Servidor | La clave publicable nunca va en la cabecera Authorization | Pasa |
 | General | Sin errores de JavaScript ni diálogos durante las pruebas | Pasa |
 
-### El ciclo con los tres tipos de cuenta (`tests/ciclo.mjs`): 34/34 pasan
+### El ciclo con los tres tipos de cuenta (`tests/ciclo.mjs`): 40/40 pasan (6 nuevas: el administrador recupera su contraseña)
 
 | Prueba | Resultado |
 |---|---|
@@ -138,7 +140,7 @@ Todas las suites abren Chromium sin interfaz con Playwright. Supabase se reempla
 | Sin errores de JavaScript en el ciclo | Pasa |
 | La clave publicable nunca va en Authorization | Pasa |
 
-### Fuzzing (`tests/fuzz.mjs`, fast-check, 400 entradas por propiedad): 5/5 pasan
+### Fuzzing (`tests/fuzz.mjs`, fast-check, 400 entradas por propiedad): 7/7 pasan
 
 Textos con caracteres de control, HTML, comillas, unicode raro, `__proto__` y cadenas de 5000 caracteres, números extremos, listas y objetos anidados, contra los validadores que reciben datos de afuera y contra el pintado de la página.
 
@@ -246,7 +248,8 @@ Todavía queda trabajo por hacer antes de usar el sitio con datos reales de prod
 - **El bloqueo por intentos vive en el navegador.** Quien tenga acceso a las herramientas del navegador puede borrarlo; la protección real contra ataques sin conexión es el costo de PBKDF2 y la longitud de la contraseña.
 - **Los respaldos JSON y los CSV salen sin cifrar.** La página de cuenta lo advierte junto al botón de descarga.
 - **GitHub Pages no permite cabeceras HTTP propias**, así que `frame-ancestors` y HSTS no se pueden declarar; la CSP va en una etiqueta `meta` y el encuadre se bloquea con JavaScript.
-- **No hay recuperación de contraseña.** Sin la contraseña la bóveda no se puede abrir; es una decisión de diseño, no un error.
+- **La recuperación depende del código.** Sin la contraseña ni el código de recuperación, la bóveda no se puede abrir; es una decisión de diseño. El código sirve solo en el navegador donde está la cuenta, y quien lo tenga puede entrar a ella en ese dispositivo.
+- **El correo de recuperación del administrador** depende del servicio de correo de Supabase (pocos mensajes por hora en el plan gratuito) y de que la *Site URL* y las *Redirect URLs* del proyecto apunten a `admin.html`. Si falla, la contraseña se cambia desde el SQL Editor.
 
 ## Cómo repetir las pruebas
 

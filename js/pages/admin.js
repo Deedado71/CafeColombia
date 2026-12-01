@@ -5,7 +5,7 @@ import { $, h, clear, fmt, aviso } from '../util.js';
 import { ROLES, ATRIBUTOS_CATA } from '../store.js';
 import { CAFES_PANEL } from '../experiencias-panel.js';
 import {
-  entrarAdmin, verificarCodigo, salirAdmin, adminActivo, listarParaModerar, listarCafesParaModerar,
+  entrarAdmin, verificarCodigo, salirAdmin, adminActivo, pedirEnlaceAdmin, recibirEnlaceAdmin, guardarClaveAdmin, listarParaModerar, listarCafesParaModerar,
   moderar, moderarCafe, borrarCompartida, borrarCafe, borrarPruebas, visitas,
 } from '../nube.js';
 
@@ -136,10 +136,13 @@ async function refrescar() {
     kpi(vis ? fmt(vis.total, 0) : '—', `vistas en ${periodo} días`));
 }
 
-function mostrarLogin() {
-  $('#form-admin').classList.remove('hidden');
-  $('#form-mfa').classList.add('hidden');
-  $('#vista-admin').classList.add('hidden');
+const VISTAS = ['#form-admin', '#form-olvido', '#form-nueva', '#form-mfa', '#vista-admin'];
+function mostrar(id) { for (const v of VISTAS) $(v).classList.toggle('hidden', v !== id); }
+function mostrarLogin() { mostrar('#form-admin'); }
+function mostrarNueva(correo) {
+  $('#nv-quien').textContent = correo ? `Cuenta: ${correo}` : '';
+  mostrar('#form-nueva');
+  $('#nv-clave').focus();
 }
 
 $('#form-admin').addEventListener('submit', async (ev) => {
@@ -155,7 +158,8 @@ $('#form-admin').addEventListener('submit', async (ev) => {
     $('#mfa-pide').classList.toggle('hidden', r.paso === 'registrar');
     if (r.paso === 'registrar') {
       // el QR es un SVG en data: que entrega Supabase; en <img> no puede ejecutar código
-      if (r.qr) $('#mfa-qr').src = r.qr; else $('#mfa-qr').classList.add('hidden');
+      $('#mfa-qr').classList.toggle('hidden', !r.qr);
+      if (r.qr) $('#mfa-qr').src = r.qr;
       $('#mfa-secreto').textContent = r.secreto;
     }
     clear(estado);
@@ -170,8 +174,9 @@ $('#form-mfa').addEventListener('submit', async (ev) => {
   const boton = $('#mfa-verificar');
   boton.disabled = true;
   try {
-    const { correo } = await verificarCodigo($('#mfa-codigo').value);
+    const { correo, recuperando } = await verificarCodigo($('#mfa-codigo').value);
     $('#mfa-codigo').value = '';
+    if (recuperando) { clear(estado); mostrarNueva(correo); return; }
     $('#mfa-qr').removeAttribute('src');
     $('#mfa-secreto').textContent = '';
     $('#form-mfa').classList.add('hidden');
@@ -202,3 +207,59 @@ $('#ad-pruebas').addEventListener('click', async (ev) => {
     await refrescar();
   } catch (e) { if (!vencida(e)) aviso(estado, 'bad', e.message); } finally { boton.disabled = false; }
 });
+
+$('#ad-olvido').addEventListener('click', () => {
+  $('#ol-correo').value = $('#ad-correo').value;
+  clear(estado);
+  mostrar('#form-olvido');
+  $('#ol-correo').focus();
+});
+$('#ol-volver').addEventListener('click', () => { clear(estado); mostrarLogin(); });
+
+$('#form-olvido').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const boton = $('#ol-enviar');
+  boton.disabled = true;
+  try {
+    await pedirEnlaceAdmin($('#ol-correo').value);
+    mostrarLogin();
+    aviso(estado, 'ok', 'Si ese correo es de un administrador, le llegará un enlace en unos minutos (revise también spam). Ábralo en este mismo navegador.');
+  } catch (e) { aviso(estado, 'bad', e.message); } finally { boton.disabled = false; }
+});
+
+$('#form-nueva').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const boton = $('#nv-guardar');
+  boton.disabled = true;
+  try {
+    const { correo } = await guardarClaveAdmin($('#nv-clave').value, $('#nv-clave2').value);
+    $('#nv-clave').value = ''; $('#nv-clave2').value = '';
+    $('#ad-correo').value = correo;
+    mostrarLogin();
+    aviso(estado, 'ok', 'Contraseña cambiada. Ingrese con la nueva.');
+  } catch (e) {
+    aviso(estado, 'bad', e.message);
+    if (/Pida un enlace/.test(e.message)) mostrarLogin();
+  } finally { boton.disabled = false; }
+});
+
+// ¿Llegó desde el enlace del correo? El fragmento trae el token: se lee y se borra de la barra de direcciones.
+async function revisarFragmento() {
+  if (location.hash.length <= 1) return;
+  const fragmento = location.hash;
+  history.replaceState(null, '', location.pathname + location.search);
+  try {
+    const r = await recibirEnlaceAdmin(fragmento);
+    if (r?.paso === 'codigo') {
+      mostrar('#form-mfa');
+      $('#mfa-registro').classList.add('hidden');
+      $('#mfa-pide').classList.remove('hidden');
+      aviso(estado, 'ok', 'Enlace válido. Escriba el código de su app autenticadora para poner la contraseña nueva.');
+      $('#mfa-codigo').focus();
+    } else if (r?.paso === 'clave') {
+      mostrarNueva(r.correo);
+    }
+  } catch (e) { mostrarLogin(); aviso(estado, 'bad', e.message); }
+}
+await revisarFragmento();
+addEventListener('hashchange', revisarFragmento);

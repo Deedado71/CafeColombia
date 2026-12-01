@@ -3,7 +3,8 @@ import { $, aviso, aCSV, descargar, hoy } from '../util.js';
 import { cargar, guardar, normalizarPerfil, normalizarBoveda, TIPOS } from '../store.js';
 import { guardarSesion } from '../session.js';
 import { llenarSelect } from '../forms.js';
-import { cambiarClave, borrarCuenta } from '../auth.js';
+import { cambiarClave, borrarCuenta, tieneRecuperacion, nuevoCodigoRecuperacion } from '../auth.js';
+import { pintarCodigo } from '../codigo-rec.js';
 import { ATRIBUTOS } from '../model.js';
 
 await montar({ privada: true });
@@ -35,8 +36,36 @@ $('#form-clave').addEventListener('submit', async (ev) => {
   try {
     await cambiarClave(sesion, $('#c-actual').value, $('#c-nueva').value);
     for (const id of ['c-actual', 'c-nueva', 'c-nueva2']) $('#' + id).value = '';
-    aviso(estado, 'ok', 'Contraseña cambiada. Sus datos se volvieron a cifrar con la nueva clave.');
+    aviso(estado, 'ok', 'Contraseña cambiada. Su código de recuperación sigue sirviendo.');
   } catch (e) { aviso(estado, 'bad', e.message); }
+});
+
+function estadoRecuperacion() {
+  const tiene = tieneRecuperacion(sesion.usuario);
+  const p = $('#rec-estado');
+  p.classList.toggle('aviso-rec', !tiene);
+  p.textContent = tiene
+    ? 'Su cuenta tiene código de recuperación. Si lo perdió o cree que alguien lo vio, genere uno nuevo: el anterior deja de servir.'
+    : 'Esta cuenta todavía no tiene código de recuperación: si olvida la contraseña no podrá abrir sus datos. Genérelo ahora y guárdelo.';
+  $('#g-generar').textContent = tiene ? 'Generar código nuevo' : 'Generar mi código';
+}
+estadoRecuperacion();
+
+$('#form-codigo').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const boton = $('#g-generar');
+  boton.disabled = true;
+  try {
+    const codigo = await nuevoCodigoRecuperacion(sesion, $('#g-clave').value);
+    $('#g-clave').value = '';
+    const caja = $('#g-codigo');
+    caja.classList.remove('hidden');
+    pintarCodigo(caja, {
+      usuario: sesion.usuario, codigo, titulo: 'Su código nuevo', textoSeguir: 'Listo',
+      alSeguir: () => { caja.classList.add('hidden'); caja.textContent = ''; aviso(estado, 'ok', 'Código de recuperación guardado.'); },
+    });
+    estadoRecuperacion();
+  } catch (e) { aviso(estado, 'bad', e.message); } finally { boton.disabled = false; }
 });
 
 $('#btn-respaldo').addEventListener('click', () => {

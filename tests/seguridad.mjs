@@ -34,7 +34,12 @@ async function crear(usuario, clave, nombre) {
   await page.fill('#cr-usuario', usuario);
   await page.fill('#cr-clave', clave);
   await page.fill('#cr-clave2', clave);
-  await Promise.all([page.waitForURL(/panel\.html/), page.click('#form-crear button[type=submit]')]);
+  await page.click('#form-crear button[type=submit]');
+  await page.waitForSelector('#caja-codigo:not(.hidden)');
+  const codigoRec = await page.textContent('#cod-texto');
+  await page.check('#cod-listo');
+  await Promise.all([page.waitForURL(/panel\.html/), page.click('#cod-seguir')]);
+  return codigoRec;
 }
 async function salir() { await Promise.all([page.waitForURL(/cuenta\.html/), page.click('#btn-salir')]); }
 async function ingresar(u, c) {
@@ -70,7 +75,7 @@ await page.evaluate(() => localStorage.removeItem('ch_intentos'));
 
 // ===================== 2. XSS almacenado =====================
 const CARGAS = ['<img src=x onerror="window.__xss=1">', '"><svg onload=window.__xss=1>', '<script>window.__xss=1</script>', 'javascript:window.__xss=1', '{{constructor.constructor("window.__xss=1")()}}'];
-await crear('ana.sec', 'Seguridad2026Cafe', CARGAS[0]);
+const codigoAnaSec = (await crear('ana.sec', 'Seguridad2026Cafe', CARGAS[0])).trim();
 await page.goto(BASE + 'fincas.html');
 await page.fill('#f-nombre', CARGAS[1]); await page.fill('#f-vereda', CARGAS[0]); await page.fill('#f-notas', CARGAS[2]); await page.fill('#f-altitud', '1600');
 await page.click('#form-finca button[type=submit]');
@@ -218,6 +223,100 @@ for (const p of ['panel', 'fincas', 'lotes', 'lote', 'prediccion', 'rueda', 'rec
   await page.waitForURL(/cuenta\.html/);
 }
 ok('Sesión', 'Las 8 páginas privadas exigen sesión', page.url().includes('cuenta.html'));
+
+// ===================== 8b. Código de recuperación =====================
+async function recuperarCon(u, codigo, clave) {
+  await page.goto(BASE + 'cuenta.html#recuperar');
+  await page.waitForSelector('#form-recuperar:not(.hidden)');
+  await page.fill('#rc-usuario', u); await page.fill('#rc-codigo', codigo);
+  await page.fill('#rc-clave', clave); await page.fill('#rc-clave2', clave);
+  await page.click('#form-recuperar button[type=submit]');
+  await page.waitForFunction(() => !document.querySelector('#caja-codigo').classList.contains('hidden') || document.querySelector('#estado .msg.bad'));
+}
+const regRec = await page.evaluate(() => JSON.parse(localStorage.getItem('ch_usuarios'))['ana.sec']);
+ok('Recuperación', 'La clave de datos se guarda envuelta dos veces (contraseña y código), nunca en claro', regRec.v === 2 && atob(regRec.sobre.ct).length === 48 && atob(regRec.sobreRec.ct).length === 48 && atob(regRec.salRec).length === 16 && regRec.sobre.ct !== regRec.sobreRec.ct);
+const lsRec = await page.evaluate(() => JSON.stringify(localStorage));
+ok('Recuperación', 'El código de recuperación no queda guardado en el navegador', !lsRec.includes(codigoAnaSec) && !lsRec.includes(codigoAnaSec.replace(/-/g, '')));
+await recuperarCon('ana.sec', 'AAAAA-BBBBB-CCCCC-DDDDD', 'Recuperada2026Cafe');
+const msgRecMalo = await page.textContent('#estado');
+await recuperarCon('', 'AAAAA-BBBBB-CCCCC-DDDDE', 'Recuperada2026Cafe');
+ok('Recuperación', 'Un código equivocado da un mensaje genérico y no cambia nada', msgRecMalo.includes('no corresponde') && (await page.textContent('#estado')).includes('no corresponde') && (await page.evaluate(() => JSON.parse(localStorage.getItem('ch_usuarios'))['ana.sec'].sobre.ct)) === regRec.sobre.ct);
+for (let i = 0; i < 5; i++) await recuperarCon('', 'ZZZZZ-ZZZZZ-ZZZZZ-ZZZZ' + i, 'Recuperada2026Cafe');
+await recuperarCon('', codigoAnaSec, 'Recuperada2026Cafe');
+ok('Recuperación', 'Tras 5 códigos equivocados se bloquea un tiempo, incluso con el código correcto', (await page.textContent('#estado')).includes('Espere'));
+await page.evaluate(() => localStorage.removeItem('ch_intentos'));
+await recuperarCon('', codigoAnaSec.toLowerCase().replace(/-/g, ' '), 'Recuperada2026Cafe');
+const codigoNuevo = (await page.textContent('#cod-texto')).trim();
+ok('Recuperación', 'Sin escribir el usuario, el código encuentra la cuenta y la muestra', (await page.textContent('#cod-usuario')) === 'ana.sec' && (await page.textContent('#estado')).includes('ana.sec'));
+ok('Recuperación', 'Entrega un código nuevo distinto (cada código sirve una vez)', /^[0-9A-HJKMNP-TV-Z]{5}(-[0-9A-HJKMNP-TV-Z]{5}){3}$/.test(codigoNuevo) && codigoNuevo !== codigoAnaSec);
+await page.check('#cod-listo');
+await Promise.all([page.waitForURL(/panel\.html/), page.click('#cod-seguir')]);
+await page.goto(BASE + 'lotes.html');
+await page.waitForSelector('#tabla tbody tr');
+ok('Recuperación', 'Los datos siguen intactos después de recuperar', (await page.textContent('#tabla')).includes('HYPERLINK'));
+await salir();
+await ingresar('ana.sec', 'Seguridad2026Cafe');
+ok('Recuperación', 'La contraseña anterior deja de servir', page.url().includes('cuenta.html'));
+await page.evaluate(() => localStorage.removeItem('ch_intentos'));
+await ingresar('ana.sec', 'Recuperada2026Cafe');
+ok('Recuperación', 'Ingresa con la contraseña nueva', page.url().includes('panel.html'));
+await salir();
+await recuperarCon('', codigoAnaSec, 'Seguridad2026Cafe');
+ok('Recuperación', 'El código ya usado no vuelve a servir', (await page.textContent('#estado')).includes('no corresponde'));
+await page.evaluate(() => localStorage.removeItem('ch_intentos'));
+await recuperarCon('ana.sec', codigoNuevo, 'Seguridad2026Cafe');
+const codigoTercero = (await page.textContent('#cod-texto')).trim();
+ok('Recuperación', 'El código nuevo sí sirve', codigoTercero.length === 23 && codigoTercero !== codigoNuevo);
+await page.check('#cod-listo');
+await Promise.all([page.waitForURL(/panel\.html/), page.click('#cod-seguir')]);
+// cambiar la contraseña no invalida el código; generar uno nuevo sí invalida el anterior
+await page.goto(BASE + 'ajustes.html');
+await page.fill('#g-clave', 'Equivocada2026x'); await page.click('#g-generar');
+await page.waitForSelector('#estado .msg.bad');
+ok('Recuperación', 'Generar un código nuevo pide la contraseña actual', (await page.textContent('#estado')).includes('no es correcta'));
+await page.fill('#g-clave', 'Seguridad2026Cafe'); await page.click('#g-generar');
+await page.waitForSelector('#g-codigo #cod-texto');
+const codigoAjustes = (await page.textContent('#g-codigo #cod-texto')).trim();
+await page.check('#cod-listo'); await page.click('#cod-seguir');
+ok('Recuperación', 'En «Cuenta» se genera un código y la cuenta queda marcada con código', (await page.textContent('#rec-estado')).includes('tiene código') && await page.isHidden('#g-codigo'));
+await page.fill('#c-actual', 'Seguridad2026Cafe'); await page.fill('#c-nueva', 'Cambiada2026Cafe'); await page.fill('#c-nueva2', 'Cambiada2026Cafe');
+await page.click('#form-clave button[type=submit]');
+await page.waitForSelector('#estado .msg.ok');
+await salir();
+await recuperarCon('', codigoTercero, 'Seguridad2026Cafe');
+ok('Recuperación', 'Al generar un código en «Cuenta» el anterior deja de servir', (await page.textContent('#estado')).includes('no corresponde'));
+await page.evaluate(() => localStorage.removeItem('ch_intentos'));
+await recuperarCon('', codigoAjustes, 'Seguridad2026Cafe');
+ok('Recuperación', 'El código sigue sirviendo después de cambiar la contraseña', !(await page.isHidden('#caja-codigo')));
+await page.check('#cod-listo');
+await Promise.all([page.waitForURL(/panel\.html/), page.click('#cod-seguir')]);
+await salir();
+// cuenta antigua (sin cifrado en sobre): se migra al ingresar y pide generar el código
+await page.evaluate(async () => {
+  const { derivarClave, sellar, aleatorio, aB64 } = await import('./js/crypto.js');
+  const sal = aleatorio(16); const uid = 'vieja0000000000a';
+  const k = await derivarClave('Antigua2026Cafe', sal);
+  localStorage.setItem('ch_boveda_' + uid, JSON.stringify(await sellar(k, { perfil: { nombre: 'Cuenta vieja', tipo: 'caficultor' }, fincas: [], lotes: [], notas: [], experiencias: [] }, uid)));
+  const todos = JSON.parse(localStorage.getItem('ch_usuarios'));
+  todos['vieja.sec'] = { uid, sal: aB64(sal), iter: 310000, creado: '2026-11-01T00:00:00Z' };
+  localStorage.setItem('ch_usuarios', JSON.stringify(todos));
+});
+await ingresar('vieja.sec', 'Antigua2026Cafe');
+const regVieja = await page.evaluate(() => JSON.parse(localStorage.getItem('ch_usuarios'))['vieja.sec']);
+ok('Recuperación', 'Una cuenta antigua abre igual y se migra al cifrado en sobre', page.url().includes('panel.html') && regVieja.v === 2 && regVieja.sobre && !regVieja.sobreRec);
+await page.goto(BASE + 'ajustes.html');
+await page.waitForSelector('#rec-estado.aviso-rec');
+ok('Recuperación', 'A una cuenta sin código se le avisa en «Cuenta» que lo genere', (await page.textContent('#rec-estado')).includes('todavía no tiene'));
+await salir();
+await ingresar('vieja.sec', 'Antigua2026Cafe');
+ok('Recuperación', 'La cuenta migrada vuelve a abrir con su contraseña', page.url().includes('panel.html'));
+await salir();
+await page.goto(BASE + 'cuenta.html');
+await page.fill('#in-usuario', 'df.gonzalezp1@uniandes.edu.co'); await page.fill('#in-clave', 'x');
+await page.click('#form-ingresar button[type=submit]');
+await page.waitForSelector('#estado a[href="admin.html"]');
+ok('Recuperación', 'Si alguien escribe un correo como usuario, se le indica la página del administrador', true);
+await page.evaluate(() => localStorage.removeItem('ch_intentos'));
 
 // ===================== 9. Respaldo malicioso =====================
 await ingresar('ana.sec', 'Seguridad2026Cafe');
