@@ -1,0 +1,5 @@
+# Reglas de ZAP para CaféHuila (id, acción, comentario)
+10020	INFO	GitHub Pages no permite X-Frame-Options; layout.js oculta la página si se carga dentro de un marco ajeno
+10021	INFO	GitHub Pages no permite poner X-Content-Type-Options
+10038	INFO	La CSP va en una etiqueta meta porque GitHub Pages no permite cabeceras propias
+10049	INFO	Contenido estático cacheable por diseño

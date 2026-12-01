@@ -47,12 +47,16 @@ export function armarRueda(codigo, propias = []) {
   }) })) }));
   const familias = rueda.flatMap((c) => c.familias);
   for (const e of propias) {
-    const terminos = [e.analogo, e.palabra].map((t) => String(t || '').trim()).filter(Boolean);
+    // análogo y palabra (i = 0, 1) pueden crear descriptores nuevos; las notas de una cata solo suman a los que existen
+    const notas = Array.isArray(e.notas) ? e.notas : [];
+    const terminos = [String(e.analogo || '').trim(), String(e.palabra || '').trim(), ...notas.map(String)];
     for (const [i, t] of terminos.entries()) {
+      if (!t) continue;
       const p = plano(t);
       let hit = null;
       for (const f of familias) for (const d of f.desc) if (plano(d.nombre) === p || (d.patron && d.patron.test(p))) hit = d;
       if (hit) { hit.propias += 1; continue; }
+      if (i >= 2) continue;
       // un término nuevo entra a la rueda solo si quien lo registró le dio familia, o si es el análogo
       if (!e.familia && i === 1) continue;
       const fam = familias.find((f) => f.fam === DESTINO[e.familia || '']);

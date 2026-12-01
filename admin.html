@@ -3,10 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://risofzqdgtksjctjemfb.supabase.co; manifest-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://risofzqdgtksjctjemfb.supabase.co; manifest-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="CaféHuila: seguimiento de fincas y lotes de café con predicción sensorial exploratoria.">
+<meta name="description" content="CaféHuila: el café del Huila contado por quien lo cultiva, lo cata y lo toma. Seguimiento de fincas y lotes, catas de expertos, experiencias de consumidores y la rueda de sabores de Pitalito.">
+<meta name="theme-color" content="#14402A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CaféHuila">
+<meta property="og:title" content="Administración · CaféHuila">
+<meta property="og:description" content="El café del Huila contado por quien lo cultiva, lo cata y lo toma.">
+<meta property="og:locale" content="es_CO">
 <title>Administración · CaféHuila</title>
 <link rel="icon" href="img/icono.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/app.css">
@@ -17,18 +23,33 @@
   <div id="estado"></div>
   <form class="card stack" id="form-admin" autocomplete="on" novalidate>
     <h2>Ingresar como administrador</h2>
-    <p class="muted">Esta cuenta es la de Supabase (Authentication), no una cuenta de caficultor. La sesión vive solo en esta pestaña y se cierra al recargar o a la hora.</p>
+    <p class="muted">Esta cuenta es la de Supabase (Authentication), no una cuenta de CaféHuila. Además de la contraseña pide un código de una app autenticadora. La sesión vive solo en esta pestaña y se cierra al recargar o a la hora.</p>
     <div class="form-grid">
       <div class="field"><label for="ad-correo">Correo</label><input id="ad-correo" name="username" type="email" autocomplete="username" required maxlength="120"></div>
       <div class="field"><label for="ad-clave">Contraseña</label><input id="ad-clave" name="password" type="password" autocomplete="current-password" required maxlength="128"></div>
     </div>
     <div class="row"><button class="btn" type="submit" id="ad-entrar">Ingresar</button></div>
   </form>
+  <form class="card stack hidden" id="form-mfa" novalidate>
+    <h2>Segundo factor</h2>
+    <div id="mfa-registro" class="stack hidden">
+      <p>Es la primera vez: escanee este código con su app autenticadora (Google Authenticator, Microsoft Authenticator, Authy…) y escriba el código de 6 dígitos que le muestra.</p>
+      <img id="mfa-qr" alt="Código QR para registrar CaféHuila en la app autenticadora" width="200" height="200">
+      <p class="muted small">Si no puede escanear, escriba esta clave en la app: <code id="mfa-secreto"></code></p>
+    </div>
+    <p id="mfa-pide" class="hidden">Escriba el código de 6 dígitos de su app autenticadora.</p>
+    <div class="field"><label for="mfa-codigo">Código</label><input id="mfa-codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="7" pattern="[0-9 ]{6,7}"></div>
+    <div class="row"><button class="btn" type="submit" id="mfa-verificar">Verificar</button><button class="btn ghost" type="button" id="mfa-cancelar">Cancelar</button></div>
+  </form>
   <section id="vista-admin" class="stack hidden">
     <div class="row spread"><p class="muted" id="ad-quien"></p><button class="btn ghost" type="button" id="ad-salir">Salir</button></div>
     <div class="kpis" id="ad-kpis"></div>
     <div class="card">
-      <div class="row spread"><h2>Experiencias para moderar</h2><div class="tabs" role="group" aria-label="Estado" id="ad-filtro"></div></div>
+      <div class="row spread"><h2>Cafés para publicar</h2><div class="tabs" role="group" aria-label="Estado de los cafés" id="ad-filtro-cafes"></div></div>
+      <div class="voces" id="ad-cafes"></div>
+    </div>
+    <div class="card">
+      <div class="row spread"><h2>Experiencias y catas para moderar</h2><div class="tabs" role="group" aria-label="Estado" id="ad-filtro"></div></div>
       <div class="voces" id="ad-lista"></div>
     </div>
     <div class="card">
@@ -37,6 +58,7 @@
       <div class="scroll mt"><table id="ad-paginas"><thead><tr><th>Página</th><th class="num">Vistas</th><th class="num">Hoy</th></tr></thead><tbody></tbody></table></div>
       <p class="muted small">Vistas de página por día, sin cookies ni datos personales. No se cuentan las visitas de navegadores que piden no rastrear ni las de esta página.</p>
     </div>
+    <div class="card"><h2>Mantenimiento</h2><p class="muted">La prueba automática contra el servidor deja registros con el seudónimo «prueba-automatica». Este botón los borra.</p><button class="btn ghost" type="button" id="ad-pruebas">Borrar registros de prueba</button></div>
   </section>
 </main>
 <script type="module" src="js/pages/admin.js"></script>

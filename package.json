@@ -6,13 +6,17 @@
   "type": "module",
   "scripts": {
     "serve": "python3 -m http.server 8765 --bind 127.0.0.1",
-    "test": "node tests/e2e.mjs http://127.0.0.1:8765/ capturas && node tests/seguridad.mjs http://127.0.0.1:8765/ informe-seguridad",
-    "lint": "eslint js"
+    "test": "node tests/e2e.mjs http://127.0.0.1:8765/ capturas && node tests/seguridad.mjs http://127.0.0.1:8765/ informe-seguridad && node tests/ciclo.mjs http://127.0.0.1:8765/ informe-ciclo && node tests/fuzz.mjs http://127.0.0.1:8765/ informe-fuzz 400 && node tests/calidad.mjs http://127.0.0.1:8765/ informe-calidad",
+    "lint": "eslint js tests tools",
+    "test:sql": "bash tools/probar_sql.sh",
+    "sonda": "node tools/sonda_supabase.mjs"
   },
   "devDependencies": {
+    "axe-core": "^4.14.1",
     "eslint": "^9.39.5",
     "eslint-plugin-no-unsanitized": "^4.1.4",
     "eslint-plugin-security": "^3.0.1",
+    "fast-check": "^4.11.0",
     "globals": "^16.0.0",
     "playwright": "1.63.0"
   }

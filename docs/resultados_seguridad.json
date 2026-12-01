@@ -79,15 +79,15 @@
   },
   {
     "categoria": "CSP",
-    "nombre": "Bloquea un script en línea inyectado",
+    "nombre": "Trusted Types bloquea HTML y código inyectado (innerHTML, texto y src de script)",
     "ok": true,
-    "detalle": ""
+    "detalle": "{\"scriptTexto\":\"TypeError\",\"scriptSrc\":\"TypeError\",\"innerHTML\":\"TypeError\"}"
   },
   {
     "categoria": "CSP",
-    "nombre": "Bloquea scripts de otros dominios y estilos en línea",
+    "nombre": "Bloquea estilos en línea y no permite unsafe-eval ni unsafe-inline",
     "ok": true,
-    "detalle": "script-src-elem, script-src-elem, style-src-attr"
+    "detalle": "require-trusted-types-for, require-trusted-types-for, require-trusted-types-for, style-src-attr"
   },
   {
     "categoria": "Cifrado",
@@ -159,7 +159,7 @@
     "categoria": "Enumeración",
     "nombre": "Tiempo de respuesta similar con y sin usuario (ambos derivan PBKDF2)",
     "ok": true,
-    "detalle": "257 ms frente a 267 ms"
+    "detalle": "258 ms frente a 250 ms"
   },
   {
     "categoria": "Sesión",
@@ -241,9 +241,9 @@
   },
   {
     "categoria": "Servidor",
-    "nombre": "El token del administrador solo viaja a las rutas de administración",
+    "nombre": "Los tokens del administrador solo viajan a las rutas de administración",
     "ok": true,
-    "detalle": "/rest/v1/administradores,/rest/v1/experiencias_compartidas,/rest/v1/visitas,/rest/v1/experiencias_compartidas"
+    "detalle": "/rest/v1/administradores,/auth/v1/user,/auth/v1/factors,/auth/v1/factors/factor-1/challenge,/auth/v1/factors/factor-1/verify,/rest/v1/cafes_compartidos,/rest/v1/cafes_compartidos,/rest/v1/cafes_compartidos,/rest/v1/experiencias_compartidas,/rest/v1/visitas"
   },
   {
     "categoria": "Servidor",

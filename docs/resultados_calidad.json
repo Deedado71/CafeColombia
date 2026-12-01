@@ -1,0 +1,202 @@
+[
+  {
+    "nombre": "Accesibilidad WCAG 2.1 AA · index.html",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Accesibilidad WCAG 2.1 AA · experiencias.html",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Accesibilidad WCAG 2.1 AA · experiencias.html#cafe-g",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Accesibilidad WCAG 2.1 AA · experiencias.html#cafe-k7m2q9x4p1",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Accesibilidad WCAG 2.1 AA · evidencia.html",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Accesibilidad WCAG 2.1 AA · instrumentos.html",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Accesibilidad WCAG 2.1 AA · acerca.html",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Accesibilidad WCAG 2.1 AA · cuenta.html",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Accesibilidad WCAG 2.1 AA · privacidad.html",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Accesibilidad WCAG 2.1 AA · 404.html",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Accesibilidad WCAG 2.1 AA · admin.html",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Accesibilidad WCAG 2.1 AA · caficultor · panel.html",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Accesibilidad WCAG 2.1 AA · caficultor · fincas.html",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Accesibilidad WCAG 2.1 AA · caficultor · lotes.html",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Accesibilidad WCAG 2.1 AA · caficultor · prediccion.html",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Accesibilidad WCAG 2.1 AA · caficultor · rueda.html",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Accesibilidad WCAG 2.1 AA · caficultor · recomendaciones.html",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Accesibilidad WCAG 2.1 AA · caficultor · ajustes.html",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Accesibilidad WCAG 2.1 AA · caficultor · experiencias.html#cafe-brn",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Accesibilidad WCAG 2.1 AA · caficultor · lote",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Accesibilidad WCAG 2.1 AA · experto · panel.html",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Accesibilidad WCAG 2.1 AA · experto · experiencias.html#cafe-g",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Accesibilidad WCAG 2.1 AA · experto · ajustes.html",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Accesibilidad WCAG 2.1 AA · consumidor · panel.html",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Accesibilidad WCAG 2.1 AA · consumidor · experiencias.html#cafe-g",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Accesibilidad WCAG 2.1 AA · consumidor · ajustes.html",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Enlaces internos: 15 destinos, ninguno roto",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Existe robots.txt",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Existe sitemap.xml",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Existe img/icono.svg",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Existe css/app.css",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "El mapa del sitio lista las páginas públicas y no la de administración",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Todas las páginas tienen idioma, descripción y metadatos para compartir",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Cada página tiene un título distinto",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Móvil 360 px sin desborde · privacidad.html",
+    "ok": true,
+    "detalle": "scrollWidth=360"
+  },
+  {
+    "nombre": "Móvil 360 px sin desborde · admin.html",
+    "ok": true,
+    "detalle": "scrollWidth=360"
+  },
+  {
+    "nombre": "Móvil 360 px sin desborde · cuenta.html#crear",
+    "ok": true,
+    "detalle": "scrollWidth=360"
+  },
+  {
+    "nombre": "Móvil 360 px sin desborde · experiencias.html#cafe-k7m2q9x4p1",
+    "ok": true,
+    "detalle": "scrollWidth=360"
+  },
+  {
+    "nombre": "Móvil 360 px sin desborde · 404.html",
+    "ok": true,
+    "detalle": "scrollWidth=360"
+  },
+  {
+    "nombre": "Peso por página por debajo de 1,5 MB (sin comprimir)",
+    "ok": true,
+    "detalle": "index.html 84 KB, experiencias.html 90 KB, evidencia.html 70 KB"
+  }
+]

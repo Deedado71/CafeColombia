@@ -3,9 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://risofzqdgtksjctjemfb.supabase.co; manifest-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://risofzqdgtksjctjemfb.supabase.co; manifest-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="CaféHuila: seguimiento de fincas y lotes de café con predicción sensorial exploratoria.">
+<meta name="description" content="CaféHuila: el café del Huila contado por quien lo cultiva, lo cata y lo toma. Seguimiento de fincas y lotes, catas de expertos, experiencias de consumidores y la rueda de sabores de Pitalito.">
+<meta name="theme-color" content="#14402A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CaféHuila">
+<meta property="og:title" content="Lote · CaféHuila">
+<meta property="og:description" content="El café del Huila contado por quien lo cultiva, lo cata y lo toma.">
+<meta property="og:locale" content="es_CO">
 <title>Lote · CaféHuila</title>
 <link rel="icon" href="img/icono.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/app.css">
@@ -23,7 +29,7 @@
       <fieldset><legend>Cata (escala de 1 a 9)</legend><div class="form-grid" id="g-cata"></div>
         <details><summary>Intensidad de las ocho familias (opcional, de la rueda del panel)</summary><div class="form-grid" id="g-fam"></div></details></fieldset>
       <fieldset><legend>Medición instrumental (opcional)</legend><p class="muted">Ocho canales de la lengua electrónica TS-5000Z en mV y absorbancia de la bebida a 420 nm (dilución 1:10).</p><div class="form-grid" id="g-ins"></div></fieldset>
-      <fieldset><legend>Notas</legend><textarea id="l-notas" maxlength="800"></textarea></fieldset>
+      <fieldset><legend>Notas</legend><label class="sr-only" for="l-notas">Notas del lote</label><textarea id="l-notas" maxlength="800"></textarea></fieldset>
       <div class="row"><button class="btn" type="submit">Guardar lote</button><button class="btn danger hidden" type="button" id="btn-borrar">Borrar lote</button></div>
     </form>
     <aside class="stack">

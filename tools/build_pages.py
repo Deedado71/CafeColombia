@@ -11,7 +11,8 @@ SIN_CSP = '--sin-csp' in sys.argv
 SALIDA = RAIZ / 'dist-preview' if SIN_CSP else RAIZ
 
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; "
-       "connect-src 'self' https://risofzqdgtksjctjemfb.supabase.co; manifest-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests")
+       "connect-src 'self' https://risofzqdgtksjctjemfb.supabase.co; manifest-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests; "
+       "require-trusted-types-for 'script'; trusted-types 'none'")
 
 HEAD = """<!DOCTYPE html>
 <html lang="es">
@@ -19,7 +20,13 @@ HEAD = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {csp}<meta name="referrer" content="no-referrer">
-<meta name="description" content="CaféHuila: seguimiento de fincas y lotes de café con predicción sensorial exploratoria.">
+<meta name="description" content="CaféHuila: el café del Huila contado por quien lo cultiva, lo cata y lo toma. Seguimiento de fincas y lotes, catas de expertos, experiencias de consumidores y la rueda de sabores de Pitalito.">
+<meta name="theme-color" content="#14402A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CaféHuila">
+<meta property="og:title" content="{titulo} · CaféHuila">
+<meta property="og:description" content="El café del Huila contado por quien lo cultiva, lo cata y lo toma.">
+<meta property="og:locale" content="es_CO">
 <title>{titulo} · CaféHuila</title>
 <link rel="icon" href="img/icono.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/app.css">
@@ -58,8 +65,8 @@ PAGINAS = {
 <section class="hero">
   <div class="hero-in">
     <div>
-      <h1>El cuaderno de beneficio de su finca, con la ciencia del panel</h1>
-      <p>CaféHuila acompaña a cada caficultor de la cosecha a la taza: registre sus fincas y lotes, siga cada etapa del beneficio y vea el perfil sensorial probable de su café frente a lo que dice la evidencia.</p>
+      <h1>El café del Huila, contado por quien lo cultiva, lo cata y lo toma</h1>
+      <p>El caficultor sigue su finca de la cosecha a la taza y publica su café; los expertos lo catan con la hoja del panel de Pitalito; los consumidores cuentan si les gustó y si lo comprarían. Todo vuelve al caficultor para mejorar su próximo lote.</p>
       <div class="row">
         <a class="btn" href="cuenta.html#crear">Crear mi cuenta</a>
         <button class="btn ghost" type="button" id="btn-demo">Probar con datos de Pitalito</button>
@@ -70,9 +77,15 @@ PAGINAS = {
   </div>
 </section>
 <main>
+  <h2>Una cuenta para cada parte del ciclo</h2>
+  <div class="features">
+    <a class="card cafe-card" href="cuenta.html#crear"><h3>Caficultor o productor</h3><p>Fincas, lotes y etapas del beneficio, perfil probable de su café y lo que expertos y consumidores dicen de él.</p></a>
+    <a class="card cafe-card" href="cuenta.html#crear"><h3>Experto</h3><p>Catadores, baristas y tostadores catan con los 9 atributos y las 31 notas del panel y ven su calibración frente a él.</p></a>
+    <a class="card cafe-card" href="cuenta.html#crear"><h3>Consumidor</h3><p>Cuente qué cafés le gustan y qué recuerdo le traen, y descubra otros parecidos.</p></a>
+  </div>
   <h2>Qué hace por su finca</h2>
   <div class="features">
-    <div class="card"><h3>Una cuenta por caficultor</h3><p>Cada productor tiene su propio espacio, protegido con contraseña y cifrado en el dispositivo. Ahí quedan sus fincas, lotes y notas.</p></div>
+    <div class="card"><h3>Cifrado en su dispositivo</h3><p>Cada cuenta tiene su propio espacio, protegido con contraseña y cifrado en el dispositivo. Solo sale lo que usted decide compartir, y se publica después de una revisión.</p></div>
     <div class="card"><h3>Seguimiento por etapas</h3><p>Cosecha, fermentación, secado, tueste, cata y medición instrumental. Cada lote muestra qué falta y qué alertas tiene.</p></div>
     <div class="card"><h3>Perfil sensorial probable</h3><p>Ocho familias de aroma estimadas desde la finca y el proceso, o desde la lengua electrónica y la absorbancia a 420 nm.</p></div>
     <div class="card"><h3>Crecimiento en el tiempo</h3><p>La línea de cada cosecha muestra si el gusto de su café sube, y qué decisiones de proceso lo acompañaron.</p></div>
@@ -96,7 +109,8 @@ PAGINAS = {
         <button class="btn" type="submit">Ingresar</button>
       </form>
       <form id="form-crear" class="stack hidden" autocomplete="on" novalidate>
-        <div class="field"><label for="cr-nombre">Nombre del caficultor</label><input id="cr-nombre" autocomplete="name" maxlength="80" required></div>
+        <fieldset class="tipos"><legend>¿Cómo va a usar CaféHuila?</legend><div id="cr-tipos" class="opciones-tipo"></div></fieldset>
+        <div class="field"><label for="cr-nombre" id="cr-nombre-label">Nombre del caficultor o de la finca</label><input id="cr-nombre" autocomplete="name" maxlength="80" required></div>
         <div class="form-grid">
           <div class="field"><label for="cr-municipio">Municipio</label><input id="cr-municipio" value="Pitalito" maxlength="60"></div>
           <div class="field"><label for="cr-depto">Departamento</label><input id="cr-depto" value="Huila" maxlength="60"></div>
@@ -118,7 +132,9 @@ PAGINAS = {
 """),
     'panel': ('Mi panel', 'panel', """
 <main>
-  <div class="row spread"><h1 id="saludo">Mi panel</h1><div class="row"><a class="btn" href="lote.html#nuevo">Nuevo lote</a><a class="btn ghost" href="fincas.html">Fincas</a></div></div>
+  <div class="row spread"><h1 id="saludo">Mi panel</h1><div class="row" id="acciones-caficultor"><a class="btn" href="lote.html#nuevo">Nuevo lote</a><a class="btn ghost" href="fincas.html">Fincas</a></div></div>
+  <div id="estado"></div>
+  <div id="panel-caficultor" class="stack hidden">
   <div id="vacio" class="card hidden">
     <h2>Empiece por su finca</h2>
     <p>Registre su finca y su primer lote para ver el seguimiento. También puede cargar los seis cafés de Pitalito del estudio para explorar.</p>
@@ -130,6 +146,36 @@ PAGINAS = {
     <div class="card"><h2>Alertas del proceso</h2><div id="alertas"></div></div>
   </div>
   <div class="card"><h2>Lotes y etapas</h2><div class="scroll"><table class="stack" id="tabla-lotes"><thead><tr><th>Lote</th><th>Finca</th><th>Cosecha</th><th>Etapas</th><th>Perfil dominante</th><th class="num">Gusto</th></tr></thead><tbody></tbody></table></div></div>
+  <div class="card">
+    <div class="row spread"><h2>Lo que dicen de sus cafés</h2><a class="btn ghost" href="experiencias.html#todos">Mis cafés en Experiencias</a></div>
+    <p class="muted">Catas de expertos y experiencias de consumidores publicadas en CaféHuila sobre los cafés que usted registró. Así se cierra el ciclo: lo que dicen orienta el próximo lote.</p>
+    <div id="retro"></div>
+  </div>
+  </div>
+
+  <div id="panel-experto" class="stack hidden">
+    <div class="kpis" id="ex-kpis"></div>
+    <div class="grid-2">
+      <div class="card"><h2>Su calibración frente al panel</h2><p class="muted">Diferencia media entre sus puntajes y los del panel RATA de Pitalito en los cafés del estudio que ha catado. Cerca de cero: califica como el panel.</p><div class="bars" id="ex-calibracion"></div></div>
+      <div class="card"><h2>Las notas que más marca</h2><ul class="rueda-leyenda" id="ex-notas"></ul></div>
+    </div>
+    <div class="card">
+      <div class="row spread"><h2>Mis catas</h2><a class="btn" href="experiencias.html#todos">Catar un café</a></div>
+      <div class="scroll"><table class="stack" id="ex-tabla"><thead><tr><th>Fecha</th><th>Café</th><th class="num">Gusto</th><th class="num">Acidez</th><th class="num">Dulzor</th><th class="num">Amargor</th><th>Notas</th><th>Estado</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+
+  <div id="panel-consumidor" class="stack hidden">
+    <div class="kpis" id="co-kpis"></div>
+    <div class="grid-2">
+      <div class="card"><h2>Cafés que le podrían gustar</h2><p class="muted">Según las palabras y notas de los cafés que usted calificó con 7 o más, comparadas con lo que el panel y otras personas marcaron en cada café.</p><div class="stack" id="co-recomendados"></div></div>
+      <div class="card"><h2>Su rueda de gustos</h2><ul class="rueda-leyenda" id="co-gustos"></ul><p class="muted small">Las palabras, análogos y familias que más se repiten en sus experiencias.</p></div>
+    </div>
+    <div class="card">
+      <div class="row spread"><h2>Mis cafés</h2><a class="btn" href="experiencias.html#todos">Contar otra experiencia</a></div>
+      <div class="scroll"><table class="stack" id="co-tabla"><thead><tr><th>Fecha</th><th>Café</th><th class="num">Gusto</th><th>¿Lo compraría?</th><th>Palabra</th><th>Estado</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
 </main>
 """),
     'fincas': ('Fincas', 'fincas', """
@@ -183,7 +229,7 @@ PAGINAS = {
       <fieldset><legend>Cata (escala de 1 a 9)</legend><div class="form-grid" id="g-cata"></div>
         <details><summary>Intensidad de las ocho familias (opcional, de la rueda del panel)</summary><div class="form-grid" id="g-fam"></div></details></fieldset>
       <fieldset><legend>Medición instrumental (opcional)</legend><p class="muted">Ocho canales de la lengua electrónica TS-5000Z en mV y absorbancia de la bebida a 420 nm (dilución 1:10).</p><div class="form-grid" id="g-ins"></div></fieldset>
-      <fieldset><legend>Notas</legend><textarea id="l-notas" maxlength="800"></textarea></fieldset>
+      <fieldset><legend>Notas</legend><label class="sr-only" for="l-notas">Notas del lote</label><textarea id="l-notas" maxlength="800"></textarea></fieldset>
       <div class="row"><button class="btn" type="submit">Guardar lote</button><button class="btn danger hidden" type="button" id="btn-borrar">Borrar lote</button></div>
     </form>
     <aside class="stack">
@@ -268,6 +314,12 @@ PAGINAS = {
 <main>
   <h1>Experiencias: el café contado por quien lo cultiva, lo cata y lo toma</h1>
   <p class="lead">Un café no es solo un conjunto de sabores. Aquí cada café y cada marca reúne lo que dijeron quienes lo probaron: la palabra que les vino, el recuerdo que les trajo, si les gustó y si lo comprarían. Las primeras voces son las del panel RATA de Pitalito; caficultores, expertos y consumidores pueden sumar las suyas.</p>
+  <ol class="ciclo" aria-label="El ciclo de CaféHuila">
+    <li><b>El caficultor</b> registra su café y lo publica.</li>
+    <li><b>Los expertos</b> lo catan con la hoja del panel.</li>
+    <li><b>Los consumidores</b> cuentan si les gustó y si lo comprarían.</li>
+    <li><b>El caficultor</b> recibe todo en su panel y mejora su próximo lote.</li>
+  </ol>
   <div id="estado"></div>
 
   <section id="vista-catalogo" class="stack">
@@ -282,7 +334,7 @@ PAGINAS = {
     </div>
     <div class="card hidden" id="caja-ingresar"><h2>Cuente su experiencia</h2><p>Abra cualquier café y deje su palabra, su recuerdo y si lo compraría: llega a CaféHuila y se publica cuando el administrador la revisa. Para registrar sus propios cafés y marcas, y guardar sus registros cifrados en este dispositivo, <a href="cuenta.html#crear">cree una cuenta</a> o <a href="cuenta.html#ingresar">ingrese</a>.</p></div>
     <form class="card stack hidden" id="form-cafe" novalidate>
-      <h2>Agregar un café o una marca</h2>
+      <h2 id="form-cafe-titulo">Agregar un café o una marca</h2>
       <div class="form-grid">
         <div class="field"><label for="c-nombre">Nombre del café</label><input id="c-nombre" maxlength="80" required></div>
         <div class="field"><label for="c-marca">Marca</label><input id="c-marca" maxlength="60"></div>
@@ -312,6 +364,32 @@ PAGINAS = {
         <div><h3>Lo que más marcó el panel</h3><ul class="rueda-leyenda" id="top-cafe"></ul><p class="muted small" id="nota-cafe"></p></div>
       </div>
     </div>
+    <div class="card hidden" id="caja-publicar">
+      <h3>Publicar este café en CaféHuila</h3>
+      <p class="muted" id="publicar-estado"></p>
+      <div class="stack" id="publicar-form">
+        <label class="check"><input type="checkbox" id="p-acepta"> Acepto que CaféHuila guarde y publique lo que escribí, según la <a href="privacidad.html">política de tratamiento de datos</a> (Ley 1581 de 2012).</label>
+        <div class="row"><button class="btn" type="button" id="btn-publicar">Enviar para publicar</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Cata de expertos frente al panel</h3>
+      <div class="scroll"><table class="stack" id="tabla-catas"><thead><tr><th>Atributo</th><th class="num">Panel RATA</th><th class="num">Expertos CaféHuila</th><th class="num">Sus catas</th></tr></thead><tbody></tbody></table></div>
+      <p class="muted small" id="catas-nota"></p>
+    </div>
+    <form class="card stack hidden" id="form-cata" novalidate>
+      <h3>Catar este café</h3>
+      <p class="muted">Califique de 1 a 9 con la hoja del panel RATA (al menos cinco atributos, incluido el gusto global) y marque hasta 8 notas.</p>
+      <div class="form-grid" id="cata-atributos"></div>
+      <fieldset class="notas"><legend>Notas que percibió (hasta 8)</legend><div class="chips" id="cata-notas"></div></fieldset>
+      <div class="form-grid">
+        <div class="field"><label for="cata-rol">Usted cata como</label><select id="cata-rol"></select></div>
+        <div class="field"><label for="cata-palabra">Una palabra (opcional)</label><input id="cata-palabra" maxlength="40"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="cata-compartir" checked> Compartir la cata en CaféHuila (se publica cuando el administrador la revisa)</label>
+      <label class="check" id="cata-acepta-caja"><input type="checkbox" id="cata-acepta"> Acepto que CaféHuila guarde y publique lo que escribí, según la <a href="privacidad.html">política de tratamiento de datos</a> (Ley 1581 de 2012).</label>
+      <div class="row"><button class="btn" type="submit" id="cata-guardar">Guardar cata</button></div>
+    </form>
     <div class="card">
       <div class="row spread"><h3>Voces</h3><div class="tabs" role="group" aria-label="Filtrar por voz" id="filtro"></div></div>
       <div class="voces" id="voces"></div>
@@ -336,6 +414,7 @@ PAGINAS = {
         <label class="check"><input type="checkbox" id="e-modo"> Modo cata: varias personas registran en este dispositivo, una tras otra</label>
       </div>
       <p class="muted small hidden" id="e-sin-cuenta">Su experiencia llega a CaféHuila y se publica cuando el administrador la revisa. No se guarda su nombre real ni su correo: el seudónimo es opcional.</p>
+      <label class="check" id="e-acepta-caja"><input type="checkbox" id="e-acepta"> Acepto que CaféHuila guarde y publique lo que escribí, según la <a href="privacidad.html">política de tratamiento de datos</a> (Ley 1581 de 2012).</label>
       <div class="row"><button class="btn" type="submit" id="e-guardar">Guardar experiencia</button></div>
     </form>
   </section>
@@ -376,6 +455,7 @@ PAGINAS = {
       <h2>Perfil</h2>
       <div class="field"><label for="p-nombre">Nombre</label><input id="p-nombre" maxlength="80"></div>
       <div class="form-grid"><div class="field"><label for="p-municipio">Municipio</label><input id="p-municipio" maxlength="60"></div><div class="field"><label for="p-depto">Departamento</label><input id="p-depto" maxlength="60"></div></div>
+      <div class="field"><label for="p-tipo">Tipo de cuenta</label><select id="p-tipo"></select></div>
       <button class="btn" type="submit">Guardar perfil</button>
     </form>
     <form class="card stack" id="form-clave" novalidate>
@@ -536,7 +616,10 @@ PAGINAS = {
         <li>Experiencias compartidas y visitas en Supabase: la página usa solo la clave publicable, las tablas tienen reglas de seguridad por fila (RLS), las experiencias entran como pendientes y solo un administrador las publica. Las visitas se cuentan por página y por día, sin cookies ni datos personales, y no se cuentan si el navegador pide no rastrear.</li>
         <li>Contraseña → PBKDF2-SHA-256 con 310 000 iteraciones y sal aleatoria → clave AES-GCM de 256 bits que cifra la bóveda de la cuenta.</li>
         <li>La clave de sesión es no extraíble y la sesión vence a los 30 minutos sin actividad.</li>
-        <li>Política de seguridad de contenido estricta: solo se ejecutan los scripts del propio sitio, sin librerías externas, y la página solo se conecta con el servidor de CaféHuila en Supabase.</li>
+        <li>Política de seguridad de contenido estricta con Trusted Types: solo se ejecutan los scripts del propio sitio, sin librerías externas, el navegador no deja convertir texto en código y la página solo se conecta con el servidor de CaféHuila en Supabase.</li>
+        <li>Tres tipos de cuenta (caficultor, experto y consumidor): cada uno ve su menú y su panel, y solo puede publicar con los roles de su tipo.</li>
+        <li>El administrador modera con contraseña y un código de una app autenticadora (doble factor).</li>
+        <li>Compartir exige aceptar la <a href="privacidad.html">política de tratamiento de datos</a> (Ley 1581 de 2012).</li>
       </ul>
     </div>
     <div class="card">
@@ -550,24 +633,72 @@ PAGINAS = {
 """),
 }
 PAGINAS.update({
+    'privacidad': ('Tratamiento de datos', 'estatico', """
+<main class="prosa">
+  <h1>Política de tratamiento de datos personales</h1>
+  <p class="lead">CaféHuila es un prototipo académico. Esta política explica qué datos se guardan, dónde y para qué, conforme a la Ley 1581 de 2012 y el Decreto 1377 de 2013 de Colombia.</p>
+  <h2>Responsable</h2>
+  <p>David Felipe González Pérez, estudiante de la Universidad de los Andes (Bogotá, Colombia), dentro de su Proyecto de Desarrollo Profesional. Contacto: <a href="mailto:df.gonzalezp1@uniandes.edu.co">df.gonzalezp1@uniandes.edu.co</a>.</p>
+  <h2>Qué datos se tratan</h2>
+  <ul>
+    <li><b>Cuentas de caficultores, expertos y consumidores.</b> Nombre o seudónimo, municipio, fincas, lotes, cafés y registros. Se guardan cifrados (AES-GCM con una clave que sale de su contraseña) solo en el navegador de su dispositivo. El responsable no tiene acceso a ellos y no viajan a ningún servidor.</li>
+    <li><b>Lo que usted decide compartir.</b> Si marca «compartir» y acepta esta política, se envían a CaféHuila el café o la marca, su rol (caficultor, catador, consumidor…), el seudónimo que escriba, la palabra, el análogo, la familia, el lugar donde lo probó, el recuerdo, los puntajes de la cata y si lo compraría. No se pide correo, teléfono ni documento.</li>
+    <li><b>Visitas.</b> Solo se cuenta cuántas veces se abre cada página por día. No se usan cookies ni se guardan la IP ni identificadores. Si su navegador pide «no rastrear», la visita no se cuenta.</li>
+    <li><b>Control de abuso.</b> Para limitar los envíos seguidos se guarda por un día una huella irreversible (md5) de la dirección IP, que no se muestra a nadie y se borra automáticamente.</li>
+  </ul>
+  <h2>Para qué</h2>
+  <p>Mostrar en CaféHuila las experiencias y catas de cada café, construir la rueda de sabores de Pitalito con referencias del territorio, devolver al caficultor lo que expertos y consumidores dicen de su café y analizar los resultados con fines académicos, sin identificar a las personas.</p>
+  <h2>Revisión antes de publicar</h2>
+  <p>Todo lo compartido entra como pendiente y solo se publica cuando el administrador lo revisa. Se rechaza lo que contenga datos personales de otras personas, información sensible u ofensiva, o que no tenga relación con el café. No escriba nombres completos, teléfonos ni direcciones en el recuerdo.</p>
+  <h2>Dónde se guardan</h2>
+  <p>Lo compartido se guarda en Supabase, un servicio de base de datos que actúa como encargado y cuyos servidores pueden estar fuera de Colombia; la página se sirve desde GitHub Pages. Ninguno de los dos recibe los datos cifrados de las cuentas.</p>
+  <h2>Sus derechos</h2>
+  <p>Usted puede conocer, actualizar, rectificar y pedir que se borre lo que compartió, y revocar esta autorización, escribiendo al correo del responsable con el café, la fecha y el seudónimo que usó. La respuesta llegará en un máximo de 15 días hábiles. También puede acudir a la Superintendencia de Industria y Comercio. Lo guardado en su dispositivo lo borra usted mismo desde «Cuenta → Borrar cuenta».</p>
+  <h2>Menores de edad</h2>
+  <p>Los menores de 18 años solo deben compartir experiencias con autorización de su madre, padre o acudiente.</p>
+  <p class="muted small">Vigente desde el 30 de noviembre de 2026.</p>
+</main>
+"""),
+    '404': ('Página no encontrada', 'estatico', """
+<main class="prosa">
+  <h1>No encontramos esta página</h1>
+  <p>Puede que el enlace esté mal escrito o que la página ya no exista.</p>
+  <p class="row"><a class="btn" href="index.html">Ir al inicio</a><a class="btn ghost" href="experiencias.html">Ver los cafés</a></p>
+</main>
+"""),
     'admin': ('Administración', 'admin', """
 <main>
   <h1>Administración de CaféHuila</h1>
   <div id="estado"></div>
   <form class="card stack" id="form-admin" autocomplete="on" novalidate>
     <h2>Ingresar como administrador</h2>
-    <p class="muted">Esta cuenta es la de Supabase (Authentication), no una cuenta de caficultor. La sesión vive solo en esta pestaña y se cierra al recargar o a la hora.</p>
+    <p class="muted">Esta cuenta es la de Supabase (Authentication), no una cuenta de CaféHuila. Además de la contraseña pide un código de una app autenticadora. La sesión vive solo en esta pestaña y se cierra al recargar o a la hora.</p>
     <div class="form-grid">
       <div class="field"><label for="ad-correo">Correo</label><input id="ad-correo" name="username" type="email" autocomplete="username" required maxlength="120"></div>
       <div class="field"><label for="ad-clave">Contraseña</label><input id="ad-clave" name="password" type="password" autocomplete="current-password" required maxlength="128"></div>
     </div>
     <div class="row"><button class="btn" type="submit" id="ad-entrar">Ingresar</button></div>
   </form>
+  <form class="card stack hidden" id="form-mfa" novalidate>
+    <h2>Segundo factor</h2>
+    <div id="mfa-registro" class="stack hidden">
+      <p>Es la primera vez: escanee este código con su app autenticadora (Google Authenticator, Microsoft Authenticator, Authy…) y escriba el código de 6 dígitos que le muestra.</p>
+      <img id="mfa-qr" alt="Código QR para registrar CaféHuila en la app autenticadora" width="200" height="200">
+      <p class="muted small">Si no puede escanear, escriba esta clave en la app: <code id="mfa-secreto"></code></p>
+    </div>
+    <p id="mfa-pide" class="hidden">Escriba el código de 6 dígitos de su app autenticadora.</p>
+    <div class="field"><label for="mfa-codigo">Código</label><input id="mfa-codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="7" pattern="[0-9 ]{6,7}"></div>
+    <div class="row"><button class="btn" type="submit" id="mfa-verificar">Verificar</button><button class="btn ghost" type="button" id="mfa-cancelar">Cancelar</button></div>
+  </form>
   <section id="vista-admin" class="stack hidden">
     <div class="row spread"><p class="muted" id="ad-quien"></p><button class="btn ghost" type="button" id="ad-salir">Salir</button></div>
     <div class="kpis" id="ad-kpis"></div>
     <div class="card">
-      <div class="row spread"><h2>Experiencias para moderar</h2><div class="tabs" role="group" aria-label="Estado" id="ad-filtro"></div></div>
+      <div class="row spread"><h2>Cafés para publicar</h2><div class="tabs" role="group" aria-label="Estado de los cafés" id="ad-filtro-cafes"></div></div>
+      <div class="voces" id="ad-cafes"></div>
+    </div>
+    <div class="card">
+      <div class="row spread"><h2>Experiencias y catas para moderar</h2><div class="tabs" role="group" aria-label="Estado" id="ad-filtro"></div></div>
       <div class="voces" id="ad-lista"></div>
     </div>
     <div class="card">
@@ -576,6 +707,7 @@ PAGINAS.update({
       <div class="scroll mt"><table id="ad-paginas"><thead><tr><th>Página</th><th class="num">Vistas</th><th class="num">Hoy</th></tr></thead><tbody></tbody></table></div>
       <p class="muted small">Vistas de página por día, sin cookies ni datos personales. No se cuentan las visitas de navegadores que piden no rastrear ni las de esta página.</p>
     </div>
+    <div class="card"><h2>Mantenimiento</h2><p class="muted">La prueba automática contra el servidor deja registros con el seudónimo «prueba-automatica». Este botón los borra.</p><button class="btn ghost" type="button" id="ad-pruebas">Borrar registros de prueba</button></div>
   </section>
 </main>
 """),
@@ -592,6 +724,12 @@ def main():
         if nombre == 'admin':
             html = html.replace('<meta name="referrer"', '<meta name="robots" content="noindex, nofollow">\n<meta name="referrer"', 1)
         (SALIDA / f'{nombre}.html').write_text(html, encoding='utf-8')
+    publicas = ['index', 'experiencias', 'evidencia', 'instrumentos', 'acerca', 'cuenta', 'privacidad']
+    base = 'https://deedado71.github.io/CafeColombia/'
+    (SALIDA / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                       + ''.join(f'  <url><loc>{base}{"" if p == "index" else p + ".html"}</loc></url>\n' for p in publicas)
+                                       + '</urlset>\n', encoding='utf-8')
+    (SALIDA / 'robots.txt').write_text(f'User-agent: *\nDisallow: /CafeColombia/admin.html\nSitemap: {base}sitemap.xml\n', encoding='utf-8')
     (RAIZ / 'img').mkdir(exist_ok=True)
     (RAIZ / 'img' / 'icono.svg').write_text(ICONO, encoding='utf-8')
     print('páginas:', len(PAGINAS), '→', SALIDA)

@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /CafeColombia/admin.html
+Sitemap: https://deedado71.github.io/CafeColombia/sitemap.xml

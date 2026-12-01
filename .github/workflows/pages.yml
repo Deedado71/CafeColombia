@@ -16,18 +16,36 @@ concurrency:
 jobs:
   pruebas:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: prueba
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
+      - name: Dependencias sin vulnerabilidades conocidas
+        run: npm audit --audit-level=high
       - run: npx playwright install --with-deps chromium
+      - name: Las páginas generadas coinciden con tools/build_pages.py
+        run: python3 tools/build_pages.py && git diff --exit-code -- '*.html' robots.txt sitemap.xml
       - name: Análisis estático (no-unsanitized, security)
-        run: npx eslint js
+        run: npx eslint js tests tools
+      - name: Reglas de Supabase (RLS, funciones, límites) en PostgreSQL 16
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: prueba
+        run: bash tools/probar_sql.sh
       - name: Servidor local
         run: python3 -m http.server 8765 --bind 127.0.0.1 &
-      - name: Pruebas funcionales y de seguridad
+      - name: Pruebas funcionales, de seguridad, del ciclo, fuzzing y calidad
         run: npm test
       - uses: actions/upload-artifact@v4
         if: always()
@@ -35,11 +53,22 @@ jobs:
           name: informes
           path: |
             capturas/
-            informe-seguridad/
+            informe-*/
+
+  secretos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Buscar claves y contraseñas en todo el historial (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   publicar:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: pruebas
+    needs: [pruebas, secretos]
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -52,7 +81,8 @@ jobs:
       - name: Copiar solo los archivos del sitio
         run: |
           mkdir _site
-          cp -r *.html css js fonts img _site/
+          cp -r *.html robots.txt sitemap.xml css js fonts img _site/
+          rm -rf _site/js/*.test.* 2>/dev/null || true
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
@@ -60,3 +90,18 @@ jobs:
           path: _site
       - id: deploy
         uses: actions/deploy-pages@v4
+
+  zap:
+    # escaneo pasivo de OWASP ZAP sobre el sitio publicado; deja el informe como artefacto
+    needs: publicar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: OWASP ZAP (baseline)
+        uses: zaproxy/action-baseline@v0.14.0
+        with:
+          target: https://deedado71.github.io/CafeColombia/
+          rules_file_name: .zap/reglas.tsv
+          allow_issue_writing: false
+          fail_action: false
+          artifact_name: informe-zap

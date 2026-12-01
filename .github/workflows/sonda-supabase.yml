@@ -1,0 +1,19 @@
+name: Sonda contra Supabase
+
+# Se corre a mano (Actions → Sonda contra Supabase → Run workflow) después de instalar o cambiar
+# supabase/esquema.sql. Usa solo la clave publicable, la misma que tiene cualquier visitante.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/sonda_supabase.mjs

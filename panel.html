@@ -3,16 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://risofzqdgtksjctjemfb.supabase.co; manifest-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://risofzqdgtksjctjemfb.supabase.co; manifest-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="CaféHuila: seguimiento de fincas y lotes de café con predicción sensorial exploratoria.">
+<meta name="description" content="CaféHuila: el café del Huila contado por quien lo cultiva, lo cata y lo toma. Seguimiento de fincas y lotes, catas de expertos, experiencias de consumidores y la rueda de sabores de Pitalito.">
+<meta name="theme-color" content="#14402A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CaféHuila">
+<meta property="og:title" content="Mi panel · CaféHuila">
+<meta property="og:description" content="El café del Huila contado por quien lo cultiva, lo cata y lo toma.">
+<meta property="og:locale" content="es_CO">
 <title>Mi panel · CaféHuila</title>
 <link rel="icon" href="img/icono.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 <main>
-  <div class="row spread"><h1 id="saludo">Mi panel</h1><div class="row"><a class="btn" href="lote.html#nuevo">Nuevo lote</a><a class="btn ghost" href="fincas.html">Fincas</a></div></div>
+  <div class="row spread"><h1 id="saludo">Mi panel</h1><div class="row" id="acciones-caficultor"><a class="btn" href="lote.html#nuevo">Nuevo lote</a><a class="btn ghost" href="fincas.html">Fincas</a></div></div>
+  <div id="estado"></div>
+  <div id="panel-caficultor" class="stack hidden">
   <div id="vacio" class="card hidden">
     <h2>Empiece por su finca</h2>
     <p>Registre su finca y su primer lote para ver el seguimiento. También puede cargar los seis cafés de Pitalito del estudio para explorar.</p>
@@ -24,6 +32,36 @@
     <div class="card"><h2>Alertas del proceso</h2><div id="alertas"></div></div>
   </div>
   <div class="card"><h2>Lotes y etapas</h2><div class="scroll"><table class="stack" id="tabla-lotes"><thead><tr><th>Lote</th><th>Finca</th><th>Cosecha</th><th>Etapas</th><th>Perfil dominante</th><th class="num">Gusto</th></tr></thead><tbody></tbody></table></div></div>
+  <div class="card">
+    <div class="row spread"><h2>Lo que dicen de sus cafés</h2><a class="btn ghost" href="experiencias.html#todos">Mis cafés en Experiencias</a></div>
+    <p class="muted">Catas de expertos y experiencias de consumidores publicadas en CaféHuila sobre los cafés que usted registró. Así se cierra el ciclo: lo que dicen orienta el próximo lote.</p>
+    <div id="retro"></div>
+  </div>
+  </div>
+
+  <div id="panel-experto" class="stack hidden">
+    <div class="kpis" id="ex-kpis"></div>
+    <div class="grid-2">
+      <div class="card"><h2>Su calibración frente al panel</h2><p class="muted">Diferencia media entre sus puntajes y los del panel RATA de Pitalito en los cafés del estudio que ha catado. Cerca de cero: califica como el panel.</p><div class="bars" id="ex-calibracion"></div></div>
+      <div class="card"><h2>Las notas que más marca</h2><ul class="rueda-leyenda" id="ex-notas"></ul></div>
+    </div>
+    <div class="card">
+      <div class="row spread"><h2>Mis catas</h2><a class="btn" href="experiencias.html#todos">Catar un café</a></div>
+      <div class="scroll"><table class="stack" id="ex-tabla"><thead><tr><th>Fecha</th><th>Café</th><th class="num">Gusto</th><th class="num">Acidez</th><th class="num">Dulzor</th><th class="num">Amargor</th><th>Notas</th><th>Estado</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+
+  <div id="panel-consumidor" class="stack hidden">
+    <div class="kpis" id="co-kpis"></div>
+    <div class="grid-2">
+      <div class="card"><h2>Cafés que le podrían gustar</h2><p class="muted">Según las palabras y notas de los cafés que usted calificó con 7 o más, comparadas con lo que el panel y otras personas marcaron en cada café.</p><div class="stack" id="co-recomendados"></div></div>
+      <div class="card"><h2>Su rueda de gustos</h2><ul class="rueda-leyenda" id="co-gustos"></ul><p class="muted small">Las palabras, análogos y familias que más se repiten en sus experiencias.</p></div>
+    </div>
+    <div class="card">
+      <div class="row spread"><h2>Mis cafés</h2><a class="btn" href="experiencias.html#todos">Contar otra experiencia</a></div>
+      <div class="scroll"><table class="stack" id="co-tabla"><thead><tr><th>Fecha</th><th>Café</th><th class="num">Gusto</th><th>¿Lo compraría?</th><th>Palabra</th><th>Estado</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
 </main>
 <script type="module" src="js/pages/panel.js"></script>
 </body>

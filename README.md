@@ -1,18 +1,29 @@
 # CaféHuila
 
-Prototipo web multipágina para que cada caficultor de Pitalito (Huila) siga sus fincas y lotes de la cosecha a la taza, vea el perfil sensorial probable de su café y compare sus decisiones de proceso con la evidencia del metaanálisis multisensorial.
+Prototipo web multipágina donde el café del Huila se cuenta por quien lo cultiva, lo cata y lo toma. Cada caficultor sigue sus fincas y lotes de la cosecha a la taza y publica su café; los expertos lo catan con la hoja del panel RATA; los consumidores cuentan si les gustó y si lo comprarían; y el caficultor recibe todo en su panel para mejorar su próximo lote.
 
 Lo construí como parte de mi Proyecto de Desarrollo Profesional en la Universidad de los Andes (asesores: Diego Pradilla y Juliana Quintana Rojas). Une la cata participativa RATA de seis cafés de Pitalito, las mediciones de lengua electrónica y absorbancia a 420 nm, y los modelos de optimización de campo del documento final.
 
 ![Panel del caficultor](docs/capturas/panel.jpg)
+
+## El ciclo y los tres tipos de cuenta
+
+| Cuenta | Qué ve en el menú | Qué hace en el ciclo |
+|---|---|---|
+| **Caficultor o productor** | Panel, Fincas, Lotes, Predicción, Rueda, Experiencias, Guía, Evidencia | Registra fincas, lotes y cafés; publica su café o su marca; recibe en «Lo que dicen de sus cafés» las catas de expertos y las experiencias de consumidores (gusto, compra, palabras y recuerdos). |
+| **Experto** (catador, barista, tostador) | Mis catas, Cafés, Rueda, Evidencia, Instrumentos | Cata cualquier café con los 9 atributos de la hoja del panel (1 a 9) y hasta 8 de sus 31 notas; ve su calibración frente al panel de Pitalito y las notas que más marca. |
+| **Consumidor** | Mis cafés, Cafés, Rueda | Cuenta su experiencia (palabra, recuerdo, gusto, si lo compraría); ve su rueda de gustos y cafés que le podrían gustar según lo que le gustó. |
+| **Sin cuenta** | Inicio, Experiencias, Evidencia, Instrumentos, Acerca | Puede leer todo lo publicado y contar una experiencia, que se publica después de la revisión. |
+
+El administrador revisa en `admin.html` los cafés, catas y experiencias antes de publicarlos, y ve las visitas por página.
 
 ## Qué hace
 
 | Página | Para qué sirve |
 |---|---|
 | `index.html` | Portada y botón «Probar con datos de Pitalito», que crea una cuenta de demostración con los seis cafés del panel. |
-| `cuenta.html` | Crear cuenta o ingresar. Una cuenta por caficultor, protegida con contraseña. |
-| `panel.html` | Resumen de la finca: lotes, gusto medio, avance por etapas, crecimiento por cosecha y alertas del proceso. |
+| `cuenta.html` | Crear cuenta (caficultor, experto o consumidor) o ingresar, con contraseña. |
+| `panel.html` | Según el tipo de cuenta: finca, lotes, alertas y retroalimentación (caficultor); catas y calibración (experto); cafés probados, rueda de gustos y recomendaciones (consumidor). |
 | `fincas.html` | Datos de campo: vereda, altitud, sombra y árbol de sombra, cobertura, suelo, análisis de suelo (fecha, pH, materia orgánica) y exposición. |
 | `lotes.html` / `lote.html` | Registro por etapas: cosecha, fermentación, secado, tueste, cata y medición instrumental. |
 | `prediccion.html` | Perfil de ocho familias estimado por finca y proceso, o por lengua electrónica + A420, y escenarios de proceso × tueste ordenados por índice de gusto. |
@@ -21,8 +32,10 @@ Lo construí como parte de mi Proyecto de Desarrollo Profesional en la Universid
 | `experiencias.html` | Experiencias por café y marca: las 215 voces del panel RATA (palabra, recuerdo, gusto, si lo disfrutó y si lo compraría) y los registros de caficultores, expertos y consumidores, con modo cata para registrar a varias personas en un dispositivo y exportación al formato de la plantilla de la rueda. Incluye la rueda general de Pitalito y la rueda de cada café. |
 | `evidencia.html` | Qué tan bien leen los instrumentos a un panel, sentido por sentido, según el metaanálisis. |
 | `instrumentos.html` | Lo que medí en Pitalito y lo que falta por sentido: nariz electrónica sin modelo, tribómetro en propuesta (sin construir), NIR, cromatografía, visión artificial, acústica y EEG de la literatura, y la hoja de ruta. |
-| `ajustes.html` | Respaldo JSON, exportación CSV, cambio de contraseña y borrado de la cuenta. |
+| `ajustes.html` | Perfil y tipo de cuenta, respaldo JSON, exportación CSV, cambio de contraseña y borrado de la cuenta. |
 | `acerca.html` | Modelos, límites, seguridad y referencias. |
+| `privacidad.html` | Política de tratamiento de datos (Ley 1581 de 2012). |
+| `admin.html` | Moderación y visitas (contraseña + código de app autenticadora). No aparece en el menú. |
 
 ## Los modelos y sus límites
 
@@ -35,19 +48,23 @@ Las fechas de cosecha y los detalles de fermentación de la cuenta de demostraci
 
 ## Cuentas y seguridad
 
-Las cuentas de los caficultores no usan servidor: cada una se guarda cifrada (PBKDF2 + AES-GCM-256) en el navegador donde se creó. Lo único que va a un servidor (Supabase) son las experiencias que alguien decide compartir, que se publican solo después de que el administrador las aprueba, y un conteo de visitas por página y día, sin cookies ni datos personales. El detalle de controles, pruebas y límites está en [SEGURIDAD.md](SEGURIDAD.md). Resumen de la última corrida:
+Las cuentas no usan servidor: cada una se guarda cifrada (PBKDF2 + AES-GCM-256) en el navegador donde se creó. Lo único que va a un servidor (Supabase) es lo que alguien decide compartir (cafés, catas y experiencias, que se publican solo después de que el administrador los aprueba) y un conteo de visitas por página y día, sin cookies ni datos personales. El detalle de controles, pruebas y límites está en [SEGURIDAD.md](SEGURIDAD.md). Resumen de la última corrida:
 
-- 55/55 pruebas funcionales de punta a punta, con un Supabase simulado.
-- 43/43 pruebas de seguridad (XSS almacenado, CSP, cifrado en reposo, aislamiento entre cuentas, fuerza bruta, enumeración, sesión, importación maliciosa, inyección en CSV, comentarios en Experiencias, respuestas maliciosas del servidor, claves y sesión del administrador).
-- ESLint con `no-unsanitized` y `security`: 0 errores.
+- 60/60 pruebas funcionales de punta a punta, con un Supabase simulado.
+- 43/43 pruebas de seguridad: XSS almacenado, CSP y Trusted Types, cifrado en reposo, aislamiento entre cuentas, fuerza bruta, enumeración, sesión, importación maliciosa, inyección en CSV, respuestas maliciosas del servidor, claves y sesión del administrador.
+- 34/34 pruebas del ciclo con las tres cuentas y el administrador con doble factor.
+- 5/5 propiedades de fuzzing (fast-check, 400 entradas cada una) y 40/40 pruebas de calidad (accesibilidad WCAG 2.1 AA, enlaces, móvil, metadatos y peso).
+- 41/41 pruebas de las reglas de Supabase en PostgreSQL 16.
+- ESLint con `no-unsanitized` y `security`: 0 errores. `npm audit`: 0 vulnerabilidades.
 
 ## Experiencias compartidas y administración (Supabase)
 
-1. En Supabase, **SQL Editor → New query**: pegar [`supabase/esquema.sql`](supabase/esquema.sql) y pulsar **Run**. Crea las tablas, las reglas de seguridad por fila (RLS) y las funciones `enviar_experiencia`, `moderar_experiencia`, `borrar_experiencia` y `registrar_visita`.
+1. En Supabase, **SQL Editor → New query**: pegar [`supabase/esquema.sql`](supabase/esquema.sql) y pulsar **Run**. Crea las tablas, las reglas de seguridad por fila (RLS) y las funciones `enviar_experiencia`, `publicar_cafe`, `moderar_*`, `borrar_*` y `registrar_visita`. Se puede volver a correr sin perder datos.
 2. **Authentication → Users → Add user → Create new user**: correo y contraseña del administrador, con *Auto Confirm User*.
 3. Pegar [`supabase/administrador.sql`](supabase/administrador.sql) (con ese correo) y pulsar **Run**.
 4. Recomendado: en **Authentication → Sign In / Providers**, desactivar *Allow new users to sign up*, para que nadie más cree cuentas en el proyecto.
-5. Entrar a `admin.html` (no aparece en el menú) para moderar las experiencias y ver las visitas.
+5. Entrar a `admin.html`. La primera vez muestra un código QR para registrar una app autenticadora (Google Authenticator, Microsoft Authenticator, Authy…); desde entonces pide la contraseña y el código de 6 dígitos.
+6. En GitHub, **Actions → Sonda contra Supabase → Run workflow** comprueba las reglas contra el proyecto real. Después, en `admin.html → Mantenimiento`, borre los registros «prueba-automatica» que deja.
 
 La página usa solo la clave **publicable** (`sb_publishable_…`), que está hecha para ir en el navegador. La clave secreta y la `service_role` nunca van en el código.
 
@@ -63,17 +80,19 @@ python3 -m http.server 8765 --bind 127.0.0.1
 Pruebas:
 
 ```bash
-npm install
+npm ci
 npx playwright install chromium
-npm test
-npx eslint js
+npm run lint      # ESLint con no-unsanitized y security
+npm test          # e2e, seguridad, ciclo, fuzzing y calidad (con un Supabase simulado)
+npm run test:sql  # reglas de supabase/esquema.sql en un PostgreSQL local (PGHOST, PGUSER…)
+npm run sonda     # reglas contra el proyecto real de Supabase
 ```
 
 ## Publicar en GitHub Pages
 
 1. Suba el repositorio a GitHub (rama `main`).
 2. En **Settings → Pages**, elija **Source: GitHub Actions**.
-3. Cada push a `main` corre el análisis estático y las pruebas; si pasan, `.github/workflows/pages.yml` publica el sitio en `https://deedado71.github.io/CafeColombia/`.
+3. Cada push a `main` corre `npm audit`, ESLint, las reglas SQL en PostgreSQL 16, las cinco suites de Playwright y gitleaks sobre todo el historial; si todo pasa, `.github/workflows/pages.yml` publica el sitio en `https://deedado71.github.io/CafeColombia/` y después corre un escaneo pasivo de OWASP ZAP. CodeQL analiza el código en cada cambio y cada lunes, y Dependabot propone actualizaciones semanales.
 
 ## Estructura
 
@@ -83,7 +102,9 @@ css/app.css       estilos y temas claro/oscuro
 js/               módulos: util, crypto, session, auth, store, model, layout, charts, wheel, forms, demo
 js/pages/         lógica de cada página
 fonts/            Inter y Fraunces (SIL OFL), servidas desde el repositorio
-tests/            e2e.mjs (funcionales) y seguridad.mjs (seguridad)
+tests/            e2e, seguridad, ciclo (tres cuentas + admin), fuzz (fast-check), calidad (axe, enlaces, móvil) y nube-falsa (Supabase simulado)
+supabase/         esquema.sql, administrador.sql y pruebas/ (reglas en PostgreSQL)
+tools/            build_pages.py, probar_sql.sh y sonda_supabase.mjs
 docs/capturas/    capturas de pantalla
 ```
 
@@ -96,8 +117,10 @@ Para regenerar las páginas después de editar plantillas: `python3 tools/build_
 | ![](docs/capturas/inicio.jpg) | ![](docs/capturas/lote.jpg) | ![](docs/capturas/rueda.jpg) |
 | **Predicción** | **Evidencia** | **Instrumentos** |
 | ![](docs/capturas/prediccion.jpg) | ![](docs/capturas/evidencia.jpg) | ![](docs/capturas/instrumentos.jpg) |
-| **Experiencias** | **Administración** | |
-| ![](docs/capturas/experiencias.jpg) | ![](docs/capturas/admin.jpg) | |
+| **Experiencias** | **Administración** | **Café en el ciclo** |
+| ![](docs/capturas/experiencias.jpg) | ![](docs/capturas/admin.jpg) | ![](docs/capturas/ciclo_cafe.jpg) |
+| **Panel del experto** | **Panel del consumidor** | |
+| ![](docs/capturas/experto.jpg) | ![](docs/capturas/consumidor.jpg) | |
 
 ## Licencia
 

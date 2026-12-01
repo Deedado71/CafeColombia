@@ -3,9 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://risofzqdgtksjctjemfb.supabase.co; manifest-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://risofzqdgtksjctjemfb.supabase.co; manifest-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="CaféHuila: seguimiento de fincas y lotes de café con predicción sensorial exploratoria.">
+<meta name="description" content="CaféHuila: el café del Huila contado por quien lo cultiva, lo cata y lo toma. Seguimiento de fincas y lotes, catas de expertos, experiencias de consumidores y la rueda de sabores de Pitalito.">
+<meta name="theme-color" content="#14402A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CaféHuila">
+<meta property="og:title" content="Experiencias · CaféHuila">
+<meta property="og:description" content="El café del Huila contado por quien lo cultiva, lo cata y lo toma.">
+<meta property="og:locale" content="es_CO">
 <title>Experiencias · CaféHuila</title>
 <link rel="icon" href="img/icono.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/app.css">
@@ -14,6 +20,12 @@
 <main>
   <h1>Experiencias: el café contado por quien lo cultiva, lo cata y lo toma</h1>
   <p class="lead">Un café no es solo un conjunto de sabores. Aquí cada café y cada marca reúne lo que dijeron quienes lo probaron: la palabra que les vino, el recuerdo que les trajo, si les gustó y si lo comprarían. Las primeras voces son las del panel RATA de Pitalito; caficultores, expertos y consumidores pueden sumar las suyas.</p>
+  <ol class="ciclo" aria-label="El ciclo de CaféHuila">
+    <li><b>El caficultor</b> registra su café y lo publica.</li>
+    <li><b>Los expertos</b> lo catan con la hoja del panel.</li>
+    <li><b>Los consumidores</b> cuentan si les gustó y si lo comprarían.</li>
+    <li><b>El caficultor</b> recibe todo en su panel y mejora su próximo lote.</li>
+  </ol>
   <div id="estado"></div>
 
   <section id="vista-catalogo" class="stack">
@@ -28,7 +40,7 @@
     </div>
     <div class="card hidden" id="caja-ingresar"><h2>Cuente su experiencia</h2><p>Abra cualquier café y deje su palabra, su recuerdo y si lo compraría: llega a CaféHuila y se publica cuando el administrador la revisa. Para registrar sus propios cafés y marcas, y guardar sus registros cifrados en este dispositivo, <a href="cuenta.html#crear">cree una cuenta</a> o <a href="cuenta.html#ingresar">ingrese</a>.</p></div>
     <form class="card stack hidden" id="form-cafe" novalidate>
-      <h2>Agregar un café o una marca</h2>
+      <h2 id="form-cafe-titulo">Agregar un café o una marca</h2>
       <div class="form-grid">
         <div class="field"><label for="c-nombre">Nombre del café</label><input id="c-nombre" maxlength="80" required></div>
         <div class="field"><label for="c-marca">Marca</label><input id="c-marca" maxlength="60"></div>
@@ -58,6 +70,32 @@
         <div><h3>Lo que más marcó el panel</h3><ul class="rueda-leyenda" id="top-cafe"></ul><p class="muted small" id="nota-cafe"></p></div>
       </div>
     </div>
+    <div class="card hidden" id="caja-publicar">
+      <h3>Publicar este café en CaféHuila</h3>
+      <p class="muted" id="publicar-estado"></p>
+      <div class="stack" id="publicar-form">
+        <label class="check"><input type="checkbox" id="p-acepta"> Acepto que CaféHuila guarde y publique lo que escribí, según la <a href="privacidad.html">política de tratamiento de datos</a> (Ley 1581 de 2012).</label>
+        <div class="row"><button class="btn" type="button" id="btn-publicar">Enviar para publicar</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Cata de expertos frente al panel</h3>
+      <div class="scroll"><table class="stack" id="tabla-catas"><thead><tr><th>Atributo</th><th class="num">Panel RATA</th><th class="num">Expertos CaféHuila</th><th class="num">Sus catas</th></tr></thead><tbody></tbody></table></div>
+      <p class="muted small" id="catas-nota"></p>
+    </div>
+    <form class="card stack hidden" id="form-cata" novalidate>
+      <h3>Catar este café</h3>
+      <p class="muted">Califique de 1 a 9 con la hoja del panel RATA (al menos cinco atributos, incluido el gusto global) y marque hasta 8 notas.</p>
+      <div class="form-grid" id="cata-atributos"></div>
+      <fieldset class="notas"><legend>Notas que percibió (hasta 8)</legend><div class="chips" id="cata-notas"></div></fieldset>
+      <div class="form-grid">
+        <div class="field"><label for="cata-rol">Usted cata como</label><select id="cata-rol"></select></div>
+        <div class="field"><label for="cata-palabra">Una palabra (opcional)</label><input id="cata-palabra" maxlength="40"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="cata-compartir" checked> Compartir la cata en CaféHuila (se publica cuando el administrador la revisa)</label>
+      <label class="check" id="cata-acepta-caja"><input type="checkbox" id="cata-acepta"> Acepto que CaféHuila guarde y publique lo que escribí, según la <a href="privacidad.html">política de tratamiento de datos</a> (Ley 1581 de 2012).</label>
+      <div class="row"><button class="btn" type="submit" id="cata-guardar">Guardar cata</button></div>
+    </form>
     <div class="card">
       <div class="row spread"><h3>Voces</h3><div class="tabs" role="group" aria-label="Filtrar por voz" id="filtro"></div></div>
       <div class="voces" id="voces"></div>
@@ -82,6 +120,7 @@
         <label class="check"><input type="checkbox" id="e-modo"> Modo cata: varias personas registran en este dispositivo, una tras otra</label>
       </div>
       <p class="muted small hidden" id="e-sin-cuenta">Su experiencia llega a CaféHuila y se publica cuando el administrador la revisa. No se guarda su nombre real ni su correo: el seudónimo es opcional.</p>
+      <label class="check" id="e-acepta-caja"><input type="checkbox" id="e-acepta"> Acepto que CaféHuila guarde y publique lo que escribí, según la <a href="privacidad.html">política de tratamiento de datos</a> (Ley 1581 de 2012).</label>
       <div class="row"><button class="btn" type="submit" id="e-guardar">Guardar experiencia</button></div>
     </form>
   </section>

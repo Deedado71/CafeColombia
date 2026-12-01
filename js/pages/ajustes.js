@@ -1,6 +1,8 @@
 import { montar } from '../layout.js';
 import { $, aviso, aCSV, descargar, hoy } from '../util.js';
-import { cargar, guardar, normalizarPerfil, normalizarBoveda } from '../store.js';
+import { cargar, guardar, normalizarPerfil, normalizarBoveda, TIPOS } from '../store.js';
+import { guardarSesion } from '../session.js';
+import { llenarSelect } from '../forms.js';
 import { cambiarClave, borrarCuenta } from '../auth.js';
 import { ATRIBUTOS } from '../model.js';
 
@@ -11,11 +13,19 @@ const estado = $('#estado');
 $('#p-nombre').value = datos.perfil?.nombre || '';
 $('#p-municipio').value = datos.perfil?.municipio || '';
 $('#p-depto').value = datos.perfil?.departamento || '';
+llenarSelect($('#p-tipo'), TIPOS.map(([k, t]) => [k, t]), datos.perfil?.tipo || sesion.tipo || 'caficultor');
 
 $('#form-perfil').addEventListener('submit', async (ev) => {
   ev.preventDefault();
-  datos.perfil = normalizarPerfil({ nombre: $('#p-nombre').value, municipio: $('#p-municipio').value, departamento: $('#p-depto').value });
+  const antes = datos.perfil?.tipo || sesion.tipo || 'caficultor';
+  datos.perfil = normalizarPerfil({ nombre: $('#p-nombre').value, municipio: $('#p-municipio').value, departamento: $('#p-depto').value, tipo: $('#p-tipo').value });
   await guardar(sesion, datos);
+  if (datos.perfil.tipo !== antes) {
+    // el menú depende del tipo: se actualiza la sesión y se recarga
+    await guardarSesion({ ...sesion, tipo: datos.perfil.tipo });
+    location.assign('panel.html');
+    return;
+  }
   aviso(estado, 'ok', 'Perfil guardado.');
 });
 

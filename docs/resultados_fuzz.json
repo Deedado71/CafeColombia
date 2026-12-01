@@ -1,0 +1,27 @@
+[
+  {
+    "nombre": "limpiarCompartida nunca falla y solo deja datos válidos",
+    "ok": true,
+    "detalle": "400 entradas"
+  },
+  {
+    "nombre": "limpiarCafe nunca falla y solo deja cafés válidos",
+    "ok": true,
+    "detalle": "400 entradas"
+  },
+  {
+    "nombre": "normalizarExperiencia rechaza con RangeError o deja una experiencia válida",
+    "ok": true,
+    "detalle": "400 entradas"
+  },
+  {
+    "nombre": "normalizarBoveda (respaldos importados) rechaza o devuelve una bóveda sana",
+    "ok": true,
+    "detalle": "400 entradas"
+  },
+  {
+    "nombre": "Pintado: 25 respuestas al azar del servidor no rompen la página ni ejecutan HTML",
+    "ok": true,
+    "detalle": ""
+  }
+]

@@ -120,4 +120,8 @@ export function descargar(nombre, contenido, tipo = 'text/plain') {
   }
 }
 
-export function hoy() { return new Date().toISOString().slice(0, 10); }
+/** Fecha de hoy en la hora local (en Colombia, después de las 7 p. m. la fecha UTC ya es la de mañana). */
+export function hoy() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}

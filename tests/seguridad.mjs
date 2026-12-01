@@ -5,7 +5,7 @@ const require = createRequire(import.meta.url);
 let chromium;
 try { ({ chromium } = await import('playwright')); } catch { ({ chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node-tools/node_modules/playwright')); }
 import fs from 'fs';
-import { crearNube, URL_NUBE, ADMIN } from './nube-falsa.mjs';
+import { crearNube, URL_NUBE, ADMIN, entrarComoAdmin } from './nube-falsa.mjs';
 
 const BASE = process.argv[2] || 'http://127.0.0.1:8765/';
 const OUT = process.argv[3] || '/tmp/ch-sec';
@@ -121,13 +121,21 @@ ok('CSP', `Las ${paginas.length} páginas declaran CSP estricta y no tienen scri
 const conectaSolo = paginas.every((p) => /connect-src 'self' https:\/\/risofzqdgtksjctjemfb\.supabase\.co;/.test(fs.readFileSync(new URL(`../${p}.html`, import.meta.url), 'utf8')));
 ok('CSP', 'Las páginas solo se conectan con el propio sitio y con el proyecto de Supabase', conectaSolo);
 await page.goto(BASE + 'panel.html');
-await page.evaluate(() => { const s = document.createElement('script'); s.textContent = 'window.__xss=2'; document.body.append(s); });
-await page.evaluate(() => { const s = document.createElement('script'); s.src = 'https://cdn.example.com/x.js'; document.body.append(s); });
+// Trusted Types: aunque alguien encontrara un error en el código, el navegador no deja convertir texto en código
+const intentos = await page.evaluate(() => {
+  const r = {};
+  const probar = (k, fn) => { try { fn(); r[k] = 'permitido'; } catch (e) { r[k] = e.name; } };
+  probar('scriptTexto', () => { const x = document.createElement('script'); x.textContent = 'window.__xss=2'; document.body.append(x); });
+  probar('scriptSrc', () => { const x = document.createElement('script'); x.src = 'https://cdn.example.com/x.js'; document.body.append(x); });
+  probar('innerHTML', () => { const d = document.createElement('div'); d.innerHTML = '<img src=x onerror="window.__xss=3">'; document.body.append(d); });
+  return r;
+});
 await page.evaluate(() => { const d = document.createElement('div'); d.setAttribute('style', 'background:url(https://example.com/t.png)'); document.body.append(d); });
 await page.waitForTimeout(300);
 const csp = await page.evaluate(() => window.__csp);
-ok('CSP', 'Bloquea un script en línea inyectado', (await page.evaluate(() => window.__xss)) === 0 && csp.some((d) => d.startsWith('script-src')));
-ok('CSP', 'Bloquea scripts de otros dominios y estilos en línea', csp.filter((d) => d.startsWith('script-src')).length >= 2 && csp.some((d) => d.startsWith('style-src')), csp.join(', '));
+ok('CSP', 'Trusted Types bloquea HTML y código inyectado (innerHTML, texto y src de script)', Object.values(intentos).every((v) => v !== 'permitido') && (await page.evaluate(() => window.__xss)) === 0 && csp.some((d) => d.startsWith('require-trusted-types-for') || d.startsWith('trusted-types')), JSON.stringify(intentos));
+const sinUnsafe = paginas.every((p) => !/unsafe-(eval|inline)/.test(fs.readFileSync(new URL(`../${p}.html`, import.meta.url), 'utf8')));
+ok('CSP', 'Bloquea estilos en línea y no permite unsafe-eval ni unsafe-inline', csp.some((d) => d.startsWith('style-src')) && sinUnsafe, csp.join(', '));
 
 // ===================== 4. Cifrado en reposo =====================
 const ls = await page.evaluate(() => JSON.stringify(Object.fromEntries(Object.entries(localStorage))));
@@ -267,21 +275,18 @@ const pc = await caido.newPage();
 const erroresCaido = [];
 pc.on('pageerror', (e) => erroresCaido.push(e.message));
 await pc.goto(BASE + 'experiencias.html#cafe-g');
-await pc.waitForFunction(() => document.querySelector('#nube-nota').textContent.includes('no se pudieron cargar'));
+await pc.waitForFunction(() => document.querySelector('#nube-nota').textContent.includes('no se pudo cargar'));
 ok('Servidor', 'Sin conexión con Supabase la página sigue mostrando el panel', (await pc.$$('.voz')).length >= 30 && erroresCaido.length === 0);
 // el administrador: sesión solo en memoria y sin token en peticiones públicas
 const pa = await raro.newPage();
 await raro.unroute(`${URL_NUBE}/**`);
 await nube.conectar(raro);
-await pa.goto(BASE + 'admin.html');
-await pa.fill('#ad-correo', ADMIN.correo); await pa.fill('#ad-clave', ADMIN.clave);
-await pa.click('#ad-entrar');
-await pa.waitForSelector('#vista-admin:not(.hidden)');
+await entrarComoAdmin(pa, BASE);
 await pa.reload();
 await pa.waitForSelector('#form-admin');
 ok('Servidor', 'La sesión del administrador no sobrevive a una recarga (vive solo en memoria)', await pa.isVisible('#form-admin') && !(await pa.isVisible('#vista-admin')));
-const conToken = nube.estado.peticiones.filter((x) => x.auth === `Bearer ${ADMIN.token}`).map((x) => x.ruta);
-ok('Servidor', 'El token del administrador solo viaja a las rutas de administración', conToken.length > 0 && conToken.every((r) => /^\/rest\/v1\/(administradores|experiencias_compartidas|visitas|rpc\/(moderar|borrar)_experiencia)$|^\/auth\/v1\/logout$/.test(r)) && !conToken.includes('/rest/v1/rpc/registrar_visita'), conToken.join(','));
+const conToken = nube.estado.peticiones.filter((x) => x.auth === `Bearer ${ADMIN.token}` || x.auth === `Bearer ${ADMIN.tokenParcial}`).map((x) => x.ruta);
+ok('Servidor', 'Los tokens del administrador solo viajan a las rutas de administración', conToken.length > 0 && conToken.every((r) => /^\/rest\/v1\/(administradores|experiencias_compartidas|cafes_compartidos|visitas|rpc\/(moderar|borrar)_(experiencia|cafe)|rpc\/borrar_pruebas)$|^\/auth\/v1\/(logout|user|factors.*)$/.test(r)) && !conToken.includes('/rest/v1/rpc/registrar_visita') && !conToken.includes('/rest/v1/rpc/enviar_experiencia'), conToken.join(','));
 ok('Servidor', 'La clave publicable nunca va en la cabecera Authorization', nube.estado.malas.length === 0);
 await raro.close(); await caido.close();
 

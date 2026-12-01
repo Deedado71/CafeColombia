@@ -5,7 +5,12 @@ import { salir } from './auth.js';
 import { registrarVisita } from './nube-base.js';
 
 const PUBLICAS = [['index.html', 'Inicio'], ['experiencias.html', 'Experiencias'], ['evidencia.html', 'Evidencia'], ['instrumentos.html', 'Instrumentos'], ['acerca.html', 'Acerca']];
-const PRIVADAS = [['panel.html', 'Panel'], ['fincas.html', 'Fincas'], ['lotes.html', 'Lotes'], ['prediccion.html', 'Predicción'], ['rueda.html', 'Rueda'], ['experiencias.html', 'Experiencias'], ['recomendaciones.html', 'Guía'], ['evidencia.html', 'Evidencia'], ['ajustes.html', 'Cuenta']];
+// menú según el tipo de cuenta: cada uno ve su parte del ciclo
+const PRIVADAS = {
+  caficultor: [['panel.html', 'Panel'], ['fincas.html', 'Fincas'], ['lotes.html', 'Lotes'], ['prediccion.html', 'Predicción'], ['rueda.html', 'Rueda'], ['experiencias.html', 'Experiencias'], ['recomendaciones.html', 'Guía'], ['evidencia.html', 'Evidencia'], ['ajustes.html', 'Cuenta']],
+  experto: [['panel.html', 'Mis catas'], ['experiencias.html', 'Cafés'], ['rueda.html', 'Rueda'], ['evidencia.html', 'Evidencia'], ['instrumentos.html', 'Instrumentos'], ['ajustes.html', 'Cuenta']],
+  consumidor: [['panel.html', 'Mis cafés'], ['experiencias.html', 'Cafés'], ['rueda.html', 'Rueda'], ['acerca.html', 'Acerca'], ['ajustes.html', 'Cuenta']],
+};
 
 // Protección contra clickjacking en el sitio publicado (GitHub Pages no permite cabeceras propias).
 if (window.top !== window.self && /\.github\.io$/.test(location.hostname)) {
@@ -27,7 +32,7 @@ export async function montar({ privada = false } = {}) {
   const pagina = actual.replace(/\.html$/, '');
   if (pagina !== 'admin') registrarVisita(pagina);
   const sesion = await leerSesion();
-  const enlaces = sesion ? PRIVADAS : PUBLICAS;
+  const enlaces = sesion ? (PRIVADAS[sesion.tipo] || PRIVADAS.caficultor) : PUBLICAS;
   const nav = h('nav', { class: 'nav', 'aria-label': 'Principal' },
     enlaces.map(([href, t]) => h('a', { href, 'aria-current': href === actual ? 'page' : null, text: t })),
     sesion ? h('button', { type: 'button', id: 'btn-salir', text: 'Salir', onclick: () => salir() })
@@ -40,7 +45,8 @@ export async function montar({ privada = false } = {}) {
 
   document.body.append(h('footer', { class: 'pie' }, h('div', {},
     h('p', { text: 'CaféHuila · Prototipo del Proyecto de Desarrollo Profesional de David Felipe González Pérez, Universidad de los Andes (asesores: Diego Pradilla y Juliana Quintana Rojas).' }),
-    h('p', { text: 'Herramienta educativa y de trazabilidad: sus modelos son exploratorios y no reemplazan la evaluación de un catador. Los datos de cada cuenta se guardan cifrados solo en este navegador; las experiencias que usted decide compartir se publican después de una revisión.' }))));
+    h('p', { text: 'Herramienta educativa y de trazabilidad: sus modelos son exploratorios y no reemplazan la evaluación de un catador. Los datos de cada cuenta se guardan cifrados solo en este navegador; las experiencias que usted decide compartir se publican después de una revisión.' }),
+    h('p', {}, h('a', { href: 'privacidad.html', text: 'Tratamiento de datos' }), ' · ', h('a', { href: 'acerca.html', text: 'Acerca de CaféHuila' }), ' · ', h('a', { href: 'https://github.com/Deedado71/CafeColombia', text: 'Código fuente' })))));
 
   document.body.append(h('dialog', { id: 'dlg-copia', 'aria-labelledby': 'dlg-copia-t' },
     h('h3', { id: 'dlg-copia-t' }, 'Copie el contenido de ', h('span', { id: 'dlg-copia-nombre' })),

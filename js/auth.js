@@ -56,9 +56,11 @@ export function segundosBloqueo(usuario) {
   return Math.max(0, Math.ceil((e.hasta - Date.now()) / 1000));
 }
 
-async function iniciarSesion(id, usuario, clave) {
+const TIPOS_CUENTA = ['caficultor', 'experto', 'consumidor'];
+async function iniciarSesion(id, usuario, clave, tipo) {
   const ahora = Date.now();
-  await guardarSesion({ uid: id, usuario, clave, creada: ahora, ultima: ahora });
+  // el tipo de cuenta solo decide el menú; los datos siguen cifrados en la bóveda
+  await guardarSesion({ uid: id, usuario, clave, tipo: TIPOS_CUENTA.includes(tipo) ? tipo : 'caficultor', creada: ahora, ultima: ahora });
 }
 
 export function bovedaVacia(perfil) {
@@ -80,7 +82,7 @@ export async function registrar(usuario, clave, perfil) {
   localStorage.setItem(kBoveda(id), JSON.stringify(await sellar(k, bovedaVacia(perfil), id)));
   todos[u] = { uid: id, sal: aB64(sal), iter: ITERACIONES, creado: new Date().toISOString() };
   escribirJSON(K_USUARIOS, todos);
-  await iniciarSesion(id, u, k);
+  await iniciarSesion(id, u, k, perfil?.tipo);
   return id;
 }
 
@@ -93,15 +95,16 @@ export async function ingresar(usuario, clave) {
   // se deriva la clave aunque el usuario no exista, para no delatarlo por el tiempo de respuesta
   const sal = reg ? deB64(reg.sal) : aleatorio(16);
   const k = await derivarClave(String(clave ?? ''), sal, reg ? reg.iter : ITERACIONES);
+  let datos;
   try {
     if (!reg) throw new Error('no existe');
-    await abrir(k, JSON.parse(localStorage.getItem(kBoveda(reg.uid))), reg.uid);
+    datos = await abrir(k, JSON.parse(localStorage.getItem(kBoveda(reg.uid))), reg.uid);
   } catch {
     registrarFallo(u);
     throw new Error(MENSAJE_GENERICO);
   }
   limpiarFallos(u);
-  await iniciarSesion(reg.uid, u, k);
+  await iniciarSesion(reg.uid, u, k, datos?.perfil?.tipo);
   return reg.uid;
 }
 

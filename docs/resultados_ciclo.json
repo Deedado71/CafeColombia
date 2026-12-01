@@ -1,0 +1,172 @@
+[
+  {
+    "nombre": "Caficultor: menú de finca (Fincas, Lotes, Predicción)",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Caficultor: su panel muestra fincas, lotes y «Lo que dicen de sus cafés»",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Caficultor: no publica sin aceptar el tratamiento de datos",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Caficultor: su café llega a CaféHuila como pendiente",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Caficultor: el botón de publicar desaparece una vez enviado",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Público: un café pendiente no aparece en el catálogo",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Administrador: con el factor ya registrado solo pide el código",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Administrador: publica el café",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Público: el café aprobado aparece para todos",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Experto: menú propio (Mis catas, Cafés) sin fincas ni lotes",
+    "ok": true,
+    "detalle": "Mis catas, Cafés, Rueda, Evidencia, Instrumentos, Cuenta"
+  },
+  {
+    "nombre": "Experto: su panel es el de catas",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Experto: el formulario de cata tiene los 9 atributos y las 31 notas",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Experto: exige al menos cinco atributos",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Experto: no deja marcar más de 8 notas",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Experto: la cata llega pendiente con puntajes y notas",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Experto: su panel lista sus catas en revisión",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Experto: calibración frente al panel en el café del estudio",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Experto: las notas que más marca",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Consumidor: menú propio (Mis cafés, Cafés) sin fincas ni catas",
+    "ok": true,
+    "detalle": "Mis cafés, Cafés, Rueda, Acerca, Cuenta"
+  },
+  {
+    "nombre": "Consumidor: antes de probar recibe los mejor calificados del panel",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Consumidor: no ve el formulario de cata de experto",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Consumidor: solo puede contar como consumidor",
+    "ok": true,
+    "detalle": "consumidor"
+  },
+  {
+    "nombre": "Consumidor: si manipula el formulario para hacerse pasar por catador, se rechaza",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Consumidor: su experiencia se guarda y llega pendiente",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Consumidor: su panel lista sus cafés y su rueda de gustos",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Consumidor: le recomienda cafés que comparten lo que le gustó y que no ha probado",
+    "ok": true,
+    "detalle": "Bourbon rojo naturalComparte: chocolate amargogusto 5,5Papayo lavadoComparte: chocolate amargogusto 4,4Caturro lavadoComparte: chocolate amargogusto 4,9"
+  },
+  {
+    "nombre": "Administrador: publica la cata y la experiencia",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Caficultor: recibe la cata del experto y la experiencia del consumidor",
+    "ok": true,
+    "detalle": "Finca La Esperanzapublicado1 cata de expertos (gusto 8,0) · 1 consumidor (gusto 8,0) · 100 % lo compraríaPalabras: meloso, carameloLas tardes en la plaza de Pitalito"
+  },
+  {
+    "nombre": "Caficultor: ve las palabras y el recuerdo",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Café: la tabla de catas muestra la media de expertos",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Café: su rueda suma las notas de la cata (Caramelo •)",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Cuenta: cambiar de consumidor a experto cambia el menú y el panel",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Sin errores de JavaScript en el ciclo",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "La clave publicable nunca va en Authorization",
+    "ok": true,
+    "detalle": ""
+  }
+]

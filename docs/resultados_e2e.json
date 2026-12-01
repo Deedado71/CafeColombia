@@ -150,6 +150,11 @@
     "detalle": ""
   },
   {
+    "nombre": "Experiencias: en modo cata otra persona registra con su propio rol (consumidor)",
+    "ok": true,
+    "detalle": ""
+  },
+  {
     "nombre": "Experiencias: CSV con el formato de la plantilla de la rueda",
     "ok": true,
     "detalle": ""
@@ -190,6 +195,11 @@
     "detalle": ""
   },
   {
+    "nombre": "Sin cuenta: no envía sin aceptar el tratamiento de datos (Ley 1581)",
+    "ok": true,
+    "detalle": ""
+  },
+  {
     "nombre": "Sin cuenta: la experiencia llega pendiente y no se guarda en el dispositivo",
     "ok": true,
     "detalle": ""
@@ -215,6 +225,16 @@
     "detalle": ""
   },
   {
+    "nombre": "Administración: la primera vez pide registrar la app autenticadora (QR y clave)",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Administración: un código equivocado no deja entrar",
+    "ok": true,
+    "detalle": ""
+  },
+  {
     "nombre": "Administración: lista las pendientes (incluidas las nuevas)",
     "ok": true,
     "detalle": ""
@@ -225,7 +245,12 @@
     "detalle": ""
   },
   {
-    "nombre": "Administración: el token no se guarda en el navegador",
+    "nombre": "Administración: los tokens no se guardan en el navegador",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "nombre": "Administración: el QR y la clave del factor se borran al entrar",
     "ok": true,
     "detalle": ""
   },

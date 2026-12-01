@@ -1,7 +1,7 @@
 // Bóveda cifrada del caficultor: perfil, fincas, lotes y notas de la rueda.
 import { requerirSesion, kBoveda, leerSesion } from './auth.js';
 import { sellar, abrir } from './crypto.js';
-import { texto, numero, opcion, fecha, uid } from './util.js';
+import { texto, numero, opcion, fecha, uid, hoy } from './util.js';
 import { VARIEDADES, PROCESOS, TUESTES, CANALES, ATRIBUTOS, FAMILIAS } from './model.js';
 import { CAFES_PANEL } from './experiencias-panel.js';
 
@@ -25,6 +25,16 @@ export const ROLES = [
   ['consumidor', 'Consumidor', 'consumidores'],
 ];
 // Familias de la plantilla de registro de la rueda (modulo_rueda/plantilla_registro.csv).
+// Tipos de cuenta: cada uno cierra una parte del ciclo (producir, catar, tomar).
+export const TIPOS = [
+  ['caficultor', 'Caficultor o productor', 'Registro mi finca, mis lotes y mis cafés, y recibo lo que opinan expertos y consumidores.'],
+  ['experto', 'Experto: catador, barista o tostador', 'Cato cafés con el protocolo RATA y comparo mis puntajes con los del panel.'],
+  ['consumidor', 'Consumidor', 'Cuento qué cafés me gustan y descubro otros parecidos.'],
+];
+export const ROLES_POR_TIPO = { caficultor: ['caficultor'], experto: ['catador', 'tostador', 'barista', 'comerciante'], consumidor: ['consumidor'] };
+// Atributos de la hoja de cata del panel (RATA adaptado del CVA) y sus 31 notas.
+export const ATRIBUTOS_CATA = [['fragancia', 'Fragancia'], ['aroma', 'Aroma'], ['acidez', 'Acidez'], ['dulzor', 'Dulzor'], ['amargor', 'Amargor'], ['cuerpo', 'Cuerpo'], ['astringencia', 'Astringencia'], ['residual', 'Residual'], ['gusto', 'Gusto global']];
+export const NOTAS_HOJA = ['Fresa', 'Ciruela', 'Cereza', 'Vino tinto', 'Maracuyá', 'Mango', 'Durazno', 'Lima', 'Limón', 'Limón mandarino', 'Naranja', 'Bergamota', 'Jazmín', 'Rosa', 'Manzanilla', 'Azúcar morena', 'Caramelo', 'Galleta', 'Malta', 'Miel de abejas', 'Nuez', 'Avellana', 'Almendra', 'Chocolate de leche', 'Cocoa', 'Chocolate amargo', 'Canela', 'Cardamomo', 'Tabaco', 'Tierra mojada', 'Madera'];
 export const FAMILIAS_REGISTRO = ['', 'Floral', 'Frutal', 'Cítrico', 'Dulce', 'Tostado', 'Especiado', 'Terroso', 'Fermentado', 'Nuez', 'Otra'];
 export const COMPRA = ['', 'Sí', 'Tal vez', 'No'];
 const ID_RE = /^[a-z0-9]{1,20}$/;
@@ -60,7 +70,22 @@ export async function guardar(sesion, datos) {
 
 // ---------- normalización: todo dato que entra pasa por aquí ----------
 export function normalizarPerfil(p = {}) {
-  return { nombre: texto(p.nombre, 80), municipio: texto(p.municipio, 60) || 'Pitalito', departamento: texto(p.departamento, 60) || 'Huila' };
+  return { nombre: texto(p.nombre, 80), municipio: texto(p.municipio, 60) || 'Pitalito', departamento: texto(p.departamento, 60) || 'Huila', tipo: opcion(p.tipo, TIPOS.map((t) => t[0]), 'caficultor') };
+}
+
+/** Puntajes de una cata: solo los nueve atributos, enteros de 1 a 9. */
+export function normalizarPuntajes(p) {
+  const out = {};
+  if (!p || typeof p !== 'object' || Array.isArray(p)) return out;
+  for (const [k] of ATRIBUTOS_CATA) {
+    const v = Number(p[k]);
+    if (Number.isInteger(v) && v >= 1 && v <= 9) out[k] = v;
+  }
+  return out;
+}
+/** Notas de una cata: solo las de la hoja, sin repetir, máximo 8. */
+export function normalizarNotas(n) {
+  return Array.isArray(n) ? [...new Set(n.filter((x) => NOTAS_HOJA.includes(x)))].slice(0, 8) : [];
 }
 
 export function normalizarFinca(f = {}) {
@@ -145,7 +170,7 @@ export function normalizarNota(n = {}) {
     referencia: texto(n.referencia, 80),
     recuerdo: texto(n.recuerdo, 160),
     lugar: texto(n.lugar, 80),
-    fecha: new Date().toISOString().slice(0, 10),
+    fecha: hoy(),
   };
 }
 
@@ -161,6 +186,8 @@ export function normalizarCafe(c = {}, lotes = []) {
     proceso: texto(c.proceso, 40),
     tostador: texto(c.tostador, 60),
     loteId: lotes.some((l) => l.id === c.loteId) ? c.loteId : null,
+    // '' si solo está en este dispositivo; 'enviado' si se mandó a CaféHuila para publicarlo
+    publicado: c.publicado === 'enviado' ? 'enviado' : '',
   };
 }
 
@@ -169,7 +196,9 @@ export function normalizarExperiencia(e = {}, idsCafe = []) {
   const cafe = String(e.cafe || '');
   if (!ID_RE.test(cafe) || !idsCafe.includes(cafe)) throw new RangeError('Elija un café de la lista');
   const palabra = texto(e.palabra, 40), recuerdo = texto(e.recuerdo, 300);
-  if (!palabra && !recuerdo) throw new RangeError('Escriba al menos una palabra o un recuerdo');
+  const puntajes = normalizarPuntajes(e.puntajes);
+  if (!palabra && !recuerdo && !Object.keys(puntajes).length) throw new RangeError('Escriba al menos una palabra o un recuerdo');
+  const gusto = numero(e.gusto, 1, 9, 'Gusto') ?? puntajes.gusto ?? null;
   return {
     id: /^[a-z0-9]{6,20}$/.test(e.id || '') ? e.id : uid(),
     cafe,
@@ -181,9 +210,11 @@ export function normalizarExperiencia(e = {}, idsCafe = []) {
     donde: texto(e.donde, 80),
     recuerdo,
     intensidad: numero(e.intensidad, 0, 10, 'Intensidad'),
-    gusto: numero(e.gusto, 1, 9, 'Gusto'),
+    gusto,
     compraria: opcion(e.compraria, COMPRA, ''),
-    fecha: fecha(e.fecha) || new Date().toISOString().slice(0, 10),
+    puntajes,
+    notas: normalizarNotas(e.notas),
+    fecha: fecha(e.fecha) || hoy(),
     // identificador de la copia compartida en CaféHuila (Supabase), si se compartió
     nube: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(e.nube || '') ? e.nube : '',
   };
