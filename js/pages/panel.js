@@ -19,7 +19,7 @@ $(`#panel-${tipo}`).classList.remove('hidden');
 
 const modulo = await MODULOS[tipo]();
 modulo.pintar(sesion, datos, null);
-// lo publicado en CaféHuila llega después
+// lo publicado en Voz de Origen llega después
 cargarCompartido().then((c) => {
   if (modulo.pintarRetro) modulo.pintarRetro(datos, c);
   else modulo.pintar(sesion, datos, c);

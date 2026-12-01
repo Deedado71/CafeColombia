@@ -1,10 +1,10 @@
-# Seguridad de CaféHuila
+# Seguridad de Voz de Origen
 
-Este documento resume cómo protegí las cuentas de caficultores, expertos y consumidores y lo que se comparte en CaféHuila, qué pruebas corrí y qué límites tiene todavía el prototipo.
+Este documento resume cómo protegí las cuentas de caficultores, expertos y consumidores y lo que se comparte en Voz de Origen, qué pruebas corrí y qué límites tiene todavía el prototipo.
 
 ## Modelo de amenazas
 
-CaféHuila es un sitio estático (GitHub Pages). Las cuentas no tienen servidor: cada una vive cifrada en el navegador donde se creó. El único servidor es Supabase, para los cafés, catas y experiencias que se comparten (con moderación) y el conteo de visitas. Las amenazas que cubrí son:
+Voz de Origen es un sitio estático (GitHub Pages). Las cuentas no tienen servidor: cada una vive cifrada en el navegador donde se creó. El único servidor es Supabase, para los cafés, catas y experiencias que se comparten (con moderación) y el conteo de visitas. Las amenazas que cubrí son:
 
 1. Otra persona que usa el mismo computador o celular y abre las herramientas del navegador.
 2. Texto malicioso guardado en un campo (nombre de finca, notas, código de lote, comentarios y marcas en Experiencias) que intente ejecutar código (XSS almacenado).
@@ -109,7 +109,7 @@ Todas las suites abren Chromium sin interfaz con Playwright. Supabase se reempla
 | Caficultor: menú de finca (Fincas, Lotes, Predicción) | Pasa |
 | Caficultor: su panel muestra fincas, lotes y «Lo que dicen de sus cafés» | Pasa |
 | Caficultor: no publica sin aceptar el tratamiento de datos | Pasa |
-| Caficultor: su café llega a CaféHuila como pendiente | Pasa |
+| Caficultor: su café llega a Voz de Origen como pendiente | Pasa |
 | Caficultor: el botón de publicar desaparece una vez enviado | Pasa |
 | Público: un café pendiente no aparece en el catálogo | Pasa |
 | Administrador: con el factor ya registrado solo pide el código | Pasa |

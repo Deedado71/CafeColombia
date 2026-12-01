@@ -38,15 +38,15 @@ export async function montar({ privada = false } = {}) {
     sesion ? h('button', { type: 'button', id: 'btn-salir', text: 'Salir', onclick: () => salir() })
       : h('a', { href: 'cuenta.html', 'aria-current': actual === 'cuenta.html' ? 'page' : null, text: 'Ingresar' }));
   const top = h('header', { class: 'top' }, h('div', { class: 'top-in' },
-    h('a', { class: 'brand', href: sesion ? 'panel.html' : 'index.html' }, logo(), 'CaféHuila'),
+    h('a', { class: 'brand', href: sesion ? 'panel.html' : 'index.html' }, logo(), 'Voz de Origen'),
     sesion ? h('span', { class: 'who', title: 'Sesión abierta', text: '@' + sesion.usuario }) : null,
     nav));
   document.body.prepend(top);
 
   document.body.append(h('footer', { class: 'pie' }, h('div', {},
-    h('p', { text: 'CaféHuila · Prototipo del Proyecto de Desarrollo Profesional de David Felipe González Pérez, Universidad de los Andes (asesores: Diego Pradilla y Juliana Quintana Rojas).' }),
+    h('p', { text: 'Voz de Origen · Proyecto de Desarrollo Profesional de David Felipe González Pérez, Universidad de los Andes (asesores: Diego Pradilla y Juliana Quintana Rojas).' }),
     h('p', { text: 'Herramienta educativa y de trazabilidad: sus modelos son exploratorios y no reemplazan la evaluación de un catador. Los datos de cada cuenta se guardan cifrados solo en este navegador; las experiencias que usted decide compartir se publican después de una revisión.' }),
-    h('p', {}, h('a', { href: 'privacidad.html', text: 'Tratamiento de datos' }), ' · ', h('a', { href: 'acerca.html', text: 'Acerca de CaféHuila' }), ' · ', h('a', { href: 'https://github.com/Deedado71/CafeColombia', text: 'Código fuente' })))));
+    h('p', {}, h('a', { href: 'privacidad.html', text: 'Tratamiento de datos' }), ' · ', h('a', { href: 'acerca.html', text: 'Acerca de Voz de Origen' }), ' · ', h('a', { href: 'https://github.com/Deedado71/CafeColombia', text: 'Código fuente' })))));
 
   document.body.append(h('dialog', { id: 'dlg-copia', 'aria-labelledby': 'dlg-copia-t' },
     h('h3', { id: 'dlg-copia-t' }, 'Copie el contenido de ', h('span', { id: 'dlg-copia-nombre' })),

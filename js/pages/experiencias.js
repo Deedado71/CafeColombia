@@ -17,7 +17,7 @@ const sesion = abierta?.sesion || null;
 const datos = abierta?.datos || null;
 const tipo = sesion ? (sesion.tipo || datos?.perfil?.tipo || 'caficultor') : null;
 const estado = $('#estado');
-// lo publicado en CaféHuila; null mientras carga
+// lo publicado en Voz de Origen; null mientras carga
 let compartido = null;
 const compartidas = () => compartido?.experiencias || [];
 const compartidasDe = (id) => compartidas().filter((x) => x.cafe === id);
@@ -39,7 +39,7 @@ function partirNombre(nombre) {
   const k = Math.ceil(w.length / 2);
   return [w.slice(0, k).join(' ').slice(0, 16), w.slice(k).join(' ').slice(0, 16)];
 }
-const NOTA_RUEDA = 'Cada rueda tiene su propia escala: el descriptor más marcado en este café tiene el color más fuerte y lo que nadie marcó queda en gris. El número es el porcentaje de hojas del panel que lo marcaron. Los de esencia colombiana, la panela y lo quemado se cuentan en las palabras y los recuerdos. Un punto (•) indica que hay registros suyos o compartidos en CaféHuila; los segmentos punteados son descriptores nuevos que llegaron por las experiencias.';
+const NOTA_RUEDA = 'Cada rueda tiene su propia escala: el descriptor más marcado en este café tiene el color más fuerte y lo que nadie marcó queda en gris. El número es el porcentaje de hojas del panel que lo marcaron. Los de esencia colombiana, la panela y lo quemado se cuentan en las palabras y los recuerdos. Un punto (•) indica que hay registros suyos o compartidos en Voz de Origen; los segmentos punteados son descriptores nuevos que llegaron por las experiencias.';
 function pintarRueda(svg, lista, nota, rueda, titulo) {
   dibujarRuedaCompleta(svg, rueda, titulo);
   const top = clear(lista);
@@ -64,7 +64,7 @@ function voces(cafe) {
   }
   const ya = new Set(mias.map((e) => e.nube).filter(Boolean));
   for (const x of compartidasDe(cafe.id).filter((x) => !ya.has(x.id))) {
-    out.push({ ...x, grupo: ROL[x.rol].g, quien: ROL[x.rol].t, fuente: [x.alias || 'Anónimo', x.donde, x.fecha, 'CaféHuila'].filter(Boolean).join(' · '), propia: null, comunidad: true });
+    out.push({ ...x, grupo: ROL[x.rol].g, quien: ROL[x.rol].t, fuente: [x.alias || 'Anónimo', x.donde, x.fecha, 'Voz de Origen'].filter(Boolean).join(' · '), propia: null, comunidad: true });
   }
   return out;
 }
@@ -110,8 +110,8 @@ function pintarCafe(c) {
   if (c.delPanel) {
     k.append(kpi(fmt(c.panel.gusto, 1), `gusto medio del panel (${c.panel.n} hojas)`), kpi(fmt(c.panel.disfruto, 0) + ' %', 'lo disfrutó'), kpi(fmt(c.panel.compraria, 0) + ' %', 'lo compraría'));
   }
-  if (r.gustoExpertos !== null) k.append(kpi(fmt(r.gustoExpertos, 1), `gusto de ${r.expertos} ${r.expertos === 1 ? 'experto' : 'expertos'} en CaféHuila`));
-  if (r.gustoConsumidores !== null) k.append(kpi(fmt(r.gustoConsumidores, 1), `gusto de ${r.consumidores} ${r.consumidores === 1 ? 'consumidor' : 'consumidores'} en CaféHuila`));
+  if (r.gustoExpertos !== null) k.append(kpi(fmt(r.gustoExpertos, 1), `gusto de ${r.expertos} ${r.expertos === 1 ? 'experto' : 'expertos'} en Voz de Origen`));
+  if (r.gustoConsumidores !== null) k.append(kpi(fmt(r.gustoConsumidores, 1), `gusto de ${r.consumidores} ${r.consumidores === 1 ? 'consumidor' : 'consumidores'} en Voz de Origen`));
   if (!c.delPanel && r.compraria !== null) k.append(kpi(fmt(r.compraria, 0) + ' %', 'lo compraría'));
   if (!k.childElementCount) k.append(kpi('0', 'experiencias registradas'));
 
@@ -129,7 +129,7 @@ function pintarCafe(c) {
   if (c.delPanel) filas.push(['Catadores básicos (panel)', c.panel.catador], ['Consumidores (panel)', c.panel.consumidor]);
   for (const [g, t] of GRUPOS.slice(1)) {
     const m = media(vs.filter((v) => !v.delPanel && (v.propia || v.comunidad) && v.grupo === g).map((v) => v.gusto));
-    if (m !== null) filas.push([`${t} (CaféHuila)`, m]);
+    if (m !== null) filas.push([`${t} (Voz de Origen)`, m]);
   }
   if (!filas.length) barras.append(h('p', { class: 'muted', text: 'Sin calificaciones todavía.' }));
   for (const [t, m] of filas) {
@@ -191,7 +191,7 @@ function pintarPublicar(c) {
   if (!(sesion && c.propio)) return;
   const enviado = c.publicado === 'enviado';
   $('#publicar-estado').textContent = c.aprobado
-    ? 'Publicado: cualquier persona puede verlo en CaféHuila y contar su experiencia o catarlo.'
+    ? 'Publicado: cualquier persona puede verlo en Voz de Origen y contar su experiencia o catarlo.'
     : enviado ? 'Enviado: está en revisión. Cuando el administrador lo apruebe, aparecerá para todos.'
       : 'Por ahora solo está en este dispositivo. Publíquelo para que expertos y consumidores lo encuentren, lo caten y le cuenten qué les pareció.';
   $('#publicar-form').classList.toggle('hidden', enviado || c.aprobado);
@@ -208,7 +208,7 @@ $('#btn-publicar').addEventListener('click', async (ev) => {
     const local = datos.cafes.find((x) => x.id === c.id);
     local.publicado = 'enviado';
     await guardar(sesion, datos);
-    aviso(estado, 'ok', `${c.nombre} se envió a CaféHuila. Se publicará cuando el administrador lo revise.`);
+    aviso(estado, 'ok', `${c.nombre} se envió a Voz de Origen. Se publicará cuando el administrador lo revise.`);
     mostrar(false);
   } catch (e) { aviso(estado, 'bad', `No se pudo enviar: ${e.message}`); } finally { boton.disabled = false; }
 });
@@ -287,7 +287,7 @@ if (sesion) {
   $('#e-sin-cuenta').classList.remove('hidden');
   $('#e-guardar').textContent = 'Enviar experiencia';
 }
-// el consentimiento aparece cuando la experiencia va a CaféHuila
+// el consentimiento aparece cuando la experiencia va a Voz de Origen
 const actualizarAcepta = () => $('#e-acepta-caja').classList.toggle('hidden', Boolean(sesion) && !$('#e-compartir').checked);
 $('#e-compartir').addEventListener('change', actualizarAcepta);
 actualizarAcepta();
@@ -337,11 +337,11 @@ $('#form-cafe').addEventListener('submit', async (ev) => {
     await guardar(sesion, datos);
     $('#form-cafe').reset();
     location.hash = `cafe-${c.id}`;
-    aviso(estado, 'ok', `Se agregó ${c.nombre}. Ya puede contar experiencias con este café${tipo === 'consumidor' ? '' : ' y publicarlo en CaféHuila'}.`);
+    aviso(estado, 'ok', `Se agregó ${c.nombre}. Ya puede contar experiencias con este café${tipo === 'consumidor' ? '' : ' y publicarlo en Voz de Origen'}.`);
   } catch (e) { aviso(estado, 'bad', e.message); }
 });
 
-/** Guarda en el dispositivo (si hay cuenta) y comparte en CaféHuila (si se pidió). */
+/** Guarda en el dispositivo (si hay cuenta) y comparte en Voz de Origen (si se pidió). */
 async function registrar(e, compartir) {
   let enviada = false, fallo = '';
   if (compartir) {
@@ -373,10 +373,10 @@ $('#form-exp').addEventListener('submit', async (ev) => {
     const { enviada, fallo } = await registrar(e, compartir);
     if (!sesion) {
       $('#form-exp').reset();
-      aviso(estado, 'ok', 'Gracias. Su experiencia llegó a CaféHuila y se publicará cuando el administrador la revise.');
+      aviso(estado, 'ok', 'Gracias. Su experiencia llegó a Voz de Origen y se publicará cuando el administrador la revise.');
       return;
     }
-    const extra = compartir ? (enviada ? ' Además se envió a CaféHuila y se publicará cuando el administrador la revise.' : ` No se pudo compartir (${fallo}); quedó guardada solo en este dispositivo.`) : '';
+    const extra = compartir ? (enviada ? ' Además se envió a Voz de Origen y se publicará cuando el administrador la revise.' : ` No se pudo compartir (${fallo}); quedó guardada solo en este dispositivo.`) : '';
     const modo = $('#e-modo').checked;
     const rol = $('#e-rol').value, donde = $('#e-donde').value, alias = $('#e-alias').value;
     const compartirAntes = $('#e-compartir').checked, aceptaAntes = $('#e-acepta').checked;
@@ -432,7 +432,7 @@ $('#form-cata').addEventListener('submit', async (ev) => {
     $('#cata-acepta').checked = compartir;
     for (const i of document.querySelectorAll('#cata-notas input')) i.disabled = false;
     for (const i of document.querySelectorAll('#cata-defectos select')) i.disabled = true;
-    aviso(estado, compartir && !enviada ? 'bad' : 'ok', 'Cata guardada.' + (compartir ? (enviada ? ' Se envió a CaféHuila y se publicará cuando el administrador la revise.' : ` No se pudo compartir (${fallo}).`) : ''));
+    aviso(estado, compartir && !enviada ? 'bad' : 'ok', 'Cata guardada.' + (compartir ? (enviada ? ' Se envió a Voz de Origen y se publicará cuando el administrador la revise.' : ` No se pudo compartir (${fallo}).`) : ''));
     pintarCafe(actual);
   } catch (err) { aviso(estado, 'bad', err.message); } finally { boton.disabled = false; }
 });
@@ -463,6 +463,6 @@ mostrar();
 // lo publicado llega después, sin frenar la página
 cargarCompartido().then((c) => {
   compartido = c;
-  if (c.error) $('#nube-nota').textContent = 'Por ahora no se pudo cargar lo compartido en CaféHuila; se muestran el panel y sus registros.';
+  if (c.error) $('#nube-nota').textContent = 'Por ahora no se pudo cargar lo compartido en Voz de Origen; se muestran el panel y sus registros.';
   mostrar(false);
 });

@@ -43,7 +43,7 @@ async function crearCuenta(page, tipo, nombre, usuario) {
   return codigoRec;
   await page.waitForSelector('.top .nav');
 }
-const menu = async (page) => (await page.$$eval('.top .nav a', (as) => as.map((a) => a.textContent.trim())));
+const menu = async (page) => { await page.waitForSelector('.top .nav a'); return page.$$eval('.top .nav a', (as) => as.map((a) => a.textContent.trim())); };
 
 // ===== 1. Caficultor: registra y publica su café
 const caf = await persona();
@@ -126,6 +126,7 @@ const con = await persona();
 await crearCuenta(con.page, 'consumidor', 'Camila', 'camila.toma.cafe');
 const menuCon = await menu(con.page);
 ok('Consumidor: menú propio (Mis cafés, Cafés) sin fincas ni catas', menuCon.includes('Mis cafés') && !menuCon.includes('Fincas') && !menuCon.includes('Mis catas'), menuCon.join(', '));
+await con.page.waitForFunction(() => document.querySelector('#co-recomendados')?.textContent.includes('Geisha'), null, { timeout: 8000 }).catch(() => {});
 ok('Consumidor: antes de probar recibe los mejor calificados del panel', (await con.page.textContent('#co-recomendados')).includes('Geisha'));
 await con.page.goto(BASE + `experiencias.html#cafe-${idCafe}`);
 await con.page.waitForSelector('#form-exp:not(.hidden)');

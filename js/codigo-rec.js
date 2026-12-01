@@ -3,7 +3,7 @@ import { h, clear, descargar, hoy } from './util.js';
 
 export function textoCodigo(usuario, codigo) {
   return [
-    'CaféHuila · Código de recuperación',
+    'Voz de Origen · Código de recuperación',
     '',
     `Usuario: ${usuario}`,
     `Código:  ${codigo}`,

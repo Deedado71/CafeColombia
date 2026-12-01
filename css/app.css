@@ -276,3 +276,4 @@ td.fecha { white-space: nowrap; }
 #t-mundo .suyo { fill: var(--cherry); stroke: white; stroke-width: 2; }
 #t-notas .fam { margin: 6px 0; }
 tr.sel td { font-weight: 700; background: var(--bg2); }
+.antetitulo { margin: 0 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #F7C86B; }

@@ -69,7 +69,7 @@ $('#form-codigo').addEventListener('submit', async (ev) => {
 });
 
 $('#btn-respaldo').addEventListener('click', () => {
-  descargar(`respaldo_cafehuila_${sesion.usuario}_${hoy()}.json`, JSON.stringify({ app: 'CaféHuila', version: 1, exportado: new Date().toISOString(), datos }, null, 2), 'application/json');
+  descargar(`respaldo_vozdeorigen_${sesion.usuario}_${hoy()}.json`, JSON.stringify({ app: 'Voz de Origen', version: 1, exportado: new Date().toISOString(), datos }, null, 2), 'application/json');
 });
 
 $('#btn-csv').addEventListener('click', () => {
@@ -84,7 +84,7 @@ $('#in-importar').addEventListener('change', async (ev) => {
   try {
     if (archivo.size > 5 * 1024 * 1024) throw new Error('El archivo supera 5 MB.');
     const json = JSON.parse(await archivo.text());
-    const nueva = normalizarBoveda(json && json.app === 'CaféHuila' ? json.datos : json);
+    const nueva = normalizarBoveda(json && (json.app === 'Voz de Origen' || json.app === 'CaféHuila') ? json.datos : json);
     Object.assign(datos, nueva);
     await guardar(sesion, datos);
     aviso(estado, 'ok', `Respaldo restaurado: ${nueva.fincas.length} fincas, ${nueva.lotes.length} lotes y ${nueva.notas.length} notas.`);

@@ -232,7 +232,7 @@ export function normalizarCafe(c = {}, lotes = []) {
     proceso: texto(c.proceso, 40),
     tostador: texto(c.tostador, 60),
     loteId: lotes.some((l) => l.id === c.loteId) ? c.loteId : null,
-    // '' si solo está en este dispositivo; 'enviado' si se mandó a CaféHuila para publicarlo
+    // '' si solo está en este dispositivo; 'enviado' si se mandó a Voz de Origen para publicarlo
     publicado: c.publicado === 'enviado' ? 'enviado' : '',
   };
 }
@@ -264,7 +264,7 @@ export function normalizarExperiencia(e = {}, idsCafe = []) {
     sentidos,
     defectos,
     fecha: fecha(e.fecha) || hoy(),
-    // identificador de la copia compartida en CaféHuila (Supabase), si se compartió
+    // identificador de la copia compartida en Voz de Origen (Supabase), si se compartió
     nube: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(e.nube || '') ? e.nube : '',
   };
 }

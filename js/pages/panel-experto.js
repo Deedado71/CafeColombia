@@ -14,7 +14,7 @@ export function pintar(sesion, datos, compartido) {
     kpi(String(catas.length), catas.length === 1 ? 'cata registrada' : 'catas registradas'),
     kpi(String(new Set(catas.map((e) => e.cafe)).size), 'cafés catados'),
     kpi(fmt(media(catas.map((e) => e.puntajes.gusto)), 1), 'gusto global medio (1–9)'),
-    kpi(compartido ? String(catas.filter((e) => publicadas.has(e.nube)).length) : '…', 'publicadas en CaféHuila'));
+    kpi(compartido ? String(catas.filter((e) => publicadas.has(e.nube)).length) : '…', 'publicadas en Voz de Origen'));
 
   // calibración: diferencia con el panel en los cafés del estudio
   const delPanel = catas.filter((e) => cafes[e.cafe]?.delPanel);

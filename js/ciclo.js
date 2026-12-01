@@ -1,4 +1,4 @@
-// El ciclo de CaféHuila: catálogo común (panel, cafés propios y cafés publicados) y resúmenes de lo que
+// El ciclo de Voz de Origen: catálogo común (panel, cafés propios y cafés publicados) y resúmenes de lo que
 // dicen productores, expertos y consumidores de cada café. Lo usan Experiencias y los tres paneles.
 import { ROLES, ATRIBUTOS_CATA, SENTIDOS, DEFECTOS } from './store.js';
 import { CAFES_PANEL, ATRIBUTOS_PANEL } from './experiencias-panel.js';
@@ -8,7 +8,7 @@ const GRUPO = Object.fromEntries(ROLES.map(([k, , g]) => [k, g]));
 export const grupoDe = (rol) => GRUPO[rol] || 'consumidores';
 export const media = (xs) => { const v = xs.filter(Number.isFinite); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
 
-/** Lo publicado en CaféHuila. Nunca lanza: sin conexión devuelve listas vacías y error = true. */
+/** Lo publicado en Voz de Origen. Nunca lanza: sin conexión devuelve listas vacías y error = true. */
 export async function cargarCompartido() {
   const [exp, cafes] = await Promise.allSettled([experienciasAprobadas(), cafesAprobados()]);
   return {
@@ -34,7 +34,7 @@ export function catalogo(datos, compartido) {
   for (const x of compartido?.experiencias || []) {
     if (vistos.has(x.cafe)) continue;
     vistos.add(x.cafe);
-    comunidad.push({ id: x.cafe, nombre: x.cafeNombre || 'Café de la comunidad', origen: 'compartido en CaféHuila', delPanel: false, comunidad: true });
+    comunidad.push({ id: x.cafe, nombre: x.cafeNombre || 'Café de la comunidad', origen: 'compartido en Voz de Origen', delPanel: false, comunidad: true });
   }
   return [...panel, ...propios, ...comunidad];
 }

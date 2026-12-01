@@ -1,4 +1,4 @@
-// Modelos del proyecto CaféHuila (PDP, Universidad de los Andes).
+// Modelos del proyecto Voz de Origen (PDP, Universidad de los Andes).
 // Todos son exploratorios: se ajustaron con 5 a 6 cafés de Pitalito y no están validados en cafés nuevos.
 
 export const FAMILIAS = ['Frutos rojos', 'Frutas tropicales', 'Cítricos', 'Floral', 'Dulce', 'Frutos secos', 'Tostado', 'Especias'];

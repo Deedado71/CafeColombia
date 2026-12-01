@@ -72,8 +72,8 @@ pintarRetro(datos, compartido);
 
 export function pintarRetro(datos, compartido) {
   const caja = clear($('#retro'));
-  if (!compartido) { caja.append(h('p', { class: 'muted', text: 'Cargando lo publicado en CaféHuila…' })); return; }
-  if (compartido.error) caja.append(h('p', { class: 'msg warn', text: 'No se pudo cargar lo publicado en CaféHuila; intente más tarde.' }));
+  if (!compartido) { caja.append(h('p', { class: 'muted', text: 'Cargando lo publicado en Voz de Origen…' })); return; }
+  if (compartido.error) caja.append(h('p', { class: 'msg warn', text: 'No se pudo cargar lo publicado en Voz de Origen; intente más tarde.' }));
   if (!datos.cafes.length) {
     caja.append(h('p', {}, 'Todavía no ha registrado cafés. ', h('a', { href: 'experiencias.html#todos', text: 'Registre su café o su marca' }), ' y publíquelo para que expertos y consumidores lo caten y le cuenten qué les pareció.'));
     return;

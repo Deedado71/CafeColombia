@@ -1,4 +1,6 @@
-# CaféHuila
+# Voz de Origen
+
+Página web del Proyecto de Desarrollo Profesional de David Felipe González Pérez en la Universidad de los Andes (asesores: Diego Pradilla y Juliana Quintana Rojas). Antes se llamaba CaféHuila; el repositorio conserva el nombre CafeColombia.
 
 Prototipo web multipágina donde el café del Huila se cuenta por quien lo cultiva, lo cata y lo toma. Cada caficultor sigue sus fincas y lotes de la cosecha a la taza y publica su café; los expertos lo catan con la hoja del panel RATA; los consumidores cuentan si les gustó y si lo comprarían; y el caficultor recibe todo en su panel para mejorar su próximo lote.
 

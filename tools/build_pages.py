@@ -1,4 +1,4 @@
-"""Genera las páginas HTML de CaféHuila con la misma cabecera de seguridad.
+"""Genera las páginas HTML de Voz de Origen con la misma cabecera de seguridad.
 
 Uso: python3 tools/build_pages.py [--sin-csp]
 --sin-csp genera una copia para la vista previa en claude.ai, que ya aplica su propia política.
@@ -20,14 +20,14 @@ HEAD = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {csp}<meta name="referrer" content="no-referrer">
-<meta name="description" content="CaféHuila: el café del Huila contado por quien lo cultiva, lo cata y lo toma. Seguimiento de fincas y lotes, catas de expertos, experiencias de consumidores y la rueda de sabores de Pitalito.">
+<meta name="description" content="Voz de Origen: el café del Huila contado por quien lo cultiva, lo cata y lo toma. Seguimiento de fincas y lotes, catas de expertos, experiencias de consumidores y la rueda de sabores de Pitalito.">
 <meta name="theme-color" content="#14402A">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="CaféHuila">
-<meta property="og:title" content="{titulo} · CaféHuila">
+<meta property="og:site_name" content="Voz de Origen">
+<meta property="og:title" content="{titulo} · Voz de Origen">
 <meta property="og:description" content="El café del Huila contado por quien lo cultiva, lo cata y lo toma.">
 <meta property="og:locale" content="es_CO">
-<title>{titulo} · CaféHuila</title>
+<title>{titulo} · Voz de Origen</title>
 <link rel="icon" href="img/icono.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/app.css">
 </head>
@@ -65,6 +65,7 @@ PAGINAS = {
 <section class="hero">
   <div class="hero-in">
     <div>
+      <p class="antetitulo">Universidad de los Andes · 2026</p>
       <h1>El café del Huila, contado por quien lo cultiva, lo cata y lo toma</h1>
       <p>El caficultor sigue su finca de la cosecha a la taza y publica su café; los expertos lo catan con la hoja del panel de Pitalito; los consumidores cuentan si les gustó y si lo comprarían. Todo vuelve al caficultor para mejorar su próximo lote.</p>
       <div class="row">
@@ -121,7 +122,7 @@ PAGINAS = {
         <div class="row"><button class="btn" type="submit">Poner contraseña nueva</button><a class="btn ghost" href="#ingresar">Volver</a></div>
       </form>
       <form id="form-crear" class="stack hidden" method="post" autocomplete="on" novalidate>
-        <fieldset class="tipos"><legend>¿Cómo va a usar CaféHuila?</legend><div id="cr-tipos" class="opciones-tipo"></div></fieldset>
+        <fieldset class="tipos"><legend>¿Cómo va a usar Voz de Origen?</legend><div id="cr-tipos" class="opciones-tipo"></div></fieldset>
         <div class="field"><label for="cr-nombre" id="cr-nombre-label">Nombre del caficultor o de la finca</label><input id="cr-nombre" autocomplete="name" maxlength="80" required></div>
         <div class="form-grid">
           <div class="field"><label for="cr-municipio">Municipio</label><input id="cr-municipio" value="Pitalito" maxlength="60"></div>
@@ -135,8 +136,8 @@ PAGINAS = {
     </div>
     <div class="card">
       <h2>Su cuenta, en su dispositivo</h2>
-      <p>CaféHuila no envía sus datos a ningún servidor. Su contraseña se transforma con PBKDF2 (310 000 iteraciones) en una clave que cifra sus fincas y lotes con AES-GCM de 256 bits.</p>
-      <p>Al crear la cuenta recibe un <b>código de recuperación</b> de 20 letras y números. Si olvida la contraseña o el usuario, con ese código pone una contraseña nueva sin perder sus datos. Sin el código, nadie puede abrirlos, ni siquiera CaféHuila: guárdelo impreso o en un lugar seguro, y descargue un respaldo desde «Cuenta» de vez en cuando.</p>
+      <p>Voz de Origen no envía sus datos a ningún servidor. Su contraseña se transforma con PBKDF2 (310 000 iteraciones) en una clave que cifra sus fincas y lotes con AES-GCM de 256 bits.</p>
+      <p>Al crear la cuenta recibe un <b>código de recuperación</b> de 20 letras y números. Si olvida la contraseña o el usuario, con ese código pone una contraseña nueva sin perder sus datos. Sin el código, nadie puede abrirlos, ni siquiera Voz de Origen: guárdelo impreso o en un lugar seguro, y descargue un respaldo desde «Cuenta» de vez en cuando.</p>
       <p class="muted">La sesión se cierra sola tras 30 minutos sin actividad.</p>
     </div>
   </div>
@@ -160,7 +161,7 @@ PAGINAS = {
   <div class="card"><h2>Lotes y etapas</h2><div class="scroll"><table class="stack" id="tabla-lotes"><thead><tr><th>Lote</th><th>Finca</th><th>Cosecha</th><th>Etapas</th><th>Perfil dominante</th><th class="num">Gusto</th></tr></thead><tbody></tbody></table></div></div>
   <div class="card">
     <div class="row spread"><h2>Lo que dicen de sus cafés</h2><a class="btn ghost" href="experiencias.html#todos">Mis cafés en Experiencias</a></div>
-    <p class="muted">Catas de expertos y experiencias de consumidores publicadas en CaféHuila sobre los cafés que usted registró. Así se cierra el ciclo: lo que dicen orienta el próximo lote.</p>
+    <p class="muted">Catas de expertos y experiencias de consumidores publicadas en Voz de Origen sobre los cafés que usted registró. Así se cierra el ciclo: lo que dicen orienta el próximo lote.</p>
     <div id="retro"></div>
   </div>
   </div>
@@ -326,7 +327,7 @@ PAGINAS = {
 <main>
   <h1>Experiencias: el café contado por quien lo cultiva, lo cata y lo toma</h1>
   <p class="lead">Un café no es solo un conjunto de sabores. Aquí cada café y cada marca reúne lo que dijeron quienes lo probaron: la palabra que les vino, el recuerdo que les trajo, si les gustó y si lo comprarían. Las primeras voces son las del panel RATA de Pitalito; caficultores, expertos y consumidores pueden sumar las suyas.</p>
-  <ol class="ciclo" aria-label="El ciclo de CaféHuila">
+  <ol class="ciclo" aria-label="El ciclo de Voz de Origen">
     <li><b>El caficultor</b> registra su café y lo publica.</li>
     <li><b>Los expertos</b> lo catan con la hoja del panel.</li>
     <li><b>Los consumidores</b> cuentan si les gustó y si lo comprarían.</li>
@@ -344,7 +345,7 @@ PAGINAS = {
         <div><h3>Lo que más marcó el panel</h3><ul class="rueda-leyenda" id="top-general"></ul><p class="muted small" id="nota-general"></p></div>
       </div>
     </div>
-    <div class="card hidden" id="caja-ingresar"><h2>Cuente su experiencia</h2><p>Abra cualquier café y deje su palabra, su recuerdo y si lo compraría: llega a CaféHuila y se publica cuando el administrador la revisa. Con una cuenta, sea caficultor, experto o consumidor, también puede catarlo con la hoja del panel, escribir lo que sintió en nariz, lengua y boca, y señalar defectos. Para registrar sus propios cafés y marcas, y guardar sus registros cifrados en este dispositivo, <a href="cuenta.html#crear">cree una cuenta</a> o <a href="cuenta.html#ingresar">ingrese</a>.</p></div>
+    <div class="card hidden" id="caja-ingresar"><h2>Cuente su experiencia</h2><p>Abra cualquier café y deje su palabra, su recuerdo y si lo compraría: llega a Voz de Origen y se publica cuando el administrador la revisa. Con una cuenta, sea caficultor, experto o consumidor, también puede catarlo con la hoja del panel, escribir lo que sintió en nariz, lengua y boca, y señalar defectos. Para registrar sus propios cafés y marcas, y guardar sus registros cifrados en este dispositivo, <a href="cuenta.html#crear">cree una cuenta</a> o <a href="cuenta.html#ingresar">ingrese</a>.</p></div>
     <form class="card stack hidden" id="form-cafe" novalidate>
       <h2 id="form-cafe-titulo">Agregar un café o una marca</h2>
       <div class="form-grid">
@@ -377,10 +378,10 @@ PAGINAS = {
       </div>
     </div>
     <div class="card hidden" id="caja-publicar">
-      <h3>Publicar este café en CaféHuila</h3>
+      <h3>Publicar este café en Voz de Origen</h3>
       <p class="muted" id="publicar-estado"></p>
       <div class="stack" id="publicar-form">
-        <label class="check"><input type="checkbox" id="p-acepta"> Acepto que CaféHuila guarde y publique lo que escribí, según la <a href="privacidad.html">política de tratamiento de datos</a> (Ley 1581 de 2012).</label>
+        <label class="check"><input type="checkbox" id="p-acepta"> Acepto que Voz de Origen guarde y publique lo que escribí, según la <a href="privacidad.html">política de tratamiento de datos</a> (Ley 1581 de 2012).</label>
         <div class="row"><button class="btn" type="button" id="btn-publicar">Enviar para publicar</button></div>
       </div>
     </div>
@@ -414,8 +415,8 @@ PAGINAS = {
         <div class="field"><label for="cata-donde">¿Dónde lo cató?</label><input id="cata-donde" maxlength="80" placeholder="vereda, finca, ciudad"></div>
       </div>
       <div class="field"><label for="cata-recuerdo">Su experiencia: un recuerdo o momento que le trae (opcional)</label><textarea id="cata-recuerdo" maxlength="300" rows="2"></textarea></div>
-      <label class="check"><input type="checkbox" id="cata-compartir" checked> Compartir la cata en CaféHuila (se publica cuando el administrador la revisa)</label>
-      <label class="check" id="cata-acepta-caja"><input type="checkbox" id="cata-acepta"> Acepto que CaféHuila guarde y publique lo que escribí, según la <a href="privacidad.html">política de tratamiento de datos</a> (Ley 1581 de 2012).</label>
+      <label class="check"><input type="checkbox" id="cata-compartir" checked> Compartir la cata en Voz de Origen (se publica cuando el administrador la revisa)</label>
+      <label class="check" id="cata-acepta-caja"><input type="checkbox" id="cata-acepta"> Acepto que Voz de Origen guarde y publique lo que escribí, según la <a href="privacidad.html">política de tratamiento de datos</a> (Ley 1581 de 2012).</label>
       <div class="row"><button class="btn" type="submit" id="cata-guardar">Guardar cata</button></div>
     </form>
     <div class="card">
@@ -438,11 +439,11 @@ PAGINAS = {
       </div>
       <div class="field"><label for="e-recuerdo">Recuerdo o momento que le trae</label><textarea id="e-recuerdo" maxlength="300" rows="3"></textarea></div>
       <div class="stack hidden" id="e-con-cuenta">
-        <label class="check"><input type="checkbox" id="e-compartir"> Compartir también en CaféHuila para que otras personas la lean (se publica cuando el administrador la revisa)</label>
+        <label class="check"><input type="checkbox" id="e-compartir"> Compartir también en Voz de Origen para que otras personas la lean (se publica cuando el administrador la revisa)</label>
         <label class="check"><input type="checkbox" id="e-modo"> Modo cata: varias personas registran en este dispositivo, una tras otra</label>
       </div>
-      <p class="muted small hidden" id="e-sin-cuenta">Su experiencia llega a CaféHuila y se publica cuando el administrador la revisa. No se guarda su nombre real ni su correo: el seudónimo es opcional.</p>
-      <label class="check" id="e-acepta-caja"><input type="checkbox" id="e-acepta"> Acepto que CaféHuila guarde y publique lo que escribí, según la <a href="privacidad.html">política de tratamiento de datos</a> (Ley 1581 de 2012).</label>
+      <p class="muted small hidden" id="e-sin-cuenta">Su experiencia llega a Voz de Origen y se publica cuando el administrador la revisa. No se guarda su nombre real ni su correo: el seudónimo es opcional.</p>
+      <label class="check" id="e-acepta-caja"><input type="checkbox" id="e-acepta"> Acepto que Voz de Origen guarde y publique lo que escribí, según la <a href="privacidad.html">política de tratamiento de datos</a> (Ley 1581 de 2012).</label>
       <div class="row"><button class="btn" type="submit" id="e-guardar">Guardar experiencia</button></div>
     </form>
   </section>
@@ -453,7 +454,7 @@ PAGINAS = {
     <button class="btn ghost" type="button" id="btn-csv">Descargar mis registros (CSV)</button>
   </div>
   <p class="muted small" id="nube-nota"></p>
-  <p class="muted small">Voces del panel: 41 participantes (21 catadores básicos y 20 consumidores), 23 a 25 de octubre de 2026. Las palabras y los recuerdos están tal como se escribieron; solo se pasaron a minúsculas. Los registros de cada cuenta se guardan cifrados solo en este dispositivo; las experiencias compartidas se guardan en el servidor de CaféHuila (Supabase) y solo se muestran después de que el administrador las aprueba.</p>
+  <p class="muted small">Voces del panel: 41 participantes (21 catadores básicos y 20 consumidores), 23 a 25 de octubre de 2026. Las palabras y los recuerdos están tal como se escribieron; solo se pasaron a minúsculas. Los registros de cada cuenta se guardan cifrados solo en este dispositivo; las experiencias compartidas se guardan en el servidor de Voz de Origen (Supabase) y solo se muestran después de que el administrador las aprueba.</p>
 </main>
 """),
     'evidencia': ('Evidencia', 'evidencia', """
@@ -642,17 +643,17 @@ PAGINAS = {
       <li><b>Los sentidos sin comparar.</b> Un modelo de la nariz electrónica, el tribómetro para la astringencia y la absorbancia a 420 nm con más cafés, todos contra el panel.</li>
       <li><b>Condiciones de cata.</b> Controlar el ruido de la sala y seguir con el registro de memoria sensorial.</li>
     </ol>
-    <p class="muted">Cuando existan esos datos se podrán cargar en CaféHuila para que sus predicciones dejen de ser exploratorias. Las cifras de la literatura vienen del <a href="evidencia.html">metaanálisis</a>.</p>
+    <p class="muted">Cuando existan esos datos se podrán cargar en Voz de Origen para que sus predicciones dejen de ser exploratorias. Las cifras de la literatura vienen del <a href="evidencia.html">metaanálisis</a>.</p>
   </div>
 </main>
 """),
     'acerca': ('Acerca', 'acerca', """
 <main>
-  <h1>Acerca de CaféHuila</h1>
+  <h1>Acerca de Voz de Origen</h1>
   <div class="grid-2">
     <div class="card">
       <h2>El proyecto</h2>
-      <p>CaféHuila es el prototipo del Proyecto de Desarrollo Profesional «Lengua electrónica, cata participativa y metaanálisis multisensorial: cafés de Pitalito, Huila, frente a la evidencia instrumental» (Universidad de los Andes). Autor: David Felipe González Pérez. Asesores: Diego Pradilla y Juliana Quintana Rojas.</p>
+      <p>Voz de Origen es el Proyecto de Desarrollo Profesional «Lengua electrónica y cata participativa: dos perfiles gustativos y una rueda de aromas de consenso para cafés de Pitalito, Huila» (Universidad de los Andes). Autor: David Felipe González Pérez. Asesores: Diego Pradilla y Juliana Quintana Rojas.</p>
       <p>Un panel de 41 catadores evaluó seis cafés con un protocolo RATA adaptado del Coffee Value Assessment, y se midieron con una lengua electrónica TS-5000Z y por absorbancia a 420 nm.</p>
     </div>
     <div class="card">
@@ -676,7 +677,7 @@ PAGINAS = {
         <li>Experiencias compartidas y visitas en Supabase: la página usa solo la clave publicable, las tablas tienen reglas de seguridad por fila (RLS), las experiencias entran como pendientes y solo un administrador las publica. Las visitas se cuentan por página y por día, sin cookies ni datos personales, y no se cuentan si el navegador pide no rastrear.</li>
         <li>Contraseña → PBKDF2-SHA-256 con 310 000 iteraciones y sal aleatoria → clave AES-GCM de 256 bits que cifra la bóveda de la cuenta.</li>
         <li>La clave de sesión es no extraíble y la sesión vence a los 30 minutos sin actividad.</li>
-        <li>Política de seguridad de contenido estricta con Trusted Types: solo se ejecutan los scripts del propio sitio, sin librerías externas, el navegador no deja convertir texto en código y la página solo se conecta con el servidor de CaféHuila en Supabase.</li>
+        <li>Política de seguridad de contenido estricta con Trusted Types: solo se ejecutan los scripts del propio sitio, sin librerías externas, el navegador no deja convertir texto en código y la página solo se conecta con el servidor de Voz de Origen en Supabase.</li>
         <li>Tres tipos de cuenta (caficultor, experto y consumidor): cada uno ve su menú y su panel, y solo puede publicar con los roles de su tipo.</li>
         <li>El administrador modera con contraseña y un código de una app autenticadora (doble factor).</li>
         <li>Compartir exige aceptar la <a href="privacidad.html">política de tratamiento de datos</a> (Ley 1581 de 2012).</li>
@@ -696,7 +697,7 @@ PAGINAS.update({
     'taza': ('Su taza', 'taza', """
 <main>
     <h1>Su taza: ¿a qué sabrá su café?</h1>
-    <p class="lead">Escriba lo que dice la bolsa y CaféHuila predice a qué sabrá, si le va a gustar, cómo servirlo, dónde queda frente a otros orígenes del mundo y qué sonido lo acompaña. Todo sale del panel de 41 personas que cató seis cafés de Pitalito y de estudios publicados; es una guía para probar, no un veredicto.</p>
+    <p class="lead">Escriba lo que dice la bolsa y Voz de Origen predice a qué sabrá, si le va a gustar, cómo servirlo, dónde queda frente a otros orígenes del mundo y qué sonido lo acompaña. Todo sale del panel de 41 personas que cató seis cafés de Pitalito y de estudios publicados; es una guía para probar, no un veredicto.</p>
   <div class="grid-2">
     <form class="card stack" id="form-taza" novalidate>
       <h2>Su café</h2>
@@ -766,18 +767,18 @@ PAGINAS.update({
     'privacidad': ('Tratamiento de datos', 'estatico', """
 <main class="prosa">
   <h1>Política de tratamiento de datos personales</h1>
-  <p class="lead">CaféHuila es un prototipo académico. Esta política explica qué datos se guardan, dónde y para qué, conforme a la Ley 1581 de 2012 y el Decreto 1377 de 2013 de Colombia.</p>
+  <p class="lead">Voz de Origen es un prototipo académico. Esta política explica qué datos se guardan, dónde y para qué, conforme a la Ley 1581 de 2012 y el Decreto 1377 de 2013 de Colombia.</p>
   <h2>Responsable</h2>
   <p>David Felipe González Pérez, estudiante de la Universidad de los Andes (Bogotá, Colombia), dentro de su Proyecto de Desarrollo Profesional. Contacto: <a href="mailto:df.gonzalezp1@uniandes.edu.co">df.gonzalezp1@uniandes.edu.co</a>.</p>
   <h2>Qué datos se tratan</h2>
   <ul>
     <li><b>Cuentas de caficultores, expertos y consumidores.</b> Nombre o seudónimo, municipio, fincas, lotes, cafés y registros. Se guardan cifrados (AES-GCM con una clave que sale de su contraseña) solo en el navegador de su dispositivo. El responsable no tiene acceso a ellos y no viajan a ningún servidor.</li>
-    <li><b>Lo que usted decide compartir.</b> Si marca «compartir» y acepta esta política, se envían a CaféHuila el café o la marca, su rol (caficultor, catador, consumidor…), el seudónimo que escriba, la palabra, el análogo, la familia, el lugar donde lo probó, el recuerdo, los puntajes de la cata y si lo compraría. No se pide correo, teléfono ni documento.</li>
+    <li><b>Lo que usted decide compartir.</b> Si marca «compartir» y acepta esta política, se envían a Voz de Origen el café o la marca, su rol (caficultor, catador, consumidor…), el seudónimo que escriba, la palabra, el análogo, la familia, el lugar donde lo probó, el recuerdo, los puntajes de la cata y si lo compraría. No se pide correo, teléfono ni documento.</li>
     <li><b>Visitas.</b> Solo se cuenta cuántas veces se abre cada página por día. No se usan cookies ni se guardan la IP ni identificadores. Si su navegador pide «no rastrear», la visita no se cuenta.</li>
     <li><b>Control de abuso.</b> Para limitar los envíos seguidos se guarda por un día una huella irreversible (md5) de la dirección IP, que no se muestra a nadie y se borra automáticamente.</li>
   </ul>
   <h2>Para qué</h2>
-  <p>Mostrar en CaféHuila las experiencias y catas de cada café, construir la rueda de sabores de Pitalito con referencias del territorio, devolver al caficultor lo que expertos y consumidores dicen de su café y analizar los resultados con fines académicos, sin identificar a las personas.</p>
+  <p>Mostrar en Voz de Origen las experiencias y catas de cada café, construir la rueda de sabores de Pitalito con referencias del territorio, devolver al caficultor lo que expertos y consumidores dicen de su café y analizar los resultados con fines académicos, sin identificar a las personas.</p>
   <h2>Revisión antes de publicar</h2>
   <p>Todo lo compartido entra como pendiente y solo se publica cuando el administrador lo revisa. Se rechaza lo que contenga datos personales de otras personas, información sensible u ofensiva, o que no tenga relación con el café. No escriba nombres completos, teléfonos ni direcciones en el recuerdo.</p>
   <h2>Dónde se guardan</h2>
@@ -798,11 +799,11 @@ PAGINAS.update({
 """),
     'admin': ('Administración', 'admin', """
 <main>
-  <h1>Administración de CaféHuila</h1>
+  <h1>Administración de Voz de Origen</h1>
   <div id="estado"></div>
   <form class="card stack" id="form-admin" method="post" autocomplete="on" novalidate>
     <h2>Ingresar como administrador</h2>
-    <p class="muted">Esta cuenta es la de Supabase (Authentication), no una cuenta de CaféHuila. Además de la contraseña pide un código de una app autenticadora. La sesión vive solo en esta pestaña y se cierra al recargar o a la hora.</p>
+    <p class="muted">Esta cuenta es la de Supabase (Authentication), no una cuenta de Voz de Origen. Además de la contraseña pide un código de una app autenticadora. La sesión vive solo en esta pestaña y se cierra al recargar o a la hora.</p>
     <div class="form-grid">
       <div class="field"><label for="ad-correo">Correo</label><input id="ad-correo" name="username" type="email" autocomplete="username" required maxlength="120"></div>
       <div class="field"><label for="ad-clave">Contraseña</label><input id="ad-clave" name="password" type="password" autocomplete="current-password" required maxlength="128"></div>
@@ -828,7 +829,7 @@ PAGINAS.update({
     <h2>Segundo factor</h2>
     <div id="mfa-registro" class="stack hidden">
       <p>Es la primera vez: escanee este código con su app autenticadora (Google Authenticator, Microsoft Authenticator, Authy…) y escriba el código de 6 dígitos que le muestra.</p>
-      <img id="mfa-qr" alt="Código QR para registrar CaféHuila en la app autenticadora" width="200" height="200">
+      <img id="mfa-qr" alt="Código QR para registrar Voz de Origen en la app autenticadora" width="200" height="200">
       <p class="muted small">Si no puede escanear, escriba esta clave en la app: <code id="mfa-secreto"></code></p>
     </div>
     <p id="mfa-pide" class="hidden">Escriba el código de 6 dígitos de su app autenticadora.</p>

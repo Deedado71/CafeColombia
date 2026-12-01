@@ -93,7 +93,7 @@ export async function compartirExperiencia(e, cafeNombre = '') {
   return pedir('/rest/v1/rpc/enviar_experiencia', { metodo: 'POST', cuerpo: { datos } });
 }
 
-/** Envía un café o una marca para que aparezca en CaféHuila (pendiente de revisión). */
+/** Envía un café o una marca para que aparezca en Voz de Origen (pendiente de revisión). */
 export async function publicarCafe(c) {
   const datos = { acepta: 'si', id: c.id, nombre: c.nombre, marca: c.marca, origen: c.origen, variedad: c.variedad, proceso: c.proceso, tostador: c.tostador };
   return pedir('/rest/v1/rpc/publicar_cafe', { metodo: 'POST', cuerpo: { datos } });
@@ -140,7 +140,7 @@ export async function entrarAdmin(correo, clave) {
   }
   // primera vez: se borran intentos de registro sin terminar y se crea un factor nuevo
   for (const f of factores) await pedir(`/auth/v1/factors/${encodeURIComponent(f.id)}`, { metodo: 'DELETE', token }).catch(() => {});
-  const nuevo = await pedir('/auth/v1/factors', { metodo: 'POST', token, cuerpo: { factor_type: 'totp', friendly_name: `CaféHuila ${new Date().toISOString().slice(0, 16)}`, issuer: 'CaféHuila' } });
+  const nuevo = await pedir('/auth/v1/factors', { metodo: 'POST', token, cuerpo: { factor_type: 'totp', friendly_name: `Voz de Origen ${new Date().toISOString().slice(0, 16)}`, issuer: 'Voz de Origen' } });
   if (!nuevo || typeof nuevo.id !== 'string' || !nuevo.totp) throw new Error('No se pudo preparar el doble factor');
   parcial.factor = nuevo.id;
   const qr = urlQR(nuevo.totp.qr_code);

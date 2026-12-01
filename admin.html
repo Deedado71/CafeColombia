@@ -6,24 +6,24 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://risofzqdgtksjctjemfb.supabase.co; manifest-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="CaféHuila: el café del Huila contado por quien lo cultiva, lo cata y lo toma. Seguimiento de fincas y lotes, catas de expertos, experiencias de consumidores y la rueda de sabores de Pitalito.">
+<meta name="description" content="Voz de Origen: el café del Huila contado por quien lo cultiva, lo cata y lo toma. Seguimiento de fincas y lotes, catas de expertos, experiencias de consumidores y la rueda de sabores de Pitalito.">
 <meta name="theme-color" content="#14402A">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="CaféHuila">
-<meta property="og:title" content="Administración · CaféHuila">
+<meta property="og:site_name" content="Voz de Origen">
+<meta property="og:title" content="Administración · Voz de Origen">
 <meta property="og:description" content="El café del Huila contado por quien lo cultiva, lo cata y lo toma.">
 <meta property="og:locale" content="es_CO">
-<title>Administración · CaféHuila</title>
+<title>Administración · Voz de Origen</title>
 <link rel="icon" href="img/icono.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 <main>
-  <h1>Administración de CaféHuila</h1>
+  <h1>Administración de Voz de Origen</h1>
   <div id="estado"></div>
   <form class="card stack" id="form-admin" method="post" autocomplete="on" novalidate>
     <h2>Ingresar como administrador</h2>
-    <p class="muted">Esta cuenta es la de Supabase (Authentication), no una cuenta de CaféHuila. Además de la contraseña pide un código de una app autenticadora. La sesión vive solo en esta pestaña y se cierra al recargar o a la hora.</p>
+    <p class="muted">Esta cuenta es la de Supabase (Authentication), no una cuenta de Voz de Origen. Además de la contraseña pide un código de una app autenticadora. La sesión vive solo en esta pestaña y se cierra al recargar o a la hora.</p>
     <div class="form-grid">
       <div class="field"><label for="ad-correo">Correo</label><input id="ad-correo" name="username" type="email" autocomplete="username" required maxlength="120"></div>
       <div class="field"><label for="ad-clave">Contraseña</label><input id="ad-clave" name="password" type="password" autocomplete="current-password" required maxlength="128"></div>
@@ -49,7 +49,7 @@
     <h2>Segundo factor</h2>
     <div id="mfa-registro" class="stack hidden">
       <p>Es la primera vez: escanee este código con su app autenticadora (Google Authenticator, Microsoft Authenticator, Authy…) y escriba el código de 6 dígitos que le muestra.</p>
-      <img id="mfa-qr" alt="Código QR para registrar CaféHuila en la app autenticadora" width="200" height="200">
+      <img id="mfa-qr" alt="Código QR para registrar Voz de Origen en la app autenticadora" width="200" height="200">
       <p class="muted small">Si no puede escanear, escriba esta clave en la app: <code id="mfa-secreto"></code></p>
     </div>
     <p id="mfa-pide" class="hidden">Escriba el código de 6 dígitos de su app autenticadora.</p>

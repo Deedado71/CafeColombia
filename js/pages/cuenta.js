@@ -47,7 +47,7 @@ if (!almacenamientoDisponible()) aviso(estado, 'bad', 'Este navegador no permite
 /** Quien escribe un correo suele ser el administrador, que entra por admin.html con su cuenta de Supabase. */
 function avisoAdmin() {
   clear(estado).append(h('div', { class: 'msg warn', role: 'alert' },
-    'Aquí el usuario no es un correo. Si es el administrador de CaféHuila, ingrese por ',
+    'Aquí el usuario no es un correo. Si es el administrador de Voz de Origen, ingrese por ',
     h('a', { href: 'admin.html', text: 'la página de administración' }), '.'));
 }
 
