@@ -21,7 +21,7 @@
 <main>
   <h1>Administración de CaféHuila</h1>
   <div id="estado"></div>
-  <form class="card stack" id="form-admin" autocomplete="on" novalidate>
+  <form class="card stack" id="form-admin" method="post" autocomplete="on" novalidate>
     <h2>Ingresar como administrador</h2>
     <p class="muted">Esta cuenta es la de Supabase (Authentication), no una cuenta de CaféHuila. Además de la contraseña pide un código de una app autenticadora. La sesión vive solo en esta pestaña y se cierra al recargar o a la hora.</p>
     <div class="form-grid">
@@ -30,7 +30,7 @@
     </div>
     <div class="row"><button class="btn" type="submit" id="ad-entrar">Ingresar</button></div>
   </form>
-  <form class="card stack hidden" id="form-mfa" novalidate>
+  <form class="card stack hidden" id="form-mfa" method="post" novalidate>
     <h2>Segundo factor</h2>
     <div id="mfa-registro" class="stack hidden">
       <p>Es la primera vez: escanee este código con su app autenticadora (Google Authenticator, Microsoft Authenticator, Authy…) y escriba el código de 6 dígitos que le muestra.</p>

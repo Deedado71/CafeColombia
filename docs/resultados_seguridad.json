@@ -79,6 +79,12 @@
   },
   {
     "categoria": "CSP",
+    "nombre": "Los formularios con contraseña y campos con nombre usan POST, nunca GET",
+    "ok": true,
+    "detalle": "2 formularios"
+  },
+  {
+    "categoria": "CSP",
     "nombre": "Trusted Types bloquea HTML y código inyectado (innerHTML, texto y src de script)",
     "ok": true,
     "detalle": "{\"scriptTexto\":\"TypeError\",\"scriptSrc\":\"TypeError\",\"innerHTML\":\"TypeError\"}"
@@ -159,7 +165,7 @@
     "categoria": "Enumeración",
     "nombre": "Tiempo de respuesta similar con y sin usuario (ambos derivan PBKDF2)",
     "ok": true,
-    "detalle": "258 ms frente a 250 ms"
+    "detalle": "264 ms frente a 248 ms"
   },
   {
     "categoria": "Sesión",

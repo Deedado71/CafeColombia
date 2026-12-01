@@ -51,7 +51,7 @@ Las fechas de cosecha y los detalles de fermentación de la cuenta de demostraci
 Las cuentas no usan servidor: cada una se guarda cifrada (PBKDF2 + AES-GCM-256) en el navegador donde se creó. Lo único que va a un servidor (Supabase) es lo que alguien decide compartir (cafés, catas y experiencias, que se publican solo después de que el administrador los aprueba) y un conteo de visitas por página y día, sin cookies ni datos personales. El detalle de controles, pruebas y límites está en [SEGURIDAD.md](SEGURIDAD.md). Resumen de la última corrida:
 
 - 60/60 pruebas funcionales de punta a punta, con un Supabase simulado.
-- 43/43 pruebas de seguridad: XSS almacenado, CSP y Trusted Types, cifrado en reposo, aislamiento entre cuentas, fuerza bruta, enumeración, sesión, importación maliciosa, inyección en CSV, respuestas maliciosas del servidor, claves y sesión del administrador.
+- 44/44 pruebas de seguridad: XSS almacenado, CSP y Trusted Types, cifrado en reposo, aislamiento entre cuentas, fuerza bruta, enumeración, sesión, importación maliciosa, inyección en CSV, respuestas maliciosas del servidor, claves y sesión del administrador.
 - 34/34 pruebas del ciclo con las tres cuentas y el administrador con doble factor.
 - 5/5 propiedades de fuzzing (fast-check, 400 entradas cada una) y 40/40 pruebas de calidad (accesibilidad WCAG 2.1 AA, enlaces, móvil, metadatos y peso).
 - 41/41 pruebas de las reglas de Supabase en PostgreSQL 16.

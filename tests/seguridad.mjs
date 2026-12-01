@@ -120,6 +120,9 @@ for (const p of paginas) {
 ok('CSP', `Las ${paginas.length} páginas declaran CSP estricta y no tienen scripts ni manejadores en línea`, conCSP === paginas.length, `${conCSP}/${paginas.length}`);
 const conectaSolo = paginas.every((p) => /connect-src 'self' https:\/\/risofzqdgtksjctjemfb\.supabase\.co;/.test(fs.readFileSync(new URL(`../${p}.html`, import.meta.url), 'utf8')));
 ok('CSP', 'Las páginas solo se conectan con el propio sitio y con el proyecto de Supabase', conectaSolo);
+// una contraseña nunca puede terminar en la URL: los formularios con campos con nombre usan POST (y CSP form-action 'none' bloquea el envío)
+const formsConClave = paginas.flatMap((p) => [...fs.readFileSync(new URL(`../${p}.html`, import.meta.url), 'utf8').matchAll(/<form[^>]*>[\s\S]*?<\/form>/g)].map((m) => m[0]).filter((f) => /type="password"[^>]*name=|name="[^"]+"[^>]*type="password"/.test(f)));
+ok('CSP', 'Los formularios con contraseña y campos con nombre usan POST, nunca GET', formsConClave.length > 0 && formsConClave.every((f) => /<form[^>]*method="post"/.test(f)), `${formsConClave.length} formularios`);
 await page.goto(BASE + 'panel.html');
 // Trusted Types: aunque alguien encontrara un error en el código, el navegador no deja convertir texto en código
 const intentos = await page.evaluate(() => {

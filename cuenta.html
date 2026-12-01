@@ -25,12 +25,12 @@
         <button type="button" role="tab" id="tab-crear" aria-selected="false" aria-controls="form-crear">Crear cuenta</button>
       </div>
       <div id="estado"></div>
-      <form id="form-ingresar" class="stack" autocomplete="on" novalidate>
+      <form id="form-ingresar" class="stack" method="post" autocomplete="on" novalidate>
         <div class="field"><label for="in-usuario">Usuario</label><input id="in-usuario" name="username" autocomplete="username" required maxlength="32"></div>
         <div class="field"><label for="in-clave">Contraseña</label><input id="in-clave" name="password" type="password" autocomplete="current-password" required maxlength="128"></div>
         <button class="btn" type="submit">Ingresar</button>
       </form>
-      <form id="form-crear" class="stack hidden" autocomplete="on" novalidate>
+      <form id="form-crear" class="stack hidden" method="post" autocomplete="on" novalidate>
         <fieldset class="tipos"><legend>¿Cómo va a usar CaféHuila?</legend><div id="cr-tipos" class="opciones-tipo"></div></fieldset>
         <div class="field"><label for="cr-nombre" id="cr-nombre-label">Nombre del caficultor o de la finca</label><input id="cr-nombre" autocomplete="name" maxlength="80" required></div>
         <div class="form-grid">

@@ -103,12 +103,12 @@ PAGINAS = {
         <button type="button" role="tab" id="tab-crear" aria-selected="false" aria-controls="form-crear">Crear cuenta</button>
       </div>
       <div id="estado"></div>
-      <form id="form-ingresar" class="stack" autocomplete="on" novalidate>
+      <form id="form-ingresar" class="stack" method="post" autocomplete="on" novalidate>
         <div class="field"><label for="in-usuario">Usuario</label><input id="in-usuario" name="username" autocomplete="username" required maxlength="32"></div>
         <div class="field"><label for="in-clave">Contraseña</label><input id="in-clave" name="password" type="password" autocomplete="current-password" required maxlength="128"></div>
         <button class="btn" type="submit">Ingresar</button>
       </form>
-      <form id="form-crear" class="stack hidden" autocomplete="on" novalidate>
+      <form id="form-crear" class="stack hidden" method="post" autocomplete="on" novalidate>
         <fieldset class="tipos"><legend>¿Cómo va a usar CaféHuila?</legend><div id="cr-tipos" class="opciones-tipo"></div></fieldset>
         <div class="field"><label for="cr-nombre" id="cr-nombre-label">Nombre del caficultor o de la finca</label><input id="cr-nombre" autocomplete="name" maxlength="80" required></div>
         <div class="form-grid">
@@ -458,7 +458,7 @@ PAGINAS = {
       <div class="field"><label for="p-tipo">Tipo de cuenta</label><select id="p-tipo"></select></div>
       <button class="btn" type="submit">Guardar perfil</button>
     </form>
-    <form class="card stack" id="form-clave" novalidate>
+    <form class="card stack" id="form-clave" method="post" novalidate>
       <h2>Cambiar contraseña</h2>
       <div class="field"><label for="c-actual">Contraseña actual</label><input id="c-actual" type="password" autocomplete="current-password" maxlength="128"></div>
       <div class="field"><label for="c-nueva">Nueva contraseña</label><input id="c-nueva" type="password" autocomplete="new-password" maxlength="128"></div>
@@ -471,7 +471,7 @@ PAGINAS = {
       <div class="row"><button class="btn" type="button" id="btn-respaldo">Descargar respaldo</button><button class="btn ghost" type="button" id="btn-csv">Lotes en CSV</button></div>
       <div class="field"><label for="in-importar">Restaurar desde un respaldo</label><input id="in-importar" type="file" accept="application/json,.json"></div>
     </div>
-    <form class="card stack" id="form-borrar" novalidate>
+    <form class="card stack" id="form-borrar" method="post" novalidate>
       <h2>Borrar cuenta</h2>
       <p>Borra la cuenta y todos sus datos de este dispositivo. No se puede deshacer.</p>
       <div class="field"><label for="b-clave">Contraseña</label><input id="b-clave" type="password" autocomplete="current-password" maxlength="128"></div>
@@ -670,7 +670,7 @@ PAGINAS.update({
 <main>
   <h1>Administración de CaféHuila</h1>
   <div id="estado"></div>
-  <form class="card stack" id="form-admin" autocomplete="on" novalidate>
+  <form class="card stack" id="form-admin" method="post" autocomplete="on" novalidate>
     <h2>Ingresar como administrador</h2>
     <p class="muted">Esta cuenta es la de Supabase (Authentication), no una cuenta de CaféHuila. Además de la contraseña pide un código de una app autenticadora. La sesión vive solo en esta pestaña y se cierra al recargar o a la hora.</p>
     <div class="form-grid">
@@ -679,7 +679,7 @@ PAGINAS.update({
     </div>
     <div class="row"><button class="btn" type="submit" id="ad-entrar">Ingresar</button></div>
   </form>
-  <form class="card stack hidden" id="form-mfa" novalidate>
+  <form class="card stack hidden" id="form-mfa" method="post" novalidate>
     <h2>Segundo factor</h2>
     <div id="mfa-registro" class="stack hidden">
       <p>Es la primera vez: escanee este código con su app autenticadora (Google Authenticator, Microsoft Authenticator, Authy…) y escriba el código de 6 dígitos que le muestra.</p>

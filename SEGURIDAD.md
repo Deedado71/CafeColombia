@@ -50,7 +50,7 @@ CaféHuila es un sitio estático (GitHub Pages). Las cuentas no tienen servidor:
 
 Todas las suites abren Chromium sin interfaz con Playwright. Supabase se reemplaza por un servidor simulado (`tests/nube-falsa.mjs`) con las mismas reglas del esquema, incluidos el doble factor y el consentimiento.
 
-### Ataques (`tests/seguridad.mjs`): 43/43 pasan
+### Ataques (`tests/seguridad.mjs`): 44/44 pasan
 
 | Categoría | Prueba | Resultado |
 |---|---|---|
@@ -67,6 +67,7 @@ Todas las suites abren Chromium sin interfaz con Playwright. Supabase se reempla
 | XSS | Los enlaces rechazan el esquema javascript: | Pasa |
 | CSP | Las 15 páginas declaran CSP estricta y no tienen scripts ni manejadores en línea | Pasa |
 | CSP | Las páginas solo se conectan con el propio sitio y con el proyecto de Supabase | Pasa |
+| CSP | Los formularios con contraseña y campos con nombre usan POST, nunca GET | Pasa |
 | CSP | Trusted Types bloquea HTML y código inyectado (innerHTML, texto y src de script) | Pasa |
 | CSP | Bloquea estilos en línea y no permite unsafe-eval ni unsafe-inline | Pasa |
 | Cifrado | Ningún dato del caficultor aparece en claro en localStorage | Pasa |
@@ -216,7 +217,7 @@ Accesibilidad con axe-core (WCAG 2.1 A y AA, sin infracciones graves ni crítica
 - `npm audit --audit-level=high` y Dependabot semanal para npm y las acciones.
 - gitleaks sobre todo el historial del repositorio. Además revisé a mano el historial con `git log -p` buscando `sb_secret_`, `service_role`, JWT, llaves privadas, tokens de GitHub y AWS y la contraseña de la base de datos: solo aparecen en la documentación y en las pruebas que verifican su ausencia.
 - CodeQL (`security-extended`) en cada cambio y cada lunes.
-- OWASP ZAP (baseline, pasivo) sobre el sitio publicado, con el informe como artefacto; `.zap/reglas.tsv` explica las alertas que GitHub Pages no permite corregir (cabeceras propias).
+- OWASP ZAP (baseline, pasivo) sobre el sitio publicado, con el informe como artefacto. Primera corrida: 0 fallas, 55 reglas aprobadas y 13 avisos. Doce son cabeceras HTTP que GitHub Pages no permite poner (X-Frame-Options, HSTS, X-Content-Type-Options, Permissions-Policy, COEP, caché, CORS) o avisos informativos (aplicación moderna, formulario de ingreso); `.zap/reglas.tsv` los documenta. El otro, «información sensible en la URL», era real: el formulario de ingreso tenía un campo `name="password"` sin `method="post"`, así que si se enviaba antes de cargar el JavaScript la contraseña podía quedar en la URL. CSP `form-action 'none'` ya lo bloqueaba en los navegadores, pero ahora todos los formularios con contraseña usan POST y una prueba lo verifica.
 
 ## Análisis estático
 
