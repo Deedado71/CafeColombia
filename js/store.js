@@ -37,6 +37,7 @@ export const ATRIBUTOS_CATA = [['fragancia', 'Fragancia'], ['aroma', 'Aroma'], [
 export const NOTAS_HOJA = ['Fresa', 'Ciruela', 'Cereza', 'Vino tinto', 'Maracuyá', 'Mango', 'Durazno', 'Lima', 'Limón', 'Limón mandarino', 'Naranja', 'Bergamota', 'Jazmín', 'Rosa', 'Manzanilla', 'Azúcar morena', 'Caramelo', 'Galleta', 'Malta', 'Miel de abejas', 'Nuez', 'Avellana', 'Almendra', 'Chocolate de leche', 'Cocoa', 'Chocolate amargo', 'Canela', 'Cardamomo', 'Tabaco', 'Tierra mojada', 'Madera'];
 // Lo que cada persona percibe por sentido, aunque no esté en la hoja ni lo detecten la nariz y la lengua electrónicas.
 export const SENTIDOS = [
+  ['vista', 'Vista', 'Color de la taza, claridad, crema o aceites'],
   ['nariz', 'Nariz', 'Olores y aromas, en seco y con el agua'],
   ['lengua', 'Lengua', 'Sabores: dulce, ácido, amargo, salado'],
   ['boca', 'Boca', 'Sensaciones: cuerpo, textura, lo que queda'],

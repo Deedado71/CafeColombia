@@ -46,7 +46,7 @@ alter table public.experiencias_compartidas drop constraint if exists experienci
 alter table public.experiencias_compartidas add constraint experiencias_puntajes_objeto check (jsonb_typeof(puntajes) = 'object');
 alter table public.experiencias_compartidas drop constraint if exists experiencias_notas_max;
 alter table public.experiencias_compartidas add constraint experiencias_notas_max check (cardinality(notas) <= 8);
--- columnas de la versión 3: lo que se percibió por sentido (nariz, lengua, boca) y los defectos
+-- columnas de la versión 3: lo que se percibió por sentido (vista, nariz, lengua, boca) y los defectos
 alter table public.experiencias_compartidas add column if not exists sentidos jsonb not null default '{}'::jsonb;
 alter table public.experiencias_compartidas add column if not exists defectos jsonb not null default '{}'::jsonb;
 alter table public.experiencias_compartidas drop constraint if exists experiencias_sentidos_objeto;
@@ -169,7 +169,7 @@ declare
   v_defectos jsonb := '{}'::jsonb;
   v_lista jsonb;
   k text;
-  lista_sentidos constant text[] := array['nariz', 'lengua', 'boca'];
+  lista_sentidos constant text[] := array['vista', 'nariz', 'lengua', 'boca'];
   lista_defectos constant text[] := array['fermentado', 'moho', 'sucio', 'quimico', 'papa', 'quemado', 'rancio', 'verde', 'reseco'];
   atributos constant text[] := array['fragancia', 'aroma', 'acidez', 'dulzor', 'amargor', 'cuerpo', 'astringencia', 'residual', 'gusto'];
   lista_notas constant text[] := array['Fresa', 'Ciruela', 'Cereza', 'Vino tinto', 'Maracuyá', 'Mango', 'Durazno', 'Lima', 'Limón', 'Limón mandarino', 'Naranja', 'Bergamota', 'Jazmín', 'Rosa', 'Manzanilla', 'Azúcar morena', 'Caramelo', 'Galleta', 'Malta', 'Miel de abejas', 'Nuez', 'Avellana', 'Almendra', 'Chocolate de leche', 'Cocoa', 'Chocolate amargo', 'Canela', 'Cardamomo', 'Tabaco', 'Tierra mojada', 'Madera'];
@@ -194,7 +194,7 @@ begin
     select coalesce(array_agg(n order by n), '{}') into v_notas
     from (select distinct x as n from jsonb_array_elements_text(datos -> 'notas') as t(x) where x = any (lista_notas) limit 8) s;
   end if;
-  -- lo que percibió por sentido: textos cortos en minúsculas, sin repetir, máximo 4 por sentido
+  -- lo que percibió por sentido (vista, nariz, lengua, boca): textos cortos en minúsculas, sin repetir, máximo 4 por sentido
   foreach k in array lista_sentidos loop
     if jsonb_typeof(datos -> 'sentidos' -> k) = 'array' then
       select coalesce(jsonb_agg(t order by o), '[]'::jsonb) into v_lista from (

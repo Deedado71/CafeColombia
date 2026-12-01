@@ -33,7 +33,7 @@ El administrador revisa en `admin.html` los cafés, catas y experiencias antes d
 | `recomendaciones.html` | Guía por etapa con las referencias del proyecto y la proyección de suelo: análisis de suelo, bacterias fijadoras de nitrógeno, árboles de sombra y coberturas leguminosas. |
 | `experiencias.html` | Experiencias por café y marca: las 215 voces del panel RATA (palabra, recuerdo, gusto, si lo disfrutó y si lo compraría) y los registros de caficultores, expertos y consumidores, con modo cata para registrar a varias personas en un dispositivo y exportación al formato de la plantilla de la rueda. Incluye la rueda general de Pitalito y la rueda de cada café. |
 | `evidencia.html` | Qué tan bien leen los instrumentos a un panel, sentido por sentido, según el metaanálisis. |
-| `instrumentos.html` | Lo que medí en Pitalito y lo que falta por sentido: nariz electrónica sin modelo, tribómetro en propuesta (sin construir), NIR, cromatografía, visión artificial, acústica y EEG de la literatura, y la hoja de ruta. |
+| `instrumentos.html` | Lo que medí en Pitalito y lo que falta por sentido, con una guía de cómo medir la vista y con qué equipos (UV-Vis a 420 nm, colorímetro CIELAB, analizador de tueste, visión artificial): nariz electrónica sin modelo, tribómetro en propuesta (sin construir), NIR, cromatografía, visión artificial, acústica y EEG de la literatura, y la hoja de ruta. |
 | `ajustes.html` | Perfil y tipo de cuenta, respaldo JSON, exportación CSV, cambio de contraseña y borrado de la cuenta. |
 | `acerca.html` | Modelos, límites, seguridad y referencias. |
 | `privacidad.html` | Política de tratamiento de datos (Ley 1581 de 2012). |
@@ -43,7 +43,7 @@ El administrador revisa en `admin.html` los cafés, catas y experiencias antes d
 
 La nariz y la lengua electrónicas no detectan todo, y cada persona percibe distinto. Por eso cada cata acepta, además de las notas de la hoja:
 
-- **Por sentido:** hasta 4 olores o aromas (nariz), sabores (lengua) y sensaciones (boca) escritos con las propias palabras.
+- **Por sentido:** hasta 4 cosas por sentido, escritas con las propias palabras: lo que se ve en la taza (vista: color, claridad, crema, aceites), olores y aromas (nariz), sabores (lengua) y sensaciones (boca). Lo de la vista no suma a la rueda, porque ahí «caramelo» es un color y no un sabor.
 - **Defectos:** fermentado, moho, sucio, químico, papa, quemado, rancio, verde o astringente, cada uno leve, medio o fuerte.
 
 En la página de cada café, «Lo que percibieron las personas» los agrupa por sentido, cuenta cuántas personas los dijeron y de qué grupo, y marca como «nuevo» lo que no está en la rueda. Lo escrito a mano pasa por la revisión del administrador antes de publicarse.

@@ -49,8 +49,9 @@ export function armarRueda(codigo, propias = []) {
   for (const e of propias) {
     // análogo y palabra (i = 0, 1) pueden crear descriptores nuevos; las notas de una cata solo suman a los que existen
     const notas = Array.isArray(e.notas) ? e.notas : [];
-    // lo percibido por sentido (nariz, lengua, boca) suma a los descriptores que ya existen, como las notas
-    const sentidos = e.sentidos && typeof e.sentidos === 'object' ? Object.values(e.sentidos).flat() : [];
+    // lo percibido por nariz, lengua y boca suma a los descriptores que ya existen, como las notas;
+    // la vista no, porque «caramelo» o «chocolate» ahí son colores, no sabores
+    const sentidos = e.sentidos && typeof e.sentidos === 'object' ? ['nariz', 'lengua', 'boca'].flatMap((k) => (Array.isArray(e.sentidos[k]) ? e.sentidos[k] : [])) : [];
     const terminos = [String(e.analogo || '').trim(), String(e.palabra || '').trim(), ...notas.map(String), ...sentidos.map(String)];
     for (const [i, t] of terminos.entries()) {
       if (!t) continue;

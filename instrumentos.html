@@ -33,7 +33,7 @@
       <tbody>
         <tr><td data-l="Sentido">Gusto</td><td data-l="En Pitalito">Lengua electrónica TS-5000Z</td><td data-l="Estado"><span class="tag ok">Comparado</span></td><td data-l="Sin comparar">NIR</td></tr>
         <tr><td data-l="Sentido">Olfato</td><td data-l="En Pitalito">Nariz electrónica de 10 sensores</td><td data-l="Estado"><span class="tag warn">Sin modelo</span></td><td data-l="Sin comparar">Cromatografía de gases, HS-SPME-MS, NIR + nariz</td></tr>
-        <tr><td data-l="Sentido">Vista</td><td data-l="En Pitalito">UV-Vis a 420 nm</td><td data-l="Estado"><span class="tag ok">Comparado</span></td><td data-l="Sin comparar">Colorimetría, visión artificial</td></tr>
+        <tr><td data-l="Sentido">Vista</td><td data-l="En Pitalito">UV-Vis a 420 nm</td><td data-l="Estado"><span class="tag ok">Comparado</span></td><td data-l="Sin comparar">Colorímetro CIELAB, analizador de tueste, visión artificial</td></tr>
         <tr><td data-l="Sentido">Tacto</td><td data-l="En Pitalito">Canal AE1 de la lengua</td><td data-l="Estado"><span class="tag ok">Comparado</span></td><td data-l="Sin comparar">Tribómetro <span class="tag prop">Propuesta</span></td></tr>
         <tr><td data-l="Sentido">Oído</td><td data-l="En Pitalito">No medido</td><td data-l="Estado"><span class="tag">No medido</span></td><td data-l="Sin comparar">Acústica del tueste, ruido de la sala de cata</td></tr>
         <tr><td data-l="Sentido">Integración</td><td data-l="En Pitalito">Atributos de la cata</td><td data-l="Estado"><span class="tag ok">Comparado</span></td><td data-l="Sin comparar">EEG, variables de proceso</td></tr>
@@ -77,8 +77,26 @@
         <li><b>Colorimetría de la bebida:</b> el color cambia con el tueste y la temperatura (Yeager 2022).</li>
       </ul>
       <p class="muted">Ninguno de estos estudios compara el color contra un panel.</p>
+      <h3>Cómo medirlo y con qué equipos</h3>
+      <div class="scroll"><table class="stack equipos">
+        <thead><tr><th>Equipo</th><th>Qué mide</th><th>Muestra</th><th>Costo</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Equipo"><b>Espectrofotómetro UV-Vis</b> (el de este proyecto)</td><td data-l="Qué mide">Absorbancia a 420 nm: qué tan oscura es la bebida</td><td data-l="Muestra">Bebida filtrada en cubeta de 1 cm</td><td data-l="Costo">Medio; está en los laboratorios de la universidad</td></tr>
+          <tr><td data-l="Equipo"><b>Colorímetro CIELAB</b> (por ejemplo, Konica Minolta CR-400)</td><td data-l="Qué mide">L* (claro–oscuro), a* (verde–rojo), b* (azul–amarillo)</td><td data-l="Muestra">Café molido en una cápsula, o la bebida en una celda</td><td data-l="Costo">Medio a alto; hay versiones portátiles más económicas</td></tr>
+          <tr><td data-l="Equipo"><b>Analizador de tueste</b> (escala Agtron; por ejemplo, Agtron, Lighttells o ColorTrack)</td><td data-l="Qué mide">Grado de tueste con luz infrarroja, en un número</td><td data-l="Muestra">Grano o molido</td><td data-l="Costo">Medio; lo usan tostadores. Opción barata: las fichas de color de tueste de la SCA</td></tr>
+          <tr><td data-l="Equipo"><b>Visión artificial</b></td><td data-l="Qué mide">Color y forma en fotos (RGB pasado a L*a*b*); clasifica el tueste</td><td data-l="Muestra">Grano, molido o la taza</td><td data-l="Costo">Bajo: celular, caja de luz y tarjeta de color</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Pasos para repetirlo</h3>
+      <ol>
+        <li><b>Preparar igual siempre:</b> la misma proporción de café y agua, la misma molienda, la misma temperatura y el mismo tiempo que en la cata.</li>
+        <li><b>Absorbancia a 420 nm:</b> filtrar la bebida, dejarla a temperatura ambiente, hacer el blanco con agua y medir por triplicado en cubeta de 1 cm. Si pasa de 1,0 de absorbancia, diluir y anotar cuánto.</li>
+        <li><b>Colorímetro o analizador:</b> calibrar con la placa blanca del equipo, llenar la cápsula al ras con el molido y medir en tres puntos.</li>
+        <li><b>Fotos:</b> dentro de una caja de luz blanca (luz de día, sin sombras), con fondo gris y una tarjeta de color en cada foto para corregir la cámara; siempre a la misma distancia y sin flash.</li>
+        <li><b>Con las personas:</b> servir en taza blanca, con luz blanca o natural, y anotar en la cata, en «Vista», el color, la claridad, la crema y los aceites. Así se puede comparar lo que mide el equipo con lo que ve la gente.</li>
+      </ol>
       <h3>Qué falta</h3>
-      <p>Medir la absorbancia a 420 nm en más cafés.</p>
+      <p>Medir la absorbancia a 420 nm en más cafés y comparar el color (L*a*b* o Agtron) y lo que las personas ven en la taza contra el panel.</p>
     </article>
 
     <article class="card sentido" id="tacto">

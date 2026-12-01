@@ -41,7 +41,7 @@ const registro = fc.record({
   notas: fc.oneof(fc.array(fc.oneof(fc.constantFrom('Ciruela', 'Cocoa', 'Panela'), hostil), { maxLength: 20 }), valor),
   creada: fc.oneof(fc.date({ noInvalidDate: true }).map((d) => d.toISOString()), hostil), estado: fc.oneof(fc.constantFrom('aprobada', 'pendiente'), hostil),
   nombre: valor, marca: valor,
-  sentidos: fc.oneof(fc.dictionary(fc.constantFrom('nariz', 'lengua', 'boca', 'oreja', '__proto__'), fc.oneof(fc.array(fc.oneof(hostil, fc.integer()), { maxLength: 30 }), valor), { maxKeys: 5 }), valor),
+  sentidos: fc.oneof(fc.dictionary(fc.constantFrom('vista', 'nariz', 'lengua', 'boca', 'oreja', '__proto__'), fc.oneof(fc.array(fc.oneof(hostil, fc.integer()), { maxLength: 30 }), valor), { maxKeys: 5 }), valor),
   defectos: fc.oneof(fc.dictionary(fc.constantFrom('fermentado', 'papa', 'moho', 'hack', '__proto__'), fc.oneof(fc.constantFrom(1, 2, 3, '2', 0, 4, 1.5), valor), { maxKeys: 5 }), valor),
 }, { requiredKeys: [] });
 

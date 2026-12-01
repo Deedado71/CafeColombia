@@ -130,7 +130,7 @@ ok('Consumidor: antes de probar recibe los mejor calificados del panel', (await 
 await con.page.goto(BASE + `experiencias.html#cafe-${idCafe}`);
 await con.page.waitForSelector('#form-exp:not(.hidden)');
 ok('Consumidor: también puede catar, como consumidor', await con.page.isVisible('#form-cata') && (await con.page.textContent('#cata-titulo')).includes('como consumidor') && (await con.page.$$eval('#cata-rol option', (o) => o.map((x) => x.value))).join() === 'consumidor');
-ok('Consumidor: la cata trae nariz, lengua, boca y los 9 defectos', (await con.page.$$('#cata-sentidos input')).length === 3 && (await con.page.$$('#cata-defectos input[type=checkbox]')).length === 9 && await con.page.isDisabled('#cata-d-fermentado'));
+ok('Consumidor: la cata trae vista, nariz, lengua, boca y los 9 defectos', (await con.page.$$('#cata-sentidos input')).length === 4 && (await con.page.$$('#cata-defectos input[type=checkbox]')).length === 9 && await con.page.isDisabled('#cata-d-fermentado'));
 await con.page.fill('#cata-gusto', '8'); await con.page.fill('#cata-dulzor', '7');
 await con.page.click('#cata-guardar');
 await con.page.waitForSelector('.msg.bad');
@@ -142,6 +142,7 @@ await con.page.waitForFunction(() => document.querySelector('#estado').textConte
 await con.page.fill('#cata-s-nariz', 'Guayaba, humo de leña');
 await con.page.fill('#cata-s-lengua', 'panela');
 await con.page.fill('#cata-s-boca', 'cremoso');
+await con.page.fill('#cata-s-vista', 'caramelo oscuro');
 await con.page.check('#cata-dc-fermentado');
 await con.page.selectOption('#cata-d-fermentado', '1');
 await con.page.fill('#cata-palabra', 'guayabita');
@@ -151,7 +152,7 @@ await con.page.check('#cata-acepta');
 await con.page.click('#cata-guardar');
 await con.page.waitForFunction(() => document.querySelector('#estado').textContent.includes('Cata guardada'));
 const cataCon = nube.estado.experiencias.at(-1);
-ok('Consumidor: su cata llega con experiencia, sentidos y defecto', cataCon.rol === 'consumidor' && cataCon.puntajes.gusto === 8 && cataCon.palabra === 'guayabita' && cataCon.recuerdo.includes('abuela') && JSON.stringify(cataCon.sentidos) === JSON.stringify({ nariz: ['guayaba', 'humo de leña'], lengua: ['panela'], boca: ['cremoso'] }) && cataCon.defectos.fermentado === 1, JSON.stringify(cataCon).slice(0, 300));
+ok('Consumidor: su cata llega con experiencia, sentidos y defecto', cataCon.rol === 'consumidor' && cataCon.puntajes.gusto === 8 && cataCon.palabra === 'guayabita' && cataCon.recuerdo.includes('abuela') && JSON.stringify(cataCon.sentidos) === JSON.stringify({ vista: ['caramelo oscuro'], nariz: ['guayaba', 'humo de leña'], lengua: ['panela'], boca: ['cremoso'] }) && cataCon.defectos.fermentado === 1, JSON.stringify(cataCon).slice(0, 300));
 const rolesCon = await con.page.$$eval('#e-rol option', (o) => o.map((x) => x.value));
 ok('Consumidor: solo puede contar como consumidor', rolesCon.length === 1 && rolesCon[0] === 'consumidor', rolesCon.join(','));
 // intento de suplantar el rol manipulando el formulario
@@ -206,7 +207,7 @@ ok('Café: la tabla separa expertos y consumidores (cada grupo con su media)', f
 const acidez = await caf.page.$$eval('#tabla-catas tbody tr', (trs) => [...trs[2].children].map((td) => td.textContent));
 ok('Café: la acidez del consumidor (5) no cambia la de los expertos (6)', acidez[2] === '6,0' && acidez[3] === '5,0', acidez.join(' | '));
 const percibido = await caf.page.textContent('#percibido-sentidos');
-ok('Café: muestra lo que percibieron por sentido y marca lo nuevo', percibido.includes('guayaba') && percibido.includes('humo de leña') && percibido.includes('cremoso') && (await caf.page.$$('#percibido-sentidos .chip.nuevo')).length >= 2, percibido.slice(0, 200));
+ok('Café: muestra lo que percibieron por sentido y marca lo nuevo', percibido.includes('guayaba') && percibido.includes('humo de leña') && percibido.includes('cremoso') && percibido.includes('caramelo oscuro') && (await caf.page.$$('#percibido-sentidos .chip.nuevo')).length >= 2, percibido.slice(0, 200));
 ok('Café: muestra los defectos señalados con su intensidad', (await caf.page.textContent('#percibido-defectos')).includes('Fermentado o avinagrado (1 persona)') && (await caf.page.textContent('#percibido-defectos')).includes('leve'));
 ok('Café: cada voz muestra lo que percibió por sentido', (await caf.page.textContent('#voces')).includes('Nariz: guayaba, humo de leña') && (await caf.page.textContent('#voces')).includes('Defectos: fermentado o avinagrado (leve)'));
 ok('Café: su rueda suma las notas de la cata (Caramelo •)', (await caf.page.textContent('#rueda-cafe')).includes('Caramelo •'));

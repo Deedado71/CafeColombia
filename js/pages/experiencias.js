@@ -305,7 +305,7 @@ if (sesion) {
     : 'No hace falta ser experto: califique de 1 a 9 lo que sepa (al menos tres atributos, incluido el gusto global), marque las notas que reconozca y escriba lo demás con sus palabras. Su cata se resume aparte de la de los expertos.';
   const sen = clear($('#cata-sentidos'));
   for (const [k, t, ayuda] of SENTIDOS) {
-    sen.append(h('div', { class: 'field' }, h('label', { for: `cata-s-${k}`, text: `${t}: ${ayuda.toLowerCase()}` }), h('input', { id: `cata-s-${k}`, maxlength: 140, placeholder: k === 'nariz' ? 'guayaba, humo de leña' : k === 'lengua' ? 'panela, salado al final' : 'cremoso, seco en las encías' })));
+    sen.append(h('div', { class: 'field' }, h('label', { for: `cata-s-${k}`, text: `${t}: ${ayuda.toLowerCase()}` }), h('input', { id: `cata-s-${k}`, maxlength: 140, placeholder: k === 'vista' ? 'ámbar rojizo, crema espesa' : k === 'nariz' ? 'guayaba, humo de leña' : k === 'lengua' ? 'panela, salado al final' : 'cremoso, seco en las encías' })));
   }
   const def = clear($('#cata-defectos'));
   for (const [k, t] of DEFECTOS) {
