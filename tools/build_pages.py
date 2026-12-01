@@ -69,6 +69,7 @@ PAGINAS = {
       <p>El caficultor sigue su finca de la cosecha a la taza y publica su café; los expertos lo catan con la hoja del panel de Pitalito; los consumidores cuentan si les gustó y si lo comprarían. Todo vuelve al caficultor para mejorar su próximo lote.</p>
       <div class="row">
         <a class="btn" href="cuenta.html#crear">Crear mi cuenta</a>
+        <a class="btn ghost" href="taza.html">¿A qué sabrá mi café?</a>
         <button class="btn ghost" type="button" id="btn-demo">Probar con datos de Pitalito</button>
       </div>
       <p id="demo-msg" class="muted"></p>
@@ -82,6 +83,7 @@ PAGINAS = {
     <a class="card cafe-card" href="cuenta.html#crear"><h3>Caficultor o productor</h3><p>Fincas, lotes y etapas del beneficio, perfil probable de su café y lo que expertos y consumidores dicen de él.</p></a>
     <a class="card cafe-card" href="cuenta.html#crear"><h3>Experto</h3><p>Catadores, baristas y tostadores catan con los 9 atributos y las 31 notas del panel y ven su calibración frente a él.</p></a>
     <a class="card cafe-card" href="cuenta.html#crear"><h3>Consumidor</h3><p>Cuente qué cafés le gustan y qué recuerdo le traen, y descubra otros parecidos.</p></a>
+    <a class="card cafe-card" href="taza.html"><h3>Amante del café</h3><p>Sin cuenta: escriba lo que dice su bolsa y vea a qué sabrá, si le va a gustar, cómo servirlo y dónde queda frente a otros orígenes del mundo.</p></a>
   </div>
   <h2>Qué hace por su finca</h2>
   <div class="features">
@@ -587,7 +589,8 @@ PAGINAS = {
       <h3>Pasos para repetirlo</h3>
       <ol>
         <li><b>Preparar igual siempre:</b> la misma proporción de café y agua, la misma molienda, la misma temperatura y el mismo tiempo que en la cata.</li>
-        <li><b>Absorbancia a 420 nm:</b> filtrar la bebida, dejarla a temperatura ambiente, hacer el blanco con agua y medir por triplicado en cubeta de 1 cm. Si pasa de 1,0 de absorbancia, diluir y anotar cuánto.</li>
+        <li><b>Absorbancia a 420 nm:</b> filtrar la bebida, dejarla a temperatura ambiente, hacer el blanco con agua y medir por triplicado en cubeta de espectrofotómetro. En este proyecto la bebida se diluyó 1:10; si pasa de 1,0 de absorbancia, diluir más y anotar cuánto.</li>
+        <li><b>Color L*a*b* sin colorímetro:</b> en vino tinto, las coordenadas CIELAB se calculan desde la transmitancia a 420, 520 y 620 nm, con un error menor a 3 unidades CIELAB en el 97 % de los vinos (<a href="https://investigacion.unirioja.es/documentos/5bbc5d56b7506047d09b67ed" rel="noopener">Juárez et al., 1997</a>). La lectura a 420 nm ya está; con las otras dos en las mismas cubetas se podría probar en café, que todavía no se ha validado.</li>
         <li><b>Colorímetro o analizador:</b> calibrar con la placa blanca del equipo, llenar la cápsula al ras con el molido y medir en tres puntos.</li>
         <li><b>Fotos:</b> dentro de una caja de luz blanca (luz de día, sin sombras), con fondo gris y una tarjeta de color en cada foto para corregir la cámara; siempre a la misma distancia y sin flash.</li>
         <li><b>Con las personas:</b> servir en taza blanca, con luz blanca o natural, y anotar en la cata, en «Vista», el color, la claridad, la crema y los aceites. Así se puede comparar lo que mide el equipo con lo que ve la gente.</li>
@@ -615,9 +618,10 @@ PAGINAS = {
       <ul>
         <li><b>Acústica del tueste:</b> el primer crack es más fuerte y grave que el segundo (Wilson 2014); el NIR <i>in situ</i> predice sus tiempos (Yergenson 2020) y un bosque aleatorio los detecta con 95,7 % de exactitud (Shi 2026). Sirve para controlar el tueste, no para predecir al panel.</li>
         <li><b>Ruido de la sala:</b> con unos 85 dBA los consumidores percibieron menos dulzor, amargor, acidez y aroma del mismo café (Bravo-Moncayo 2020).</li>
+        <li><b>Música y gusto:</b> una banda sonora aguda y suave hizo más dulce un caramelo agridulce, y una grave de metales lo hizo más amargo (Crisinel et al. 2012). El efecto aparece si suena antes o durante la prueba, no después (Wang, Spence y Knoeferle 2020). En café no se ha probado contra un panel; en <a href="taza.html">Su taza</a> hay un paisaje sonoro para ensayarlo.</li>
       </ul>
       <h3>Qué falta</h3>
-      <p>Controlar el ruido de la sala en las próximas catas.</p>
+      <p>Controlar el ruido de la sala en las próximas catas y probar si el paisaje sonoro cambia lo que percibe el panel.</p>
     </article>
 
     <article class="card sentido" id="integracion">
@@ -689,6 +693,76 @@ PAGINAS = {
 """),
 }
 PAGINAS.update({
+    'taza': ('Su taza', 'taza', """
+<main>
+    <h1>Su taza: ¿a qué sabrá su café?</h1>
+    <p class="lead">Escriba lo que dice la bolsa y CaféHuila predice a qué sabrá, si le va a gustar, cómo servirlo, dónde queda frente a otros orígenes del mundo y qué sonido lo acompaña. Todo sale del panel de 41 personas que cató seis cafés de Pitalito y de estudios publicados; es una guía para probar, no un veredicto.</p>
+  <div class="grid-2">
+    <form class="card stack" id="form-taza" novalidate>
+      <h2>Su café</h2>
+      <div class="field"><label for="t-origen">¿Qué café va a tomar?</label><select id="t-origen"></select></div>
+      <div id="t-etiqueta" class="form-grid">
+        <div class="field"><label for="t-variedad">Variedad</label><select id="t-variedad"></select></div>
+        <div class="field"><label for="t-proceso">Proceso</label><select id="t-proceso"></select></div>
+        <div class="field"><label for="t-altitud">Altitud (m s. n. m., opcional)</label><input id="t-altitud" type="number" inputmode="numeric" min="800" max="2600" step="10" placeholder="1700"></div>
+      </div>
+      <div class="field"><label for="t-tueste">Tueste</label><select id="t-tueste"></select></div>
+      <p class="muted small" id="t-nota-modelo"></p>
+    </form>
+    <div class="card stack" id="t-sabra" aria-live="polite">
+      <h2>¿A qué sabrá?</h2>
+      <div class="bars" id="t-barras"></div>
+      <div id="t-notas"></div>
+      <p class="small" id="t-parecido"></p>
+    </div>
+  </div>
+
+  <div class="card stack" id="t-gusto">
+    <div class="row spread"><h2>¿Me va a gustar?</h2><span class="tag prop">Predicción</span></div>
+    <div class="kpis" id="t-cifras"></div>
+    <p class="muted small" id="t-gusto-nota"></p>
+    <h3>Los seis cafés de Pitalito, ordenados para usted</h3>
+    <div class="scroll"><table class="stack" id="t-ranking"><thead><tr><th>Café</th><th class="num">Predicho para el panel</th><th class="num">Predicho para usted</th><th class="num">Lo que le dio el panel</th></tr></thead><tbody></tbody></table></div>
+    <p class="muted small" id="t-pesos"></p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card stack">
+      <h2>Cómo servirlo</h2>
+      <div class="form-grid">
+        <div class="field"><label for="t-temp">¿Cómo lo va a tomar?</label><select id="t-temp"><option value="caliente">Caliente (70 a 55 °C)</option><option value="tibio">Tibio o frío (40 a 25 °C)</option></select></div>
+        <div class="field"><label for="t-lugar">¿Dónde?</label><select id="t-lugar"><option value="tranquilo">Un lugar tranquilo</option><option value="ruidoso">Un lugar ruidoso</option></select></div>
+        <div class="field"><label for="t-taza">Taza</label><select id="t-taza"><option value="blanca">Blanca</option><option value="transparente">Transparente</option><option value="azul">Azul</option><option value="otra">Otra</option></select></div>
+      </div>
+      <ul class="consejos" id="t-servir"></ul>
+    </div>
+    <div class="card stack">
+      <h2>Su café frente al mundo</h2>
+      <p class="small">Cada origen deja una firma química distinta en el aroma. Este eje ubica su café entre lo frutal-floral y lo tostado, junto a los seis cafés de Pitalito.</p>
+      <svg id="t-mundo" viewBox="0 0 640 236" role="img" aria-label="Eje de frutal-floral a tostado con su café y los seis cafés de Pitalito"></svg>
+      <ul class="small" id="t-mundo-texto"></ul>
+    </div>
+  </div>
+
+  <div class="card stack" id="t-sonido">
+    <div class="row spread"><h2>Paisaje sonoro para catarlo</h2><span class="tag prop">Para probar</span></div>
+    <p>Lo que se oye cambia lo que se saborea: los sonidos agudos y suaves acompañan lo dulce, y los graves y metálicos, lo amargo. El efecto aparece si el sonido suena antes o durante la cata, no después. Ponga el sonido, tome un sorbo y anote en su cata si cambió algo.</p>
+    <div class="row">
+      <button class="btn" type="button" id="t-son-acorde">Acorde con su café</button>
+      <button class="btn ghost" type="button" id="t-son-dulce">Realzar el dulzor</button>
+      <button class="btn ghost" type="button" id="t-son-amargo">Realzar lo tostado</button>
+      <button class="btn ghost" type="button" id="t-son-parar" disabled>Detener</button>
+    </div>
+    <p class="muted small" id="t-son-estado" role="status"></p>
+  </div>
+
+  <div class="card">
+    <h2>De dónde sale cada predicción</h2>
+    <ul class="small" id="t-fuentes"></ul>
+  </div>
+  <div id="estado" role="status" aria-live="polite"></div>
+</main>
+"""),
     'privacidad': ('Tratamiento de datos', 'estatico', """
 <main class="prosa">
   <h1>Política de tratamiento de datos personales</h1>
@@ -795,7 +869,7 @@ def main():
         if nombre == 'admin':
             html = html.replace('<meta name="referrer"', '<meta name="robots" content="noindex, nofollow">\n<meta name="referrer"', 1)
         (SALIDA / f'{nombre}.html').write_text(html, encoding='utf-8')
-    publicas = ['index', 'experiencias', 'evidencia', 'instrumentos', 'acerca', 'cuenta', 'privacidad']
+    publicas = ['index', 'taza', 'experiencias', 'evidencia', 'instrumentos', 'acerca', 'cuenta', 'privacidad']
     base = 'https://deedado71.github.io/CafeColombia/'
     (SALIDA / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                        + ''.join(f'  <url><loc>{base}{"" if p == "index" else p + ".html"}</loc></url>\n' for p in publicas)

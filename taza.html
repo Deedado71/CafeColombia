@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://risofzqdgtksjctjemfb.supabase.co; manifest-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="CaféHuila: el café del Huila contado por quien lo cultiva, lo cata y lo toma. Seguimiento de fincas y lotes, catas de expertos, experiencias de consumidores y la rueda de sabores de Pitalito.">
+<meta name="theme-color" content="#14402A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CaféHuila">
+<meta property="og:title" content="Su taza · CaféHuila">
+<meta property="og:description" content="El café del Huila contado por quien lo cultiva, lo cata y lo toma.">
+<meta property="og:locale" content="es_CO">
+<title>Su taza · CaféHuila</title>
+<link rel="icon" href="img/icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main>
+    <h1>Su taza: ¿a qué sabrá su café?</h1>
+    <p class="lead">Escriba lo que dice la bolsa y CaféHuila predice a qué sabrá, si le va a gustar, cómo servirlo, dónde queda frente a otros orígenes del mundo y qué sonido lo acompaña. Todo sale del panel de 41 personas que cató seis cafés de Pitalito y de estudios publicados; es una guía para probar, no un veredicto.</p>
+  <div class="grid-2">
+    <form class="card stack" id="form-taza" novalidate>
+      <h2>Su café</h2>
+      <div class="field"><label for="t-origen">¿Qué café va a tomar?</label><select id="t-origen"></select></div>
+      <div id="t-etiqueta" class="form-grid">
+        <div class="field"><label for="t-variedad">Variedad</label><select id="t-variedad"></select></div>
+        <div class="field"><label for="t-proceso">Proceso</label><select id="t-proceso"></select></div>
+        <div class="field"><label for="t-altitud">Altitud (m s. n. m., opcional)</label><input id="t-altitud" type="number" inputmode="numeric" min="800" max="2600" step="10" placeholder="1700"></div>
+      </div>
+      <div class="field"><label for="t-tueste">Tueste</label><select id="t-tueste"></select></div>
+      <p class="muted small" id="t-nota-modelo"></p>
+    </form>
+    <div class="card stack" id="t-sabra" aria-live="polite">
+      <h2>¿A qué sabrá?</h2>
+      <div class="bars" id="t-barras"></div>
+      <div id="t-notas"></div>
+      <p class="small" id="t-parecido"></p>
+    </div>
+  </div>
+
+  <div class="card stack" id="t-gusto">
+    <div class="row spread"><h2>¿Me va a gustar?</h2><span class="tag prop">Predicción</span></div>
+    <div class="kpis" id="t-cifras"></div>
+    <p class="muted small" id="t-gusto-nota"></p>
+    <h3>Los seis cafés de Pitalito, ordenados para usted</h3>
+    <div class="scroll"><table class="stack" id="t-ranking"><thead><tr><th>Café</th><th class="num">Predicho para el panel</th><th class="num">Predicho para usted</th><th class="num">Lo que le dio el panel</th></tr></thead><tbody></tbody></table></div>
+    <p class="muted small" id="t-pesos"></p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card stack">
+      <h2>Cómo servirlo</h2>
+      <div class="form-grid">
+        <div class="field"><label for="t-temp">¿Cómo lo va a tomar?</label><select id="t-temp"><option value="caliente">Caliente (70 a 55 °C)</option><option value="tibio">Tibio o frío (40 a 25 °C)</option></select></div>
+        <div class="field"><label for="t-lugar">¿Dónde?</label><select id="t-lugar"><option value="tranquilo">Un lugar tranquilo</option><option value="ruidoso">Un lugar ruidoso</option></select></div>
+        <div class="field"><label for="t-taza">Taza</label><select id="t-taza"><option value="blanca">Blanca</option><option value="transparente">Transparente</option><option value="azul">Azul</option><option value="otra">Otra</option></select></div>
+      </div>
+      <ul class="consejos" id="t-servir"></ul>
+    </div>
+    <div class="card stack">
+      <h2>Su café frente al mundo</h2>
+      <p class="small">Cada origen deja una firma química distinta en el aroma. Este eje ubica su café entre lo frutal-floral y lo tostado, junto a los seis cafés de Pitalito.</p>
+      <svg id="t-mundo" viewBox="0 0 640 236" role="img" aria-label="Eje de frutal-floral a tostado con su café y los seis cafés de Pitalito"></svg>
+      <ul class="small" id="t-mundo-texto"></ul>
+    </div>
+  </div>
+
+  <div class="card stack" id="t-sonido">
+    <div class="row spread"><h2>Paisaje sonoro para catarlo</h2><span class="tag prop">Para probar</span></div>
+    <p>Lo que se oye cambia lo que se saborea: los sonidos agudos y suaves acompañan lo dulce, y los graves y metálicos, lo amargo. El efecto aparece si el sonido suena antes o durante la cata, no después. Ponga el sonido, tome un sorbo y anote en su cata si cambió algo.</p>
+    <div class="row">
+      <button class="btn" type="button" id="t-son-acorde">Acorde con su café</button>
+      <button class="btn ghost" type="button" id="t-son-dulce">Realzar el dulzor</button>
+      <button class="btn ghost" type="button" id="t-son-amargo">Realzar lo tostado</button>
+      <button class="btn ghost" type="button" id="t-son-parar" disabled>Detener</button>
+    </div>
+    <p class="muted small" id="t-son-estado" role="status"></p>
+  </div>
+
+  <div class="card">
+    <h2>De dónde sale cada predicción</h2>
+    <ul class="small" id="t-fuentes"></ul>
+  </div>
+  <div id="estado" role="status" aria-live="polite"></div>
+</main>
+<script type="module" src="js/pages/taza.js"></script>
+</body>
+</html>

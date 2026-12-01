@@ -33,11 +33,24 @@ El administrador revisa en `admin.html` los cafés, catas y experiencias antes d
 | `recomendaciones.html` | Guía por etapa con las referencias del proyecto y la proyección de suelo: análisis de suelo, bacterias fijadoras de nitrógeno, árboles de sombra y coberturas leguminosas. |
 | `experiencias.html` | Experiencias por café y marca: las 215 voces del panel RATA (palabra, recuerdo, gusto, si lo disfrutó y si lo compraría) y los registros de caficultores, expertos y consumidores, con modo cata para registrar a varias personas en un dispositivo y exportación al formato de la plantilla de la rueda. Incluye la rueda general de Pitalito y la rueda de cada café. |
 | `evidencia.html` | Qué tan bien leen los instrumentos a un panel, sentido por sentido, según el metaanálisis. |
+| `taza.html` | Su taza: a qué sabrá su café, si le va a gustar, cómo servirlo, frente al mundo y paisaje sonoro. |
 | `instrumentos.html` | Lo que medí en Pitalito y lo que falta por sentido, con una guía de cómo medir la vista y con qué equipos (UV-Vis a 420 nm, colorímetro CIELAB, analizador de tueste, visión artificial): nariz electrónica sin modelo, tribómetro en propuesta (sin construir), NIR, cromatografía, visión artificial, acústica y EEG de la literatura, y la hoja de ruta. |
 | `ajustes.html` | Perfil y tipo de cuenta, respaldo JSON, exportación CSV, cambio de contraseña y borrado de la cuenta. |
 | `acerca.html` | Modelos, límites, seguridad y referencias. |
 | `privacidad.html` | Política de tratamiento de datos (Ley 1581 de 2012). |
 | `admin.html` | Moderación y visitas (contraseña + código de app autenticadora). No aparece en el menú. |
+
+## Su taza: predicciones para quien toma café
+
+`taza.html` no necesita cuenta. Con lo que dice la bolsa (variedad, proceso, tueste y altitud), o eligiendo uno de los seis cafés del panel, predice:
+
+- **¿A qué sabrá?** El perfil de las ocho familias, las notas que puede buscar y el café del panel de Pitalito más parecido (correlación entre perfiles).
+- **¿Me va a gustar?** El gusto global con el modelo del panel: 3,17 + 0,34·dulzor − 0,29·amargor + 0,19·aroma + 0,21·cuerpo (modelo mixto, 246 hojas; dejando cada café fuera, error medio de 0,22 puntos). Con una cuenta y 3 catas o más, aprende cuánto pesa cada atributo para esa persona (regresión ridge que parte del modelo del panel) y ordena los seis cafés según su gusto.
+- **Cómo servirlo.** Qué cambia con la temperatura (Chapko y Seo, 2019), el ruido (Bravo-Moncayo et al., 2020), el color de la taza (Van Doorn et al., 2014) y el tueste (Akiyama et al., 2008; Yeager et al., 2022).
+- **Frente al mundo.** Un eje de frutal-floral a tostado-nueces con las firmas químicas de otros orígenes (Yener et al., 2015; Akiyama et al., 2008) y los seis cafés de Pitalito. El léxico mundial de sabores del café empezó con 13 cafés de Pitalito (Chambers et al., 2016).
+- **Paisaje sonoro.** Sonido generado en el navegador: agudo y suave para lo dulce, grave para lo amargo (Crisinel et al., 2012), para escuchar antes o durante la cata (Wang, Spence y Knoeferle, 2020).
+
+Todas son predicciones exploratorias y la página lo dice: el modelo de gusto sale de seis cafés, y las firmas de otros orígenes se traducen a familias de sabor de forma aproximada.
 
 ## Lo que perciben las personas
 

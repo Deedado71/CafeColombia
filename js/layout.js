@@ -4,12 +4,12 @@ import { leerSesion, INACTIVIDAD_MS } from './session.js';
 import { salir } from './auth.js';
 import { registrarVisita } from './nube-base.js';
 
-const PUBLICAS = [['index.html', 'Inicio'], ['experiencias.html', 'Experiencias'], ['evidencia.html', 'Evidencia'], ['instrumentos.html', 'Instrumentos'], ['acerca.html', 'Acerca']];
+const PUBLICAS = [['index.html', 'Inicio'], ['taza.html', 'Su taza'], ['experiencias.html', 'Experiencias'], ['evidencia.html', 'Evidencia'], ['instrumentos.html', 'Instrumentos'], ['acerca.html', 'Acerca']];
 // menú según el tipo de cuenta: cada uno ve su parte del ciclo
 const PRIVADAS = {
   caficultor: [['panel.html', 'Panel'], ['fincas.html', 'Fincas'], ['lotes.html', 'Lotes'], ['prediccion.html', 'Predicción'], ['rueda.html', 'Rueda'], ['experiencias.html', 'Experiencias'], ['recomendaciones.html', 'Guía'], ['evidencia.html', 'Evidencia'], ['ajustes.html', 'Cuenta']],
-  experto: [['panel.html', 'Mis catas'], ['experiencias.html', 'Cafés'], ['rueda.html', 'Rueda'], ['evidencia.html', 'Evidencia'], ['instrumentos.html', 'Instrumentos'], ['ajustes.html', 'Cuenta']],
-  consumidor: [['panel.html', 'Mis cafés'], ['experiencias.html', 'Cafés'], ['rueda.html', 'Rueda'], ['acerca.html', 'Acerca'], ['ajustes.html', 'Cuenta']],
+  experto: [['panel.html', 'Mis catas'], ['experiencias.html', 'Cafés'], ['taza.html', 'Su taza'], ['rueda.html', 'Rueda'], ['evidencia.html', 'Evidencia'], ['instrumentos.html', 'Instrumentos'], ['ajustes.html', 'Cuenta']],
+  consumidor: [['panel.html', 'Mis cafés'], ['experiencias.html', 'Cafés'], ['taza.html', 'Su taza'], ['rueda.html', 'Rueda'], ['acerca.html', 'Acerca'], ['ajustes.html', 'Cuenta']],
 };
 
 // Protección contra clickjacking en el sitio publicado (GitHub Pages no permite cabeceras propias).

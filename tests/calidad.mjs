@@ -63,7 +63,7 @@ async function revisar(page, ruta, etiqueta) {
 // ----- páginas públicas
 const pub = await contexto();
 const pp = await pub.newPage();
-for (const p of ['index.html', 'experiencias.html', 'experiencias.html#cafe-g', 'experiencias.html#cafe-k7m2q9x4p1', 'evidencia.html', 'instrumentos.html', 'acerca.html', 'cuenta.html', 'privacidad.html', '404.html', 'admin.html']) await revisar(pp, p, p);
+for (const p of ['index.html', 'taza.html', 'experiencias.html', 'experiencias.html#cafe-g', 'experiencias.html#cafe-k7m2q9x4p1', 'evidencia.html', 'instrumentos.html', 'acerca.html', 'cuenta.html', 'privacidad.html', '404.html', 'admin.html']) await revisar(pp, p, p);
 
 // ----- las tres cuentas
 for (const tipo of ['caficultor', 'experto', 'consumidor']) {

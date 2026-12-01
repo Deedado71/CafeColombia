@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "serve": "python3 -m http.server 8765 --bind 127.0.0.1",
-    "test": "node tests/e2e.mjs http://127.0.0.1:8765/ capturas && node tests/seguridad.mjs http://127.0.0.1:8765/ informe-seguridad && node tests/ciclo.mjs http://127.0.0.1:8765/ informe-ciclo && node tests/fuzz.mjs http://127.0.0.1:8765/ informe-fuzz 400 && node tests/calidad.mjs http://127.0.0.1:8765/ informe-calidad",
+    "test": "node tests/e2e.mjs http://127.0.0.1:8765/ capturas && node tests/seguridad.mjs http://127.0.0.1:8765/ informe-seguridad && node tests/ciclo.mjs http://127.0.0.1:8765/ informe-ciclo && node tests/fuzz.mjs http://127.0.0.1:8765/ informe-fuzz 400 && node tests/calidad.mjs http://127.0.0.1:8765/ informe-calidad && node tests/taza.mjs http://127.0.0.1:8765/ informe-taza",
     "lint": "eslint js tests tools",
     "test:sql": "bash tools/probar_sql.sh",
     "sonda": "node tools/sonda_supabase.mjs"

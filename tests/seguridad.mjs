@@ -116,7 +116,7 @@ const hrefMalo = await page.evaluate(async () => { const { h } = await import('.
 ok('XSS', 'Los enlaces rechazan el esquema javascript:', hrefMalo === null);
 
 // ===================== 3. Política de seguridad de contenido =====================
-const paginas = ['index', 'cuenta', 'panel', 'fincas', 'lotes', 'lote', 'prediccion', 'rueda', 'recomendaciones', 'evidencia', 'ajustes', 'acerca', 'instrumentos', 'experiencias', 'admin'];
+const paginas = ['index', 'taza', 'cuenta', 'panel', 'fincas', 'lotes', 'lote', 'prediccion', 'rueda', 'recomendaciones', 'evidencia', 'ajustes', 'acerca', 'instrumentos', 'experiencias', 'admin'];
 let conCSP = 0;
 for (const p of paginas) {
   const html = fs.readFileSync(new URL(`../${p}.html`, import.meta.url), 'utf8');

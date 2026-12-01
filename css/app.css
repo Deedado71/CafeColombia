@@ -265,3 +265,14 @@ td.fecha { white-space: nowrap; }
 .defectos-grid { display: grid; gap: 8px 16px; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); }
 .defecto { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
 .defecto select { width: auto; min-width: 7.5em; }
+.consejos { display: grid; gap: 10px; padding-left: 1.1em; margin: 0; }
+.consejos li { line-height: 1.45; }
+.consejos .fuente { color: var(--muted); font-size: 13px; }
+#t-mundo { width: 100%; height: auto; }
+#t-mundo .eje { stroke: var(--line, #ccc); stroke-width: 2; }
+#t-mundo .rot { font-size: 19px; fill: var(--ink, currentColor); }
+#t-mundo .rot.chico { font-size: 15px; fill: var(--muted); }
+#t-mundo .pan { fill: var(--roast); opacity: .75; }
+#t-mundo .suyo { fill: var(--cherry); stroke: white; stroke-width: 2; }
+#t-notas .fam { margin: 6px 0; }
+tr.sel td { font-weight: 700; background: var(--bg2); }
