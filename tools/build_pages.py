@@ -653,7 +653,7 @@ PAGINAS = {
   <div class="grid-2">
     <div class="card">
       <h2>El proyecto</h2>
-      <p>Voz de Origen es el Proyecto de Desarrollo Profesional «Lengua electrónica y cata participativa: dos perfiles gustativos y una rueda de aromas de consenso para cafés de Pitalito, Huila» (Universidad de los Andes). Autor: David Felipe González Pérez. Asesores: Diego Pradilla y Juliana Quintana Rojas.</p>
+      <p>Voz de Origen es el Proyecto de Desarrollo Profesional «Lengua electrónica, cata participativa y metaanálisis multisensorial: cafés de Pitalito, Huila, frente a la evidencia instrumental» (Universidad de los Andes). Autor: David Felipe González Pérez. Asesores: Diego Pradilla y Juliana Quintana Rojas.</p>
       <p>Un panel de 41 catadores evaluó seis cafés con un protocolo RATA adaptado del Coffee Value Assessment, y se midieron con una lengua electrónica TS-5000Z y por absorbancia a 420 nm.</p>
     </div>
     <div class="card">
