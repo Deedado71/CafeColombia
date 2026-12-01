@@ -32,10 +32,10 @@ select pg_temp.espera_error($$insert into public.experiencias_compartidas(cafe,r
 select pg_temp.espera_error($$update public.experiencias_compartidas set estado='aprobada'$$, 'Anónimo no actualiza directo', 'permission denied');
 select pg_temp.espera_error($$delete from public.experiencias_compartidas$$, 'Anónimo no borra directo', 'permission denied');
 select pg_temp.espera_error($$select * from public.limite_envios$$, 'Anónimo no lee los límites', 'permission denied');
-select pg_temp.ok((select count(*) from public.visitas) = 0, 'Anónimo no lee visitas');
-select pg_temp.ok((select count(*) from public.administradores) = 0, 'Anónimo no lee administradores');
-select pg_temp.espera_error($$select public.moderar_experiencia(gen_random_uuid(),'aprobada')$$, 'Anónimo no modera', 'Solo un administrador');
-select pg_temp.espera_error($$select public.borrar_pruebas()$$, 'Anónimo no borra pruebas', 'Solo un administrador');
+select pg_temp.espera_error($$select count(*) from public.visitas$$, 'Anónimo no lee visitas', 'permission denied');
+select pg_temp.espera_error($$select count(*) from public.administradores$$, 'Anónimo no lee administradores', 'permission denied');
+select pg_temp.espera_error($$select public.moderar_experiencia(gen_random_uuid(),'aprobada')$$, 'Anónimo no modera');
+select pg_temp.espera_error($$select public.borrar_pruebas()$$, 'Anónimo no borra pruebas');
 select pg_temp.espera_error($$select public._limitar_envio()$$, 'Función interna de límites no es pública', 'permission denied');
 -- cafés
 select pg_temp.ok(public.publicar_cafe('{"acepta":"si","id":"k7m2q9x4p1","nombre":"Finca El Mirador","marca":"Tostadores del Sur","estado":"aprobada"}') = 'k7m2q9x4p1', 'Publica un café (pendiente)');
@@ -84,5 +84,7 @@ reset role;
 set role anon;
 select set_config('request.jwt.claim.sub','',false) is not null; select set_config('request.jwt.claims','',false) is not null;
 select pg_temp.ok((select count(*) from public.experiencias_compartidas) = 1 and (select palabra from public.experiencias_compartidas) = 'suave', 'El público ve solo la aprobada');
+select pg_temp.ok((select count(*) from public.cafes_compartidos where estado = 'aprobada') = 1, 'El público tiene permiso de leer los cafés aprobados');
+select pg_temp.ok(public.cabeceras_presentes() = '{cf-connecting-ip}', 'El diagnóstico devuelve solo los nombres de las cabeceras de IP (sin valores)');
 select pg_temp.ok((select nombre from public.cafes_compartidos) = 'Finca El Mirador', 'El público ve el café aprobado');
 reset role;

@@ -30,14 +30,16 @@ if (base.status === 404 || /does not exist|schema cache/i.test(msg(base))) {
   ok('El esquema está instalado (corra supabase/esquema.sql en el SQL Editor)', false, msg(base));
   process.exit(1);
 }
-ok('El esquema está instalado', base.status === 200, `HTTP ${base.status}`);
+ok('El esquema está instalado y el público tiene permiso de leer lo aprobado', base.status === 200, base.status === 200 ? '' : `HTTP ${base.status}: ${msg(base)} (falta el grant de lectura de la versión 2 del esquema)`);
+const cab = await rpc('cabeceras_presentes', {});
+ok('El servidor recibe cf-connecting-ip, que el cliente no puede falsificar', cab.status === 200 && Array.isArray(cab.datos) && cab.datos.includes('cf-connecting-ip'), cab.status === 200 ? `cabeceras: ${JSON.stringify(cab.datos)}` : msg(cab));
 
 // 1. lectura: solo lo aprobado
 ok('El público no lee experiencias pendientes', vacio(await pedir('/rest/v1/experiencias_compartidas?select=id&estado=eq.pendiente')));
 ok('El público no lee experiencias rechazadas', vacio(await pedir('/rest/v1/experiencias_compartidas?select=id&estado=eq.rechazada')));
 ok('El público no lee cafés pendientes', vacio(await pedir('/rest/v1/cafes_compartidos?select=id&estado=neq.aprobada')));
-ok('El público no lee las visitas', vacio(await pedir('/rest/v1/visitas?select=*')));
-ok('El público no lee la lista de administradores', vacio(await pedir('/rest/v1/administradores?select=*')));
+{ const v = await pedir('/rest/v1/visitas?select=*'); ok('El público no lee las visitas', vacio(v) || negado(v), `HTTP ${v.status}`); }
+{ const v = await pedir('/rest/v1/administradores?select=*'); ok('El público no lee la lista de administradores', vacio(v) || negado(v), `HTTP ${v.status}`); }
 ok('El público no lee los límites de envío', negado(await pedir('/rest/v1/limite_envios?select=*')));
 
 // 2. escritura directa: todo negado

@@ -54,7 +54,7 @@ Las cuentas no usan servidor: cada una se guarda cifrada (PBKDF2 + AES-GCM-256) 
 - 44/44 pruebas de seguridad: XSS almacenado, CSP y Trusted Types, cifrado en reposo, aislamiento entre cuentas, fuerza bruta, enumeración, sesión, importación maliciosa, inyección en CSV, respuestas maliciosas del servidor, claves y sesión del administrador.
 - 34/34 pruebas del ciclo con las tres cuentas y el administrador con doble factor.
 - 5/5 propiedades de fuzzing (fast-check, 400 entradas cada una) y 40/40 pruebas de calidad (accesibilidad WCAG 2.1 AA, enlaces, móvil, metadatos y peso).
-- 41/41 pruebas de las reglas de Supabase en PostgreSQL 16.
+- 43/43 pruebas de las reglas de Supabase en PostgreSQL 16, y una sonda contra el proyecto real.
 - ESLint con `no-unsanitized` y `security`: 0 errores. `npm audit`: 0 vulnerabilidades.
 
 ## Experiencias compartidas y administración (Supabase)

@@ -199,7 +199,7 @@ Accesibilidad con axe-core (WCAG 2.1 A y AA, sin infracciones graves ni crítica
 
 ### Esquema de Supabase
 
-`tools/probar_sql.sh` instala `supabase/esquema.sql` dos veces seguidas en PostgreSQL 16 (con los roles `anon` y `authenticated` y un `auth.uid()` y `auth.jwt()` equivalentes a los de Supabase, en `supabase/pruebas/simular_supabase.sql`) y corre las 41 pruebas de `supabase/pruebas/reglas.sql`. También se probó la actualización desde la versión anterior del esquema sin perder datos. Entre otras cosas comprueba que:
+`tools/probar_sql.sh` instala `supabase/esquema.sql` dos veces seguidas en PostgreSQL 16 (con los roles `anon` y `authenticated`, un `auth.uid()` y `auth.jwt()` equivalentes a los de Supabase y, como en los proyectos nuevos, sin permisos automáticos sobre tablas; en `supabase/pruebas/simular_supabase.sql`) y corre las 43 pruebas de `supabase/pruebas/reglas.sql`. También se probó la actualización desde la versión anterior del esquema sin perder datos. Entre otras cosas comprueba que:
 
 - `anon` no puede leer pendientes, insertar, actualizar ni borrar directamente, ni leer `limite_envios`, `visitas` ni `administradores`, ni llamar a la función interna de límites.
 - Sin consentimiento no se comparte; un envío con `"estado": "aprobada"` queda en `pendiente`; solo se guardan los atributos y notas válidos; rol, café, familia o JSON inválidos se rechazan con un mensaje corto.
@@ -211,6 +211,14 @@ Accesibilidad con axe-core (WCAG 2.1 A y AA, sin infracciones graves ni crítica
 ### Contra el proyecto real
 
 `tools/sonda_supabase.mjs` (o **Actions → Sonda contra Supabase**) repite los ataques principales contra el proyecto real con la clave publicable: lecturas de pendientes, visitas y administradores; escritura, actualización y borrado directos; funciones de administración sin sesión; envíos sin consentimiento o con rol inventado; suplantación de un café del panel; y el límite de envíos cambiando `X-Forwarded-For` y `X-Real-IP` en cada intento. Deja como máximo 8 registros pendientes con el seudónimo «prueba-automatica», que se borran desde `admin.html → Mantenimiento`.
+
+La primera corrida (1 de diciembre de 2026, contra la versión 1 del esquema que estaba instalada) pasó 16 de 25 pruebas y encontró tres problemas reales, corregidos en la versión 2:
+
+1. **El público no podía leer lo aprobado (HTTP 401).** Los proyectos nuevos de Supabase ya no dan permisos automáticos sobre tablas nuevas, y la versión 1 no los concedía. La versión 2 concede solo `select` (RLS sigue decidiendo qué filas se ven), y el simulador local ya no da permisos por defecto, para que este error no vuelva a pasar desapercibido.
+2. **El límite de envíos se podía saltar.** Cambiando `X-Forwarded-For` en cada envío, la sonda logró 8 envíos seguidos. La versión 2 toma la IP de `cf-connecting-ip`, y la función `cabeceras_presentes()` (que devuelve solo nombres de cabeceras, no valores) permite comprobar que esa cabecera llega.
+3. **Se podía compartir sin consentimiento.** La versión 1 no lo pedía; la versión 2 rechaza cualquier envío sin `acepta: "si"`.
+
+Lo que sí resistió: escritura, actualización y borrado directos, volverse administrador, funciones de administración sin sesión, roles inventados y la tabla de límites.
 
 ### En cada cambio (GitHub Actions)
 

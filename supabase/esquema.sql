@@ -86,6 +86,11 @@ alter table public.limite_envios enable row level security;
 -- Nadie escribe directo en las tablas desde la página (las funciones lo hacen por ellos).
 revoke insert, update, delete, truncate on public.experiencias_compartidas, public.cafes_compartidos, public.administradores, public.visitas, public.limite_envios from anon, authenticated;
 revoke select on public.limite_envios from anon, authenticated;
+-- Supabase ya no da permisos automáticos sobre tablas nuevas: se conceden solo los de lectura que hacen falta.
+-- Qué filas se ven lo decide RLS (más abajo): el público solo ve lo aprobado.
+grant usage on schema public to anon, authenticated;
+grant select on public.experiencias_compartidas, public.cafes_compartidos to anon, authenticated;
+grant select on public.visitas, public.administradores to authenticated;
 
 -- ---------------------------------------------------------------- ¿es administrador?
 -- Exige que la sesión haya pasado el segundo factor (aal2: código de una app autenticadora).
@@ -279,6 +284,18 @@ grant execute on function public.borrar_experiencia(uuid) to authenticated;
 grant execute on function public.moderar_cafe(text, text) to authenticated;
 grant execute on function public.borrar_cafe(text) to authenticated;
 grant execute on function public.borrar_pruebas() to authenticated;
+
+-- ---------------------------------------------------------------- diagnóstico del límite de envíos
+-- Devuelve solo los NOMBRES de las cabeceras que llegan (nunca sus valores), para que la sonda compruebe
+-- que cf-connecting-ip existe y el límite por IP no se puede saltar.
+create or replace function public.cabeceras_presentes()
+returns text[] language sql stable security definer set search_path = '' as $$
+  select coalesce(array_agg(k order by k), '{}')
+  from json_object_keys(coalesce(nullif(current_setting('request.headers', true), ''), '{}')::json) as t(k)
+  where k in ('cf-connecting-ip', 'x-real-ip', 'x-forwarded-for', 'x-client-ip', 'true-client-ip');
+$$;
+revoke all on function public.cabeceras_presentes() from public;
+grant execute on function public.cabeceras_presentes() to anon;
 
 -- ---------------------------------------------------------------- visitas (sin cookies ni datos personales)
 create or replace function public.registrar_visita(p_pagina text)
