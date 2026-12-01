@@ -3,7 +3,7 @@
 // caficultor recibe todo en su panel. Las voces del panel RATA de Pitalito son las primeras.
 import { montar } from '../layout.js';
 import { $, h, clear, fmt, aviso, aCSV, descargar } from '../util.js';
-import { cargarOpcional, guardar, normalizarCafe, normalizarExperiencia, ROLES, ROLES_POR_TIPO, FAMILIAS_REGISTRO, COMPRA, ATRIBUTOS_CATA, NOTAS_HOJA } from '../store.js';
+import { cargarOpcional, guardar, normalizarCafe, normalizarExperiencia, ROLES, ROLES_POR_TIPO, FAMILIAS_REGISTRO, COMPRA, ATRIBUTOS_CATA, NOTAS_HOJA, SENTIDOS, DEFECTOS, NIVELES_DEFECTO, terminos } from '../store.js';
 import { llenarSelect, val } from '../forms.js';
 import { VOCES_PANEL, PANEL_INFO } from '../experiencias-panel.js';
 import { AUTOCTONA } from '../wheel.js';
@@ -24,6 +24,11 @@ const compartidasDe = (id) => compartidas().filter((x) => x.cafe === id);
 const catalogo = () => armarCatalogo(datos, compartido);
 
 const ROL = Object.fromEntries(ROLES.map(([k, t, g]) => [k, { t, g }]));
+const DEFECTO = Object.fromEntries(DEFECTOS);
+const NIVEL = Object.fromEntries(NIVELES_DEFECTO);
+const GRUPO_CORTO = { expertos: 'exp.', consumidores: 'cons.', productores: 'prod.' };
+const textoSentidos = (x) => SENTIDOS.filter(([k]) => x?.[k]?.length).map(([k, t]) => `${t}: ${x[k].join(', ')}`).join(' · ');
+const textoDefectos = (x) => Object.entries(x || {}).map(([k, v]) => `${(DEFECTO[k] || k).toLowerCase()} (${NIVEL[v] || v})`).join(', ');
 const GRUPOS = [['todas', 'Todas'], ['productores', 'Productores'], ['expertos', 'Expertos'], ['consumidores', 'Consumidores']];
 // Las 31 notas de la hoja de cata más la capa autóctona: para marcar si una palabra ya está en la rueda.
 const EN_RUEDA = new Set([...NOTAS_HOJA, ...Object.values(AUTOCTONA).flat()].map((t) => t.toLowerCase()));
@@ -34,7 +39,7 @@ function partirNombre(nombre) {
   const k = Math.ceil(w.length / 2);
   return [w.slice(0, k).join(' ').slice(0, 16), w.slice(k).join(' ').slice(0, 16)];
 }
-const NOTA_RUEDA = 'Color más intenso: más catadores marcaron ese descriptor. Los de esencia colombiana, la panela y lo quemado se cuentan en las palabras y los recuerdos. Un punto (•) indica que hay registros suyos o compartidos en CaféHuila; los segmentos punteados son descriptores nuevos que llegaron por las experiencias.';
+const NOTA_RUEDA = 'Cada rueda tiene su propia escala: el descriptor más marcado en este café tiene el color más fuerte y lo que nadie marcó queda en gris. El número es el porcentaje de hojas del panel que lo marcaron. Los de esencia colombiana, la panela y lo quemado se cuentan en las palabras y los recuerdos. Un punto (•) indica que hay registros suyos o compartidos en CaféHuila; los segmentos punteados son descriptores nuevos que llegaron por las experiencias.';
 function pintarRueda(svg, lista, nota, rueda, titulo) {
   dibujarRuedaCompleta(svg, rueda, titulo);
   const top = clear(lista);
@@ -90,7 +95,7 @@ function pintarCatalogo() {
         c.delPanel && c.perfil ? h('span', { class: 'tag', text: 'perfil ' + c.perfil }) : null,
         c.delPanel ? h('span', { class: 'tag ok', text: `gusto ${fmt(c.panel.gusto, 1)} · ${fmt(c.panel.disfruto, 0)} % lo disfrutó` }) : null,
         etiqueta ? h('span', { class: 'tag', text: etiqueta }) : null,
-        r.catas ? h('span', { class: 'tag ok', text: `${r.catas} ${r.catas === 1 ? 'cata' : 'catas'} de expertos` }) : null,
+        r.catasTotal ? h('span', { class: 'tag ok', text: `${r.catasTotal} ${r.catasTotal === 1 ? 'cata' : 'catas'}` }) : null,
         h('span', { class: 'tag', text: `${vs.length} ${vs.length === 1 ? 'voz' : 'voces'}` })),
       recuerdo ? h('p', { class: 'cita-corta', text: `«${recuerdo}»` }) : null));
   }
@@ -139,17 +144,44 @@ function pintarCafe(c) {
     tb.append(h('tr', {},
       h('td', { 'data-l': 'Atributo', text: nombre }),
       h('td', { class: 'num', 'data-l': 'Panel RATA', text: r.panel ? fmt(r.panel[kAt], 1) : '—' }),
-      h('td', { class: 'num', 'data-l': 'Expertos', text: fmt(r.puntajes[kAt], 1) }),
+      h('td', { class: 'num', 'data-l': 'Expertos', text: fmt(r.puntajesPor.expertos[kAt], 1) }),
+      h('td', { class: 'num', 'data-l': 'Consumidores', text: fmt(r.puntajesPor.consumidores[kAt], 1) }),
+      h('td', { class: 'num', 'data-l': 'Productores', text: fmt(r.puntajesPor.productores[kAt], 1) }),
       h('td', { class: 'num', 'data-l': 'Sus catas', text: fmt(media(mias.map((e) => e.puntajes[kAt])), 1) })));
   }
-  $('#catas-nota').textContent = r.catas
-    ? `${r.catas} ${r.catas === 1 ? 'cata' : 'catas'} de expertos con la hoja del panel (escala de 1 a 9).`
-    : 'Todavía no hay catas de expertos para este café.' + (c.delPanel ? ' La columna del panel es la media de sus 41 catadores.' : '');
+  const cp = r.catasPor;
+  const partes = [[cp.expertos, 'de expertos'], [cp.consumidores, 'de consumidores'], [cp.productores, 'de productores']].filter(([n]) => n).map(([n, t]) => `${n} ${t}`);
+  $('#catas-nota').textContent = (partes.length
+    ? `Catas con la hoja del panel (escala de 1 a 9): ${partes.join(', ')}.`
+    : 'Todavía no hay catas para este café.') + (c.delPanel ? ' La columna del panel es la media de sus 41 catadores.' : '');
+  pintarPercibido(r);
 
   const propiasCafe = [...(datos?.experiencias || []).filter((e) => e.cafe === c.id), ...compartidasDe(c.id)];
   pintarRueda($('#rueda-cafe'), $('#top-cafe'), $('#nota-cafe'), armarRueda(c.delPanel ? c.codigo : false, propiasCafe), partirNombre(c.nombre));
   pintarPublicar(c);
   pintarVoces(c, vs);
+}
+
+// ---------- lo que percibieron las personas, por sentido, y los defectos ----------
+function pintarPercibido(r) {
+  const caja = clear($('#percibido-sentidos'));
+  for (const [k, t, ayuda] of SENTIDOS) {
+    const lista = r.sentidos[k];
+    const chips = h('div', { class: 'chips' });
+    if (!lista.length) chips.append(h('span', { class: 'muted small', text: 'Nada todavía.' }));
+    for (const e of lista) {
+      const nuevo = !EN_RUEDA.has(e.termino);
+      chips.append(h('span', { class: 'chip' + (nuevo ? ' nuevo' : ' en-rueda'), title: nuevo ? 'No está en la rueda' : 'Ya está en la rueda' },
+        e.termino, e.n > 1 ? h('b', { text: ' ×' + e.n }) : null, h('small', { text: e.grupos.map((g) => GRUPO_CORTO[g] || g).join(' ') + (nuevo ? ' · nuevo' : '') })));
+    }
+    caja.append(h('div', {}, h('h4', { text: t }), h('p', { class: 'muted small', text: ayuda }), chips));
+  }
+  const def = clear($('#percibido-defectos'));
+  if (!r.defectos.length) def.append(h('p', { class: 'muted small', text: 'Nadie ha señalado defectos en este café.' }));
+  for (const d of r.defectos) {
+    const fill = h('div', { class: 'fill' }); fill.style.width = `${(100 * d.intensidad) / 3}%`;
+    def.append(h('div', { class: 'bar', title: `${d.n} ${d.n === 1 ? 'persona' : 'personas'}, intensidad media ${fmt(d.intensidad, 1)} de 3` }, h('span', { text: `${d.nombre} (${d.n} ${d.n === 1 ? 'persona' : 'personas'})` }), h('div', { class: 'track' }, fill), h('b', { text: NIVEL[Math.round(d.intensidad)] || '' })));
+  }
 }
 
 // ---------- publicar un café propio (inicio del ciclo) ----------
@@ -221,6 +253,8 @@ function pintarVoces(c, vs) {
       v.palabra ? h('p', { class: 'palabra' }, 'En una palabra: ', h('b', { text: v.palabra })) : null,
       cata ? h('p', { class: 'small', text: cata }) : null,
       v.notas?.length ? h('p', { class: 'muted small', text: 'Notas: ' + v.notas.join(', ') }) : null,
+      textoSentidos(v.sentidos) ? h('p', { class: 'small', text: textoSentidos(v.sentidos) }) : null,
+      textoDefectos(v.defectos) ? h('p', { class: 'small', text: 'Defectos: ' + textoDefectos(v.defectos) }) : null,
       detalle ? h('p', { class: 'muted small', text: detalle }) : null,
       borrar));
   }
@@ -258,10 +292,29 @@ const actualizarAcepta = () => $('#e-acepta-caja').classList.toggle('hidden', Bo
 $('#e-compartir').addEventListener('change', actualizarAcepta);
 actualizarAcepta();
 
-// cata de experto: solo cuentas de experto
-if (tipo === 'experto') {
+// cata: la hacen las tres clases de cuenta; el rol sale del tipo de cuenta y cada grupo tiene su propia media
+const MIN_ATRIBUTOS = tipo === 'experto' ? 5 : 3;
+if (sesion) {
   $('#form-cata').classList.remove('hidden');
-  llenarSelect($('#cata-rol'), ROLES.filter(([k]) => ROLES_POR_TIPO.experto.includes(k)).map(([k, t]) => [k, t]), 'catador');
+  const roles = ROLES.filter(([k]) => ROLES_POR_TIPO[tipo].includes(k));
+  llenarSelect($('#cata-rol'), roles.map(([k, t]) => [k, t]), roles[0][0]);
+  llenarSelect($('#cata-compraria'), COMPRA.map((f) => [f, f || '—']));
+  $('#cata-titulo').textContent = tipo === 'experto' ? 'Catar este café' : tipo === 'consumidor' ? 'Catar este café como consumidor' : 'Catar este café como productor';
+  $('#cata-ayuda').textContent = tipo === 'experto'
+    ? 'Califique de 1 a 9 con la hoja del panel RATA (al menos cinco atributos, incluido el gusto global) y marque hasta 8 notas.'
+    : 'No hace falta ser experto: califique de 1 a 9 lo que sepa (al menos tres atributos, incluido el gusto global), marque las notas que reconozca y escriba lo demás con sus palabras. Su cata se resume aparte de la de los expertos.';
+  const sen = clear($('#cata-sentidos'));
+  for (const [k, t, ayuda] of SENTIDOS) {
+    sen.append(h('div', { class: 'field' }, h('label', { for: `cata-s-${k}`, text: `${t}: ${ayuda.toLowerCase()}` }), h('input', { id: `cata-s-${k}`, maxlength: 140, placeholder: k === 'nariz' ? 'guayaba, humo de leña' : k === 'lengua' ? 'panela, salado al final' : 'cremoso, seco en las encías' })));
+  }
+  const def = clear($('#cata-defectos'));
+  for (const [k, t] of DEFECTOS) {
+    const sel = h('select', { id: `cata-d-${k}`, 'aria-label': `Intensidad: ${t}`, disabled: true });
+    for (const [v, n] of NIVELES_DEFECTO) sel.append(h('option', { value: String(v), text: n }));
+    const chk = h('input', { type: 'checkbox', id: `cata-dc-${k}`, value: k });
+    chk.addEventListener('change', () => { sel.disabled = !chk.checked; });
+    def.append(h('div', { class: 'defecto' }, h('label', { class: 'check', for: `cata-dc-${k}` }, chk, ' ' + t), sel));
+  }
   const at = clear($('#cata-atributos'));
   for (const [k, t] of ATRIBUTOS_CATA) {
     at.append(h('div', { class: 'field' }, h('label', { for: `cata-${k}`, text: `${t} (1 a 9)` }), h('input', { id: `cata-${k}`, type: 'number', min: 1, max: 9, step: 1, inputmode: 'numeric' })));
@@ -356,10 +409,20 @@ $('#form-cata').addEventListener('submit', async (ev) => {
       if (!Number.isInteger(n) || n < 1 || n > 9) throw new RangeError(`${t}: un número entero de 1 a 9`);
       puntajes[k] = n;
     }
-    if (Object.keys(puntajes).length < 5) throw new RangeError('Califique al menos cinco atributos, incluido el gusto global.');
+    if (Object.keys(puntajes).length < MIN_ATRIBUTOS) throw new RangeError(`Califique al menos ${MIN_ATRIBUTOS === 5 ? 'cinco' : 'tres'} atributos, incluido el gusto global.`);
     if (!puntajes.gusto) throw new RangeError('Califique el gusto global.');
     const notas = [...document.querySelectorAll('#cata-notas input:checked')].map((i) => i.value);
-    const e = normalizarExperiencia({ cafe: actual?.id, rol: val('cata-rol'), alias: datos.perfil?.nombre || '', palabra: val('cata-palabra'), puntajes, notas }, catalogo().map((c) => c.id));
+    const sentidos = {};
+    for (const [k, t] of SENTIDOS) {
+      const crudo = val(`cata-s-${k}`).split(/[,;]/).map((x) => x.trim()).filter(Boolean);
+      if (crudo.length > 4) throw new RangeError(`${t}: escriba hasta 4 cosas, separadas por comas.`);
+      if (crudo.some((x) => x.length > 30)) throw new RangeError(`${t}: cada cosa en pocas palabras (hasta 30 letras).`);
+      sentidos[k] = terminos(crudo);
+    }
+    const defectos = {};
+    for (const [k] of DEFECTOS) if ($(`#cata-dc-${k}`).checked) defectos[k] = Number($(`#cata-d-${k}`).value);
+    if (!ROLES_POR_TIPO[tipo].includes(val('cata-rol'))) throw new RangeError('Elija como qué cata');
+    const e = normalizarExperiencia({ cafe: actual?.id, rol: val('cata-rol'), alias: datos.perfil?.nombre || '', palabra: val('cata-palabra'), recuerdo: val('cata-recuerdo'), donde: val('cata-donde'), compraria: val('cata-compraria'), puntajes, notas, sentidos, defectos }, catalogo().map((c) => c.id));
     const compartir = $('#cata-compartir').checked;
     if (compartir && !$('#cata-acepta').checked) throw new RangeError('Para compartir la cata debe aceptar el tratamiento de datos.');
     boton.disabled = true;
@@ -368,6 +431,7 @@ $('#form-cata').addEventListener('submit', async (ev) => {
     $('#cata-compartir').checked = compartir;
     $('#cata-acepta').checked = compartir;
     for (const i of document.querySelectorAll('#cata-notas input')) i.disabled = false;
+    for (const i of document.querySelectorAll('#cata-defectos select')) i.disabled = true;
     aviso(estado, compartir && !enviada ? 'bad' : 'ok', 'Cata guardada.' + (compartir ? (enviada ? ' Se envió a CaféHuila y se publicará cuando el administrador la revise.' : ` No se pudo compartir (${fallo}).`) : ''));
     pintarCafe(actual);
   } catch (err) { aviso(estado, 'bad', err.message); } finally { boton.disabled = false; }
@@ -377,10 +441,10 @@ $('#btn-csv').addEventListener('click', () => {
   const nombres = Object.fromEntries(catalogo().map((c) => [c.id, [c.marca, c.nombre].filter(Boolean).join(' · ')]));
   const repetida = new Map();
   for (const e of datos.experiencias) if (e.palabra) { const w = e.palabra.toLowerCase(); repetida.set(w, (repetida.get(w) || 0) + 1); }
-  const filas = [['Fecha', 'Nombre de quien registra', 'Rol (productor/consumidor/comerciante/tostador/catador)', 'Descriptor nuevo (palabra propia)', '¿A qué se parece? (análogo)', 'Familia sugerida (floral/frutal/cítrico/dulce/tostado/especiado/terroso/fermentado/nuez/otra)', '¿Dónde lo probó? (vereda, finca, ciudad)', '¿Con qué café o fruto?', 'Recuerdo asociado (historia breve)', 'Intensidad (0-10)', '¿Está en la rueda actual? (Sí/No)', '¿Repetido en otra cata? (Sí/No)', 'Gusto (1-9)', '¿Lo compraría?', 'Notas de la cata', ...ATRIBUTOS_CATA.map(([, t]) => `${t} (1-9)`)]];
+  const filas = [['Fecha', 'Nombre de quien registra', 'Rol (productor/consumidor/comerciante/tostador/catador)', 'Descriptor nuevo (palabra propia)', '¿A qué se parece? (análogo)', 'Familia sugerida (floral/frutal/cítrico/dulce/tostado/especiado/terroso/fermentado/nuez/otra)', '¿Dónde lo probó? (vereda, finca, ciudad)', '¿Con qué café o fruto?', 'Recuerdo asociado (historia breve)', 'Intensidad (0-10)', '¿Está en la rueda actual? (Sí/No)', '¿Repetido en otra cata? (Sí/No)', 'Gusto (1-9)', '¿Lo compraría?', 'Notas de la cata', ...ATRIBUTOS_CATA.map(([, t]) => `${t} (1-9)`), ...SENTIDOS.map(([, t]) => `${t} (lo que percibió)`), 'Defectos (intensidad)']];
   for (const e of datos.experiencias) {
     const w = e.palabra.toLowerCase();
-    filas.push([e.fecha, e.alias, e.rol === 'caficultor' ? 'productor' : e.rol, e.palabra, e.analogo, e.familia.toLowerCase(), e.donde, nombres[e.cafe] || e.cafe, e.recuerdo, e.intensidad ?? '', w ? (EN_RUEDA.has(w) ? 'Sí' : 'No') : '', w ? ((repetida.get(w) || 0) > 1 ? 'Sí' : 'No') : '', e.gusto ?? '', e.compraria, (e.notas || []).join('; '), ...ATRIBUTOS_CATA.map(([k]) => e.puntajes?.[k] ?? '')]);
+    filas.push([e.fecha, e.alias, e.rol === 'caficultor' ? 'productor' : e.rol, e.palabra, e.analogo, e.familia.toLowerCase(), e.donde, nombres[e.cafe] || e.cafe, e.recuerdo, e.intensidad ?? '', w ? (EN_RUEDA.has(w) ? 'Sí' : 'No') : '', w ? ((repetida.get(w) || 0) > 1 ? 'Sí' : 'No') : '', e.gusto ?? '', e.compraria, (e.notas || []).join('; '), ...ATRIBUTOS_CATA.map(([k]) => e.puntajes?.[k] ?? ''), ...SENTIDOS.map(([k]) => (e.sentidos?.[k] || []).join('; ')), textoDefectos(e.defectos)]);
   }
   descargar('registro_experiencias_cafehuila.csv', '﻿' + aCSV(filas), 'text/csv');
 });

@@ -2,6 +2,8 @@
 -- El ciclo: el caficultor publica su café → expertos y consumidores cuentan su experiencia o su cata →
 -- el administrador revisa → todos ven lo publicado y el caficultor recibe la retroalimentación.
 --
+-- Versión 3: catas abiertas a todas las cuentas, con lo percibido por sentido y los defectos.
+--
 -- Cómo usarlo: en Supabase, abra SQL Editor → New query, pegue TODO este archivo y pulse Run.
 -- Se puede correr varias veces sin romper nada (también sobre la versión anterior).
 --
@@ -44,6 +46,13 @@ alter table public.experiencias_compartidas drop constraint if exists experienci
 alter table public.experiencias_compartidas add constraint experiencias_puntajes_objeto check (jsonb_typeof(puntajes) = 'object');
 alter table public.experiencias_compartidas drop constraint if exists experiencias_notas_max;
 alter table public.experiencias_compartidas add constraint experiencias_notas_max check (cardinality(notas) <= 8);
+-- columnas de la versión 3: lo que se percibió por sentido (nariz, lengua, boca) y los defectos
+alter table public.experiencias_compartidas add column if not exists sentidos jsonb not null default '{}'::jsonb;
+alter table public.experiencias_compartidas add column if not exists defectos jsonb not null default '{}'::jsonb;
+alter table public.experiencias_compartidas drop constraint if exists experiencias_sentidos_objeto;
+alter table public.experiencias_compartidas add constraint experiencias_sentidos_objeto check (jsonb_typeof(sentidos) = 'object');
+alter table public.experiencias_compartidas drop constraint if exists experiencias_defectos_objeto;
+alter table public.experiencias_compartidas add constraint experiencias_defectos_objeto check (jsonb_typeof(defectos) = 'object');
 create index if not exists experiencias_estado_idx on public.experiencias_compartidas (estado, creada desc);
 
 create table if not exists public.cafes_compartidos (
@@ -156,7 +165,12 @@ declare
   v_recuerdo text;
   v_puntajes jsonb := '{}'::jsonb;
   v_notas text[] := '{}';
+  v_sentidos jsonb := '{}'::jsonb;
+  v_defectos jsonb := '{}'::jsonb;
+  v_lista jsonb;
   k text;
+  lista_sentidos constant text[] := array['nariz', 'lengua', 'boca'];
+  lista_defectos constant text[] := array['fermentado', 'moho', 'sucio', 'quimico', 'papa', 'quemado', 'rancio', 'verde', 'reseco'];
   atributos constant text[] := array['fragancia', 'aroma', 'acidez', 'dulzor', 'amargor', 'cuerpo', 'astringencia', 'residual', 'gusto'];
   lista_notas constant text[] := array['Fresa', 'Ciruela', 'Cereza', 'Vino tinto', 'Maracuyá', 'Mango', 'Durazno', 'Lima', 'Limón', 'Limón mandarino', 'Naranja', 'Bergamota', 'Jazmín', 'Rosa', 'Manzanilla', 'Azúcar morena', 'Caramelo', 'Galleta', 'Malta', 'Miel de abejas', 'Nuez', 'Avellana', 'Almendra', 'Chocolate de leche', 'Cocoa', 'Chocolate amargo', 'Canela', 'Cardamomo', 'Tabaco', 'Tierra mojada', 'Madera'];
 begin
@@ -180,10 +194,29 @@ begin
     select coalesce(array_agg(n order by n), '{}') into v_notas
     from (select distinct x as n from jsonb_array_elements_text(datos -> 'notas') as t(x) where x = any (lista_notas) limit 8) s;
   end if;
+  -- lo que percibió por sentido: textos cortos en minúsculas, sin repetir, máximo 4 por sentido
+  foreach k in array lista_sentidos loop
+    if jsonb_typeof(datos -> 'sentidos' -> k) = 'array' then
+      select coalesce(jsonb_agg(t order by o), '[]'::jsonb) into v_lista from (
+        select t, min(o) as o from (
+          select public._texto(lower(e #>> '{}'), 30) as t, o
+          from jsonb_array_elements(datos -> 'sentidos' -> k) with ordinality as x(e, o)
+          where jsonb_typeof(e) = 'string' and o <= 20
+        ) a where t <> '' group by t order by min(o) limit 4
+      ) b;
+      if v_lista <> '[]'::jsonb then v_sentidos := v_sentidos || jsonb_build_object(k, v_lista); end if;
+    end if;
+  end loop;
+  -- defectos: solo los de la lista, intensidad 1 (leve), 2 (media) o 3 (fuerte)
+  if jsonb_typeof(datos -> 'defectos') = 'object' then
+    foreach k in array lista_defectos loop
+      if (datos -> 'defectos' ->> k) ~ '^[1-3]$' then v_defectos := v_defectos || jsonb_build_object(k, (datos -> 'defectos' ->> k)::int); end if;
+    end loop;
+  end if;
   if v_palabra = '' and v_recuerdo = '' and v_puntajes = '{}'::jsonb then raise exception 'Escriba al menos una palabra o un recuerdo'; end if;
   perform public._limitar_envio();
 
-  insert into public.experiencias_compartidas (cafe, cafe_nombre, rol, alias, palabra, analogo, familia, donde, recuerdo, intensidad, gusto, compraria, puntajes, notas)
+  insert into public.experiencias_compartidas (cafe, cafe_nombre, rol, alias, palabra, analogo, familia, donde, recuerdo, intensidad, gusto, compraria, puntajes, notas, sentidos, defectos)
   values (
     v_cafe,
     public._texto(datos ->> 'cafe_nombre', 120),
@@ -198,7 +231,9 @@ begin
     case when (datos ->> 'gusto') ~ '^[1-9]$' then (datos ->> 'gusto')::smallint end,
     coalesce(datos ->> 'compraria', ''),
     v_puntajes,
-    v_notas
+    v_notas,
+    v_sentidos,
+    v_defectos
   ) returning id into nuevo;               -- estado queda en 'pendiente' por defecto
   return nuevo;
 end;

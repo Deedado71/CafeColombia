@@ -41,6 +41,8 @@ const registro = fc.record({
   notas: fc.oneof(fc.array(fc.oneof(fc.constantFrom('Ciruela', 'Cocoa', 'Panela'), hostil), { maxLength: 20 }), valor),
   creada: fc.oneof(fc.date({ noInvalidDate: true }).map((d) => d.toISOString()), hostil), estado: fc.oneof(fc.constantFrom('aprobada', 'pendiente'), hostil),
   nombre: valor, marca: valor,
+  sentidos: fc.oneof(fc.dictionary(fc.constantFrom('nariz', 'lengua', 'boca', 'oreja', '__proto__'), fc.oneof(fc.array(fc.oneof(hostil, fc.integer()), { maxLength: 30 }), valor), { maxKeys: 5 }), valor),
+  defectos: fc.oneof(fc.dictionary(fc.constantFrom('fermentado', 'papa', 'moho', 'hack', '__proto__'), fc.oneof(fc.constantFrom(1, 2, 3, '2', 0, 4, 1.5), valor), { maxKeys: 5 }), valor),
 }, { requiredKeys: [] });
 
 /** Corre una propiedad dentro de la página; devuelve el primer contraejemplo o null. */
@@ -67,7 +69,11 @@ await propiedad('limpiarCompartida nunca falla y solo deja datos válidos', regi
     && r.notas.length <= 8 && r.notas.every((n) => m.NOTAS_HOJA.includes(n))
     && Object.entries(r.puntajes).every(([k, v]) => m.ATRIBUTOS_CATA.some(([a]) => a === k) && Number.isInteger(v) && v >= 1 && v <= 9)
     && (r.gusto === null || (Number.isInteger(r.gusto) && r.gusto >= 1 && r.gusto <= 9))
-    && Object.getPrototypeOf(r.puntajes) === Object.prototype && !Object.hasOwn(r.puntajes, '__proto__');
+    && Object.getPrototypeOf(r.puntajes) === Object.prototype && !Object.hasOwn(r.puntajes, '__proto__')
+    && Object.entries(r.sentidos).every(([k, v]) => m.SENTIDOS.some(([s]) => s === k) && Array.isArray(v) && v.length >= 1 && v.length <= 4 && new Set(v).size === v.length
+      && v.every((t) => typeof t === 'string' && t.length >= 1 && t.length <= 30 && t === t.toLowerCase() && ${SIN_CONTROL}.test(t)))
+    && Object.entries(r.defectos).every(([k, v]) => m.DEFECTOS.some(([d]) => d === k) && [1, 2, 3].includes(v))
+    && !Object.hasOwn(r.sentidos, '__proto__') && !Object.hasOwn(r.defectos, '__proto__');
   return ok || 'resultado inválido ' + JSON.stringify(r).slice(0, 200);
 }`);
 await propiedad('limpiarCafe nunca falla y solo deja cafés válidos', registro, `(m, x) => {

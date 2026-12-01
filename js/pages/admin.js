@@ -2,7 +2,7 @@
 // Ingreso en dos pasos: contraseña de Supabase y código de una app autenticadora (MFA).
 import { montar } from '../layout.js';
 import { $, h, clear, fmt, aviso } from '../util.js';
-import { ROLES, ATRIBUTOS_CATA } from '../store.js';
+import { ROLES, ATRIBUTOS_CATA, SENTIDOS, DEFECTOS, NIVELES_DEFECTO } from '../store.js';
 import { CAFES_PANEL } from '../experiencias-panel.js';
 import {
   entrarAdmin, verificarCodigo, salirAdmin, adminActivo, pedirEnlaceAdmin, recibirEnlaceAdmin, guardarClaveAdmin, listarParaModerar, listarCafesParaModerar,
@@ -12,6 +12,8 @@ import {
 await montar();
 const estado = $('#estado');
 const ROL = Object.fromEntries(ROLES.map(([k, t]) => [k, t]));
+const DEFECTO = Object.fromEntries(DEFECTOS);
+const NIVEL = Object.fromEntries(NIVELES_DEFECTO);
 const NOMBRE_PANEL = Object.fromEntries(CAFES_PANEL.map((c) => [c.id.toLowerCase(), c.nombre]));
 const ESTADOS = [['pendiente', 'Pendientes'], ['aprobada', 'Publicadas'], ['rechazada', 'Rechazadas']];
 const PERIODOS = [[7, '7 días'], [30, '30 días'], [90, '90 días']];
@@ -89,6 +91,9 @@ async function pintarLista() {
       x.recuerdo ? h('blockquote', { text: x.recuerdo }) : null,
       x.palabra ? h('p', { class: 'palabra' }, 'En una palabra: ', h('b', { text: x.palabra })) : null,
       cata ? h('p', { class: 'small', text: cata }) : null,
+      // lo escrito por sentido es texto libre: el administrador lo revisa antes de publicar
+      ...SENTIDOS.filter(([k]) => x.sentidos[k]?.length).map(([k, t]) => h('p', { class: 'small' }, h('b', { text: `${t}: ` }), x.sentidos[k].join(', '))),
+      Object.keys(x.defectos).length ? h('p', { class: 'small', text: 'Defectos: ' + Object.entries(x.defectos).map(([k, v]) => `${DEFECTO[k].toLowerCase()} (${NIVEL[v]})`).join(', ') }) : null,
       detalle ? h('p', { class: 'muted small', text: detalle }) : null,
       acciones(x, moderar, borrarCompartida, 'Registro')));
   }

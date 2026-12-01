@@ -1,10 +1,23 @@
 // Lo compartido en Supabase (cafés y experiencias, con moderación) y las herramientas del administrador.
 import { texto, opcion } from './util.js';
-import { ROLES, FAMILIAS_REGISTRO, COMPRA, normalizarPuntajes, normalizarNotas } from './store.js';
+import { ROLES, FAMILIAS_REGISTRO, COMPRA, normalizarPuntajes, normalizarNotas, normalizarSentidos, normalizarDefectos } from './store.js';
 import { pedir } from './nube-base.js';
 export { NUBE } from './nube-base.js';
 
-const COLUMNAS = 'id,creada,cafe,cafe_nombre,rol,alias,palabra,analogo,familia,donde,recuerdo,intensidad,gusto,compraria,puntajes,notas';
+const COLUMNAS_V2 = 'id,creada,cafe,cafe_nombre,rol,alias,palabra,analogo,familia,donde,recuerdo,intensidad,gusto,compraria,puntajes,notas';
+const COLUMNAS = COLUMNAS_V2 + ',sentidos,defectos';
+/**
+ * Lee experiencias con las columnas de la versión 3 (sentidos y defectos). Si el proyecto todavía tiene el
+ * esquema anterior, Supabase responde 400 y se repite la lectura sin esas columnas: la página no se cae.
+ */
+async function leerExperiencias(consulta, opciones) {
+  try {
+    return await pedir(`/rest/v1/experiencias_compartidas?select=${COLUMNAS}${consulta}`, opciones);
+  } catch (e) {
+    if (e.status !== 400) throw e;
+    return pedir(`/rest/v1/experiencias_compartidas?select=${COLUMNAS_V2}${consulta}`, opciones);
+  }
+}
 const COLUMNAS_CAFE = 'id,creada,nombre,marca,origen,variedad,proceso,tostador';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const ROL_IDS = ROLES.map((r) => r[0]);
@@ -36,6 +49,8 @@ export function limpiarCompartida(x) {
     compraria: opcion(x.compraria, COMPRA, ''),
     puntajes,
     notas: normalizarNotas(x.notas),
+    sentidos: normalizarSentidos(x.sentidos),
+    defectos: normalizarDefectos(x.defectos),
     fecha: fechaDe(x.creada),
     estado: opcion(x.estado, ESTADOS, 'pendiente'),
   };
@@ -52,7 +67,7 @@ export function limpiarCafe(x) {
 
 /** Experiencias aprobadas por el administrador (públicas). */
 export async function experienciasAprobadas() {
-  const d = await pedir(`/rest/v1/experiencias_compartidas?select=${COLUMNAS}&estado=eq.aprobada&order=creada.desc&limit=1000`);
+  const d = await leerExperiencias('&estado=eq.aprobada&order=creada.desc&limit=1000');
   return Array.isArray(d) ? d.slice(0, 1000).map(limpiarCompartida).filter(Boolean) : [];
 }
 
@@ -72,6 +87,8 @@ export async function compartirExperiencia(e, cafeNombre = '') {
     intensidad: entero(e.intensidad), gusto: entero(e.gusto), compraria: e.compraria,
     puntajes: Object.fromEntries(Object.entries(normalizarPuntajes(e.puntajes)).map(([k, v]) => [k, String(v)])),
     notas: normalizarNotas(e.notas),
+    sentidos: normalizarSentidos(e.sentidos),
+    defectos: Object.fromEntries(Object.entries(normalizarDefectos(e.defectos)).map(([k, v]) => [k, String(v)])),
   };
   return pedir('/rest/v1/rpc/enviar_experiencia', { metodo: 'POST', cuerpo: { datos } });
 }
@@ -225,7 +242,7 @@ export async function salirAdmin() {
 
 export async function listarParaModerar(estado) {
   const e = opcion(estado, ESTADOS, 'pendiente');
-  const d = await pedir(`/rest/v1/experiencias_compartidas?select=${COLUMNAS},estado&estado=eq.${e}&order=creada.desc&limit=500`, { token: tokenAdmin() });
+  const d = await leerExperiencias(`,estado&estado=eq.${e}&order=creada.desc&limit=500`, { token: tokenAdmin() });
   return Array.isArray(d) ? d.map(limpiarCompartida).filter(Boolean) : [];
 }
 

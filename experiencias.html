@@ -38,7 +38,7 @@
         <div><h3>Lo que más marcó el panel</h3><ul class="rueda-leyenda" id="top-general"></ul><p class="muted small" id="nota-general"></p></div>
       </div>
     </div>
-    <div class="card hidden" id="caja-ingresar"><h2>Cuente su experiencia</h2><p>Abra cualquier café y deje su palabra, su recuerdo y si lo compraría: llega a CaféHuila y se publica cuando el administrador la revisa. Para registrar sus propios cafés y marcas, y guardar sus registros cifrados en este dispositivo, <a href="cuenta.html#crear">cree una cuenta</a> o <a href="cuenta.html#ingresar">ingrese</a>.</p></div>
+    <div class="card hidden" id="caja-ingresar"><h2>Cuente su experiencia</h2><p>Abra cualquier café y deje su palabra, su recuerdo y si lo compraría: llega a CaféHuila y se publica cuando el administrador la revisa. Con una cuenta, sea caficultor, experto o consumidor, también puede catarlo con la hoja del panel, escribir lo que sintió en nariz, lengua y boca, y señalar defectos. Para registrar sus propios cafés y marcas, y guardar sus registros cifrados en este dispositivo, <a href="cuenta.html#crear">cree una cuenta</a> o <a href="cuenta.html#ingresar">ingrese</a>.</p></div>
     <form class="card stack hidden" id="form-cafe" novalidate>
       <h2 id="form-cafe-titulo">Agregar un café o una marca</h2>
       <div class="form-grid">
@@ -79,19 +79,35 @@
       </div>
     </div>
     <div class="card">
-      <h3>Cata de expertos frente al panel</h3>
-      <div class="scroll"><table class="stack" id="tabla-catas"><thead><tr><th>Atributo</th><th class="num">Panel RATA</th><th class="num">Expertos CaféHuila</th><th class="num">Sus catas</th></tr></thead><tbody></tbody></table></div>
+      <h3>Catas por grupo frente al panel</h3>
+      <p class="muted small">Cada grupo tiene su propia media: las catas de consumidores y productores no cambian la de los expertos, y así se ve en qué coinciden y en qué no.</p>
+      <div class="scroll"><table class="stack" id="tabla-catas"><thead><tr><th>Atributo</th><th class="num">Panel RATA</th><th class="num">Expertos</th><th class="num">Consumidores</th><th class="num">Productores</th><th class="num">Sus catas</th></tr></thead><tbody></tbody></table></div>
       <p class="muted small" id="catas-nota"></p>
     </div>
+    <div class="card" id="caja-percibido">
+      <h3>Lo que percibieron las personas</h3>
+      <p class="muted small">Olores, sabores y sensaciones que escribieron quienes lo cataron, aunque no estén en la hoja del panel ni los detecten la nariz y la lengua electrónicas. Las marcadas «nuevo» no están en la rueda.</p>
+      <div class="sentidos-grid" id="percibido-sentidos"></div>
+      <h4>Defectos señalados</h4>
+      <div class="bars" id="percibido-defectos"></div>
+    </div>
     <form class="card stack hidden" id="form-cata" novalidate>
-      <h3>Catar este café</h3>
-      <p class="muted">Califique de 1 a 9 con la hoja del panel RATA (al menos cinco atributos, incluido el gusto global) y marque hasta 8 notas.</p>
+      <h3 id="cata-titulo">Catar este café</h3>
+      <p class="muted" id="cata-ayuda">Califique de 1 a 9 con la hoja del panel RATA y marque hasta 8 notas.</p>
       <div class="form-grid" id="cata-atributos"></div>
-      <fieldset class="notas"><legend>Notas que percibió (hasta 8)</legend><div class="chips" id="cata-notas"></div></fieldset>
+      <fieldset class="notas"><legend>Notas de la hoja que percibió (hasta 8)</legend><div class="chips" id="cata-notas"></div></fieldset>
+      <fieldset class="por-sentido"><legend>¿Sintió algo más? Escríbalo aunque no esté en la hoja</legend>
+        <div class="stack"><p class="muted small">La nariz y la lengua electrónicas no detectan todo, y cada persona percibe distinto. Separe con comas; hasta 4 por sentido.</p>
+        <div class="form-grid" id="cata-sentidos"></div></div>
+      </fieldset>
+      <fieldset class="defectos"><legend>Defectos (si notó alguno)</legend><div class="defectos-grid" id="cata-defectos"></div></fieldset>
       <div class="form-grid">
         <div class="field"><label for="cata-rol">Usted cata como</label><select id="cata-rol"></select></div>
-        <div class="field"><label for="cata-palabra">Una palabra (opcional)</label><input id="cata-palabra" maxlength="40"></div>
+        <div class="field"><label for="cata-palabra">Una palabra para este café</label><input id="cata-palabra" maxlength="40"></div>
+        <div class="field"><label for="cata-compraria">¿Lo compraría?</label><select id="cata-compraria"></select></div>
+        <div class="field"><label for="cata-donde">¿Dónde lo cató?</label><input id="cata-donde" maxlength="80" placeholder="vereda, finca, ciudad"></div>
       </div>
+      <div class="field"><label for="cata-recuerdo">Su experiencia: un recuerdo o momento que le trae (opcional)</label><textarea id="cata-recuerdo" maxlength="300" rows="2"></textarea></div>
       <label class="check"><input type="checkbox" id="cata-compartir" checked> Compartir la cata en CaféHuila (se publica cuando el administrador la revisa)</label>
       <label class="check" id="cata-acepta-caja"><input type="checkbox" id="cata-acepta"> Acepto que CaféHuila guarde y publique lo que escribí, según la <a href="privacidad.html">política de tratamiento de datos</a> (Ley 1581 de 2012).</label>
       <div class="row"><button class="btn" type="submit" id="cata-guardar">Guardar cata</button></div>

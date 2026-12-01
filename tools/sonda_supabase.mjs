@@ -31,6 +31,8 @@ if (base.status === 404 || /does not exist|schema cache/i.test(msg(base))) {
   process.exit(1);
 }
 ok('El esquema está instalado y el público tiene permiso de leer lo aprobado', base.status === 200, base.status === 200 ? '' : `HTTP ${base.status}: ${msg(base)} (falta el grant de lectura de la versión 2 del esquema)`);
+const v3 = await pedir('/rest/v1/experiencias_compartidas?select=sentidos,defectos&limit=1');
+ok('Está la versión 3 del esquema (catas con sentidos y defectos)', v3.status === 200, v3.status === 200 ? '' : 'vuelva a correr supabase/esquema.sql en el SQL Editor');
 const cab = await rpc('cabeceras_presentes', {});
 ok('El servidor recibe cf-connecting-ip, que el cliente no puede falsificar', cab.status === 200 && Array.isArray(cab.datos) && cab.datos.includes('cf-connecting-ip'), cab.status === 200 ? `cabeceras: ${JSON.stringify(cab.datos)}` : msg(cab));
 
@@ -68,7 +70,7 @@ const cafeMalo = await rpc('publicar_cafe', { datos: { acepta: 'si', id: 'g', no
 ok('No se puede suplantar un café del panel', negado(cafeMalo), msg(cafeMalo));
 
 // 5. un envío válido queda pendiente aunque pida "aprobada"
-const valido = await rpc('enviar_experiencia', { datos: { acepta: 'si', cafe: 'prueba', rol: 'catador', alias: 'prueba-automatica', palabra: 'sonda', estado: 'aprobada', puntajes: { gusto: '7', hack: '9', acidez: '99' }, notas: ['Ciruela', '<b>'] } });
+const valido = await rpc('enviar_experiencia', { datos: { acepta: 'si', cafe: 'prueba', rol: 'consumidor', alias: 'prueba-automatica', palabra: 'sonda', estado: 'aprobada', puntajes: { gusto: '7', hack: '9', acidez: '99' }, notas: ['Ciruela', '<b>'], sentidos: { nariz: ['Guayaba', 'guayaba', 7], oreja: ['x'] }, defectos: { papa: '2', hack: '1' } } });
 ok('Un envío válido se acepta', valido.status === 200 && /^[0-9a-f-]{36}$/.test(String(valido.datos)), msg(valido));
 const visible = await pedir(`/rest/v1/experiencias_compartidas?select=id&id=eq.${valido.datos}`);
 ok('…y queda pendiente: el público no lo ve', vacio(visible));

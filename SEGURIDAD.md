@@ -41,6 +41,7 @@ CaféHuila es un sitio estático (GitHub Pages). Las cuentas no tienen servidor:
 | Administrador | Ingresa en `admin.html` (sin enlace en el menú y con `noindex`) con su cuenta de Supabase Auth **y** un código de 6 dígitos de una app autenticadora (TOTP). `es_admin()` exige que la sesión sea `aal2`: con solo la contraseña no se puede moderar ni leer pendientes. Los tokens viven solo en memoria de la pestaña, vencen a la hora y no se guardan en `localStorage`, `sessionStorage` ni IndexedDB; el QR y la clave del factor se borran de la página al entrar. Si olvida la contraseña, «¿Olvidó la contraseña?» pide a Supabase un enlace por correo que vuelve a `admin.html`; el token del enlace se lee del fragmento, se borra de la barra de direcciones y, con el doble factor activo, exige el código de la app (sesión `aal2`) antes de aceptar la contraseña nueva. |
 | Tipos de cuenta | El tipo (caficultor, experto, consumidor) va cifrado en la bóveda y en la sesión; decide el menú, el panel y los roles con que se puede publicar. Un rol fuera de los permitidos para la cuenta se rechaza aunque se manipule el formulario. El formulario de cata solo existe para cuentas de experto. |
 | Consentimiento | Compartir exige marcar la autorización de tratamiento de datos, que enlaza a `privacidad.html` (Ley 1581 de 2012 y Decreto 1377 de 2013). El servidor rechaza cualquier envío sin `acepta: "si"`. |
+| Catas con texto libre | Lo percibido por sentido se limita a nariz, lengua y boca, hasta 4 términos de 30 caracteres cada uno, en minúsculas y sin caracteres de control; los defectos, a una lista fija de 9 con intensidad entera de 1 a 3. Se valida igual en el navegador (`normalizarSentidos`, `normalizarDefectos`), en la función `enviar_experiencia` y otra vez al mostrar lo que llega del servidor. El administrador ve ese texto antes de publicarlo. Cualquier tipo de cuenta puede catar, pero su rol sale del tipo de cuenta y cada grupo se resume aparte. |
 | Datos del servidor | Antes de mostrarse, cada café y cada experiencia pasan por `limpiarCafe` y `limpiarCompartida`: identificadores con formato válido, textos recortados, puntajes y notas filtrados y listas cerradas; lo que no cumple se descarta. Todo se pinta con `textContent`. |
 | Visitas | Una fila por página y día, sin cookies, IP ni identificadores. No se cuentan si el navegador envía *Do Not Track* o *Global Privacy Control*. |
 | Referer | `no-referrer` en todas las páginas. |
@@ -101,7 +102,7 @@ Todas las suites abren Chromium sin interfaz con Playwright. Supabase se reempla
 | Servidor | La clave publicable nunca va en la cabecera Authorization | Pasa |
 | General | Sin errores de JavaScript ni diálogos durante las pruebas | Pasa |
 
-### El ciclo con los tres tipos de cuenta (`tests/ciclo.mjs`): 40/40 pasan (6 nuevas: el administrador recupera su contraseña)
+### El ciclo con los tres tipos de cuenta (`tests/ciclo.mjs`): 48/48 pasan (incluye catas de consumidores con sentidos y defectos, medias por grupo y la recuperación de la contraseña del administrador)
 
 | Prueba | Resultado |
 |---|---|

@@ -1,6 +1,6 @@
 // El ciclo de CaféHuila: catálogo común (panel, cafés propios y cafés publicados) y resúmenes de lo que
 // dicen productores, expertos y consumidores de cada café. Lo usan Experiencias y los tres paneles.
-import { ROLES, ATRIBUTOS_CATA } from './store.js';
+import { ROLES, ATRIBUTOS_CATA, SENTIDOS, DEFECTOS } from './store.js';
 import { CAFES_PANEL, ATRIBUTOS_PANEL } from './experiencias-panel.js';
 import { experienciasAprobadas, cafesAprobados } from './nube.js';
 
@@ -45,6 +45,23 @@ export function resumenCafe(cafe, compartidas = [], propias = []) {
   const todas = [...propias, ...compartidas.filter((x) => x.cafe === cafe.id && !ids.has(x.id))].filter((x) => x.cafe === cafe.id);
   const por = (g) => todas.filter((x) => grupoDe(x.rol) === g);
   const catas = todas.filter((x) => Object.keys(x.puntajes || {}).length);
+  // las catas se resumen por grupo: no se mezclan expertos, consumidores y productores en una sola media
+  const catasDe = (g) => catas.filter((x) => grupoDe(x.rol) === g);
+  const mediaPuntajes = (lista) => Object.fromEntries(ATRIBUTOS_CATA.map(([k]) => [k, media(lista.map((x) => x.puntajes[k]))]));
+  // lo percibido por sentido: término → cuántas personas y de qué grupos
+  const sentidos = {};
+  for (const [k] of SENTIDOS) {
+    const m = new Map();
+    for (const x of todas) for (const t of x.sentidos?.[k] || []) {
+      const e = m.get(t) || { termino: t, n: 0, grupos: new Set() };
+      e.n += 1; e.grupos.add(grupoDe(x.rol)); m.set(t, e);
+    }
+    sentidos[k] = [...m.values()].sort((a, b) => b.n - a.n || a.termino.localeCompare(b.termino)).slice(0, 12).map((e) => ({ ...e, grupos: [...e.grupos] }));
+  }
+  const defectos = DEFECTOS.map(([k, t]) => {
+    const v = todas.map((x) => x.defectos?.[k]).filter(Number.isFinite);
+    return { clave: k, nombre: t, n: v.length, intensidad: media(v) };
+  }).filter((d) => d.n).sort((a, b) => b.n - a.n);
   const palabras = new Map();
   for (const x of todas) if (x.palabra) { const w = x.palabra.toLowerCase(); palabras.set(w, (palabras.get(w) || 0) + 1); }
   const compra = todas.filter((x) => x.compraria);
@@ -56,8 +73,13 @@ export function resumenCafe(cafe, compartidas = [], propias = []) {
     gustoExpertos: media(por('expertos').map((x) => x.gusto)),
     gustoConsumidores: media(por('consumidores').map((x) => x.gusto)),
     compraria: compra.length ? (100 * compra.filter((x) => x.compraria === 'Sí').length) / compra.length : null,
-    catas: catas.length,
-    puntajes: Object.fromEntries(ATRIBUTOS_CATA.map(([k]) => [k, media(catas.map((x) => x.puntajes[k]))])),
+    catas: catasDe('expertos').length,
+    catasTotal: catas.length,
+    catasPor: { expertos: catasDe('expertos').length, consumidores: catasDe('consumidores').length, productores: catasDe('productores').length },
+    puntajes: mediaPuntajes(catasDe('expertos')),
+    puntajesPor: { expertos: mediaPuntajes(catasDe('expertos')), consumidores: mediaPuntajes(catasDe('consumidores')), productores: mediaPuntajes(catasDe('productores')) },
+    sentidos,
+    defectos,
     panel: cafe.delPanel ? ATRIBUTOS_PANEL[cafe.codigo] || null : null,
     palabras: [...palabras.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6),
     recuerdos: todas.filter((x) => x.recuerdo).slice(0, 3).map((x) => x.recuerdo),

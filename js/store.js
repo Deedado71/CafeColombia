@@ -35,6 +35,20 @@ export const ROLES_POR_TIPO = { caficultor: ['caficultor'], experto: ['catador',
 // Atributos de la hoja de cata del panel (RATA adaptado del CVA) y sus 31 notas.
 export const ATRIBUTOS_CATA = [['fragancia', 'Fragancia'], ['aroma', 'Aroma'], ['acidez', 'Acidez'], ['dulzor', 'Dulzor'], ['amargor', 'Amargor'], ['cuerpo', 'Cuerpo'], ['astringencia', 'Astringencia'], ['residual', 'Residual'], ['gusto', 'Gusto global']];
 export const NOTAS_HOJA = ['Fresa', 'Ciruela', 'Cereza', 'Vino tinto', 'Maracuyá', 'Mango', 'Durazno', 'Lima', 'Limón', 'Limón mandarino', 'Naranja', 'Bergamota', 'Jazmín', 'Rosa', 'Manzanilla', 'Azúcar morena', 'Caramelo', 'Galleta', 'Malta', 'Miel de abejas', 'Nuez', 'Avellana', 'Almendra', 'Chocolate de leche', 'Cocoa', 'Chocolate amargo', 'Canela', 'Cardamomo', 'Tabaco', 'Tierra mojada', 'Madera'];
+// Lo que cada persona percibe por sentido, aunque no esté en la hoja ni lo detecten la nariz y la lengua electrónicas.
+export const SENTIDOS = [
+  ['nariz', 'Nariz', 'Olores y aromas, en seco y con el agua'],
+  ['lengua', 'Lengua', 'Sabores: dulce, ácido, amargo, salado'],
+  ['boca', 'Boca', 'Sensaciones: cuerpo, textura, lo que queda'],
+];
+export const MAX_TERMINOS = 4;
+// Defectos frecuentes en taza, con su intensidad (1 leve, 2 media, 3 fuerte).
+export const DEFECTOS = [
+  ['fermentado', 'Fermentado o avinagrado'], ['moho', 'Moho o humedad'], ['sucio', 'Sucio o terroso'],
+  ['quimico', 'Químico o fenólico'], ['papa', 'Papa cruda'], ['quemado', 'Quemado o ahumado'],
+  ['rancio', 'Rancio o viejo'], ['verde', 'Verde o a pasto'], ['reseco', 'Astringente o reseco'],
+];
+export const NIVELES_DEFECTO = [[1, 'leve'], [2, 'media'], [3, 'fuerte']];
 export const FAMILIAS_REGISTRO = ['', 'Floral', 'Frutal', 'Cítrico', 'Dulce', 'Tostado', 'Especiado', 'Terroso', 'Fermentado', 'Nuez', 'Otra'];
 export const COMPRA = ['', 'Sí', 'Tal vez', 'No'];
 const ID_RE = /^[a-z0-9]{1,20}$/;
@@ -80,6 +94,37 @@ export function normalizarPuntajes(p) {
   for (const [k] of ATRIBUTOS_CATA) {
     const v = Number(p[k]);
     if (Number.isInteger(v) && v >= 1 && v <= 9) out[k] = v;
+  }
+  return out;
+}
+/** Términos libres por sentido: texto corto en minúsculas, sin repetir, máximo 4 por sentido. */
+export function terminos(v) {
+  const lista = Array.isArray(v) ? v : typeof v === 'string' ? v.split(/[,;\n]/) : [];
+  const out = [];
+  for (const x of lista.slice(0, 20)) {
+    if (typeof x !== 'string') continue;
+    const t = texto(x.toLowerCase(), 30);
+    if (t && !out.includes(t)) out.push(t);
+    if (out.length >= MAX_TERMINOS) break;
+  }
+  return out;
+}
+export function normalizarSentidos(s) {
+  const out = {};
+  if (!s || typeof s !== 'object' || Array.isArray(s)) return out;
+  for (const [k] of SENTIDOS) {
+    const t = Object.hasOwn(s, k) ? terminos(s[k]) : [];
+    if (t.length) out[k] = t;
+  }
+  return out;
+}
+/** Defectos: solo los de la lista, con intensidad entera de 1 a 3. */
+export function normalizarDefectos(d) {
+  const out = {};
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return out;
+  for (const [k] of DEFECTOS) {
+    const v = Object.hasOwn(d, k) ? Number(d[k]) : NaN;
+    if (Number.isInteger(v) && v >= 1 && v <= 3) out[k] = v;
   }
   return out;
 }
@@ -197,6 +242,7 @@ export function normalizarExperiencia(e = {}, idsCafe = []) {
   if (!ID_RE.test(cafe) || !idsCafe.includes(cafe)) throw new RangeError('Elija un café de la lista');
   const palabra = texto(e.palabra, 40), recuerdo = texto(e.recuerdo, 300);
   const puntajes = normalizarPuntajes(e.puntajes);
+  const sentidos = normalizarSentidos(e.sentidos), defectos = normalizarDefectos(e.defectos);
   if (!palabra && !recuerdo && !Object.keys(puntajes).length) throw new RangeError('Escriba al menos una palabra o un recuerdo');
   const gusto = numero(e.gusto, 1, 9, 'Gusto') ?? puntajes.gusto ?? null;
   return {
@@ -214,6 +260,8 @@ export function normalizarExperiencia(e = {}, idsCafe = []) {
     compraria: opcion(e.compraria, COMPRA, ''),
     puntajes,
     notas: normalizarNotas(e.notas),
+    sentidos,
+    defectos,
     fecha: fecha(e.fecha) || hoy(),
     // identificador de la copia compartida en CaféHuila (Supabase), si se compartió
     nube: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(e.nube || '') ? e.nube : '',

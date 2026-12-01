@@ -11,9 +11,11 @@ Lo construí como parte de mi Proyecto de Desarrollo Profesional en la Universid
 | Cuenta | Qué ve en el menú | Qué hace en el ciclo |
 |---|---|---|
 | **Caficultor o productor** | Panel, Fincas, Lotes, Predicción, Rueda, Experiencias, Guía, Evidencia | Registra fincas, lotes y cafés; publica su café o su marca; recibe en «Lo que dicen de sus cafés» las catas de expertos y las experiencias de consumidores (gusto, compra, palabras y recuerdos). |
-| **Experto** (catador, barista, tostador) | Mis catas, Cafés, Rueda, Evidencia, Instrumentos | Cata cualquier café con los 9 atributos de la hoja del panel (1 a 9) y hasta 8 de sus 31 notas; ve su calibración frente al panel de Pitalito y las notas que más marca. |
-| **Consumidor** | Mis cafés, Cafés, Rueda | Cuenta su experiencia (palabra, recuerdo, gusto, si lo compraría); ve su rueda de gustos y cafés que le podrían gustar según lo que le gustó. |
+| **Experto** (catador, barista, tostador) | Mis catas, Cafés, Rueda, Evidencia, Instrumentos | Cata cualquier café con los 9 atributos de la hoja del panel (1 a 9), hasta 8 de sus 31 notas, lo que percibió en nariz, lengua y boca y los defectos; ve su calibración frente al panel de Pitalito y las notas que más marca. |
+| **Consumidor** | Mis cafés, Cafés, Rueda | Cuenta su experiencia (palabra, recuerdo, gusto, si lo compraría) o cata el café con la misma hoja, con sus propias palabras por sentido y los defectos que note; ve su rueda de gustos y cafés que le podrían gustar según lo que le gustó. |
 | **Sin cuenta** | Inicio, Experiencias, Evidencia, Instrumentos, Acerca | Puede leer todo lo publicado y contar una experiencia, que se publica después de la revisión. |
+
+Los caficultores también pueden catar. Cada grupo (expertos, consumidores, productores) tiene su propia media en la tabla de catas, para que las catas de unos no muevan las de otros.
 
 El administrador revisa en `admin.html` los cafés, catas y experiencias antes de publicarlos, y ve las visitas por página.
 
@@ -37,6 +39,19 @@ El administrador revisa en `admin.html` los cafés, catas y experiencias antes d
 | `privacidad.html` | Política de tratamiento de datos (Ley 1581 de 2012). |
 | `admin.html` | Moderación y visitas (contraseña + código de app autenticadora). No aparece en el menú. |
 
+## Lo que perciben las personas
+
+La nariz y la lengua electrónicas no detectan todo, y cada persona percibe distinto. Por eso cada cata acepta, además de las notas de la hoja:
+
+- **Por sentido:** hasta 4 olores o aromas (nariz), sabores (lengua) y sensaciones (boca) escritos con las propias palabras.
+- **Defectos:** fermentado, moho, sucio, químico, papa, quemado, rancio, verde o astringente, cada uno leve, medio o fuerte.
+
+En la página de cada café, «Lo que percibieron las personas» los agrupa por sentido, cuenta cuántas personas los dijeron y de qué grupo, y marca como «nuevo» lo que no está en la rueda. Lo escrito a mano pasa por la revisión del administrador antes de publicarse.
+
+**Rueda de cada café:** cada rueda tiene su propia escala (el descriptor más marcado tiene el color más fuerte; lo que nadie marcó queda en gris) y muestra en cada segmento el porcentaje de hojas del panel que lo marcaron.
+
+**Proyección:** el siguiente proyecto es aprender patrones por sentido (nariz, lengua, boca, oído y vista) que estimen el perfil de un café sin medirlo todo cada vez. Las catas ya se guardan con atributos, notas, sentidos, defectos y grupo para poder entrenarlos.
+
 ## Los modelos y sus límites
 
 - **Estimador por finca:** perfil base por variedad ajustado por proceso, tueste y altitud. Bourbon, Geisha y Papayo salen del panel; las demás variedades son aproximaciones.
@@ -52,9 +67,9 @@ Las cuentas no usan servidor: cada una se guarda cifrada (PBKDF2 + AES-GCM-256) 
 
 - 62/62 pruebas funcionales de punta a punta, con un Supabase simulado.
 - 63/63 pruebas de seguridad: código de recuperación, XSS almacenado, CSP y Trusted Types, cifrado en reposo, aislamiento entre cuentas, fuerza bruta, enumeración, sesión, importación maliciosa, inyección en CSV, respuestas maliciosas del servidor, claves y sesión del administrador.
-- 40/40 pruebas del ciclo con las tres cuentas y el administrador con doble factor (incluida la recuperación de su contraseña).
+- 48/48 pruebas del ciclo con las tres cuentas (catas por grupo, sentidos y defectos) y el administrador con doble factor (incluida la recuperación de su contraseña).
 - 7/7 propiedades de fuzzing (fast-check, 400 entradas cada una) y 40/40 pruebas de calidad (accesibilidad WCAG 2.1 AA, enlaces, móvil, metadatos y peso).
-- 43/43 pruebas de las reglas de Supabase en PostgreSQL 16, y una sonda contra el proyecto real.
+- 47/47 pruebas de las reglas de Supabase en PostgreSQL 16, y una sonda contra el proyecto real.
 - ESLint con `no-unsanitized` y `security`: 0 errores. `npm audit`: 0 vulnerabilidades.
 
 ## Experiencias compartidas y administración (Supabase)
@@ -63,9 +78,10 @@ Las cuentas no usan servidor: cada una se guarda cifrada (PBKDF2 + AES-GCM-256) 
 2. **Authentication → Users → Add user → Create new user**: correo y contraseña del administrador, con *Auto Confirm User*.
 3. Pegar [`supabase/administrador.sql`](supabase/administrador.sql) (con ese correo) y pulsar **Run**.
 4. Recomendado: en **Authentication → Sign In / Providers**, desactivar *Allow new users to sign up*, para que nadie más cree cuentas en el proyecto.
-5. En **Authentication → URL Configuration**, poner como *Site URL* `https://deedado71.github.io/CafeColombia/admin.html` y agregarla en *Redirect URLs*, para que el correo de «¿Olvidó la contraseña?» vuelva a la página.
-6. Entrar a `admin.html`. La primera vez muestra un código QR para registrar una app autenticadora (Google Authenticator, Microsoft Authenticator, Authy…); desde entonces pide la contraseña y el código de 6 dígitos.
-7. En GitHub, **Actions → Sonda contra Supabase → Run workflow** comprueba las reglas contra el proyecto real. Después, en `admin.html → Mantenimiento`, borre los registros «prueba-automatica» que deja.
+5. Si ya tenía instalado el esquema, vuelva a correr `esquema.sql` cuando haya cambios: agrega las columnas nuevas (versión 3: sentidos y defectos) sin perder datos. Mientras no lo haga, la página sigue mostrando lo publicado, pero sin esa información.
+6. En **Authentication → URL Configuration**, poner como *Site URL* `https://deedado71.github.io/CafeColombia/admin.html` y agregarla en *Redirect URLs*, para que el correo de «¿Olvidó la contraseña?» vuelva a la página.
+7. Entrar a `admin.html`. La primera vez muestra un código QR para registrar una app autenticadora (Google Authenticator, Microsoft Authenticator, Authy…); desde entonces pide la contraseña y el código de 6 dígitos.
+8. En GitHub, **Actions → Sonda contra Supabase → Run workflow** comprueba las reglas contra el proyecto real. Después, en `admin.html → Mantenimiento`, borre los registros «prueba-automatica» que deja.
 
 La página usa solo la clave **publicable** (`sb_publishable_…`), que está hecha para ir en el navegador. La clave secreta y la `service_role` nunca van en el código.
 
@@ -120,8 +136,10 @@ Para regenerar las páginas después de editar plantillas: `python3 tools/build_
 | ![](docs/capturas/prediccion.jpg) | ![](docs/capturas/evidencia.jpg) | ![](docs/capturas/instrumentos.jpg) |
 | **Experiencias** | **Administración** | **Café en el ciclo** |
 | ![](docs/capturas/experiencias.jpg) | ![](docs/capturas/admin.jpg) | ![](docs/capturas/ciclo_cafe.jpg) |
-| **Panel del experto** | **Panel del consumidor** | |
-| ![](docs/capturas/experto.jpg) | ![](docs/capturas/consumidor.jpg) | |
+| **Panel del experto** | **Panel del consumidor** | **Rueda de un café** |
+| ![](docs/capturas/experto.jpg) | ![](docs/capturas/consumidor.jpg) | ![](docs/capturas/rueda_cafe.jpg) |
+| **Catas por grupo** | **Lo que percibieron las personas** | |
+| ![](docs/capturas/catas_por_grupo.jpg) | ![](docs/capturas/percibido.jpg) | |
 
 ## Licencia
 

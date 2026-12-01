@@ -59,7 +59,7 @@ export function crearNube({ factorVerificado = false } = {}) {
       const notas = [...new Set((Array.isArray(d.notas) ? d.notas : []).filter((n) => NOTAS.includes(n)))].slice(0, 8);
       if (!d.palabra && !d.recuerdo && !Object.keys(puntajes).length) return error('Escriba al menos una palabra o un recuerdo');
       const id = uuid();
-      estado.experiencias.push({ ...d, id, creada: new Date().toISOString(), intensidad: d.intensidad ? Number(d.intensidad) : null, gusto: d.gusto ? Number(d.gusto) : null, puntajes, notas, estado: 'pendiente' });
+      estado.experiencias.push({ ...d, id, creada: new Date().toISOString(), intensidad: d.intensidad ? Number(d.intensidad) : null, gusto: d.gusto ? Number(d.gusto) : null, puntajes, notas, sentidos: d.sentidos && typeof d.sentidos === 'object' && !Array.isArray(d.sentidos) ? d.sentidos : {}, defectos: Object.fromEntries(Object.entries(d.defectos || {}).filter(([, v]) => /^[1-3]$/.test(String(v))).map(([k, v]) => [k, Number(v)])), estado: 'pendiente' });
       return json(200, id);
     }
     if (ruta === '/rest/v1/rpc/publicar_cafe') {

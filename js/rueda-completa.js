@@ -49,7 +49,9 @@ export function armarRueda(codigo, propias = []) {
   for (const e of propias) {
     // análogo y palabra (i = 0, 1) pueden crear descriptores nuevos; las notas de una cata solo suman a los que existen
     const notas = Array.isArray(e.notas) ? e.notas : [];
-    const terminos = [String(e.analogo || '').trim(), String(e.palabra || '').trim(), ...notas.map(String)];
+    // lo percibido por sentido (nariz, lengua, boca) suma a los descriptores que ya existen, como las notas
+    const sentidos = e.sentidos && typeof e.sentidos === 'object' ? Object.values(e.sentidos).flat() : [];
+    const terminos = [String(e.analogo || '').trim(), String(e.palabra || '').trim(), ...notas.map(String), ...sentidos.map(String)];
     for (const [i, t] of terminos.entries()) {
       if (!t) continue;
       const p = plano(t);
@@ -92,6 +94,11 @@ export function dibujarRuedaCompleta(svg, rueda, titulo = ['Rueda de', 'Pitalito
     if (radial ? n > 90 && n < 270 : n > 90 && n < 270) rot += 180;
     return s('text', { class: clase, x: x.toFixed(1), y: y.toFixed(1), 'text-anchor': 'middle', 'dominant-baseline': 'central', transform: `rotate(${rot.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})`, text: t });
   };
+  // escala propia de cada rueda: el descriptor más marcado tiene el color más fuerte; lo que nadie marcó queda gris
+  const todos = rueda.flatMap((c) => c.familias.flatMap((f) => f.desc));
+  const maxPct = Math.max(0, ...todos.filter((d) => d.pct !== null).map((d) => d.pct));
+  const maxPropias = Math.max(0, ...todos.map((d) => d.propias));
+  const nivelDe = (d) => (d.pct !== null && maxPct > 0 ? d.pct / maxPct : maxPropias > 0 ? d.propias / maxPropias : 0);
   let a = -Math.PI / 2;
   for (const c of rueda) {
     const ac0 = a;
@@ -99,18 +106,25 @@ export function dibujarRuedaCompleta(svg, rueda, titulo = ['Rueda de', 'Pitalito
       const af0 = a;
       for (const d of f.desc) {
         const a0 = a, a1 = a + paso;
-        const nivel = d.pct !== null ? Math.min(1, d.pct / 40) : Math.min(1, d.propias / 3);
-        const seg = s('path', { d: arco(R.f1, R.d1, a0, a1), fill: c.color, 'fill-opacity': (0.1 + 0.85 * nivel).toFixed(2), stroke: d.nuevo ? c.color : 'white', 'stroke-width': d.nuevo ? 1.5 : 1.5, 'stroke-dasharray': d.nuevo ? '4 3' : null, class: 'seg' });
+        const nivel = nivelDe(d);
+        const vacio = nivel === 0 && !d.propias;
+        const seg = s('path', { d: arco(R.f1, R.d1, a0, a1), fill: c.color, 'fill-opacity': (vacio ? 0.08 : 0.12 + 0.86 * nivel).toFixed(2), stroke: d.nuevo ? c.color : 'white', 'stroke-width': 1.5, 'stroke-dasharray': d.nuevo ? '4 3' : null, class: 'seg' + (vacio ? ' vacio' : '') });
         seg.append(s('title', { text: `${d.nombre}${d.pct !== null ? ` · ${fmt(d.pct, 0)} % del panel` : ''}${d.propias ? ` · ${d.propias} ${d.propias === 1 ? 'registro' : 'registros'}` : ''}${d.nuevo ? ' · descriptor nuevo' : ''}` }));
         svg.append(seg);
         const am = (a0 + a1) / 2;
-        svg.append(texto(R.f1 + 70, am, d.nombre + (d.propias ? ' •' : ''), 'wd' + (nivel > 0.55 ? ' claro' : '') + (d.nuevo ? ' nuevo' : '')));
+        const conPct = d.pct !== null && d.pct >= 0.5;
+        const nombre = d.nombre + (d.propias ? ' •' : '');
+        const largo = conPct && nombre.length > 13;
+        svg.append(texto(conPct ? R.f1 + (largo ? 52 : 58) : R.f1 + 68, am, nombre, 'wd' + (largo ? ' largo' : '') + (nivel > 0.55 ? ' claro' : '') + (d.nuevo ? ' nuevo' : '') + (vacio ? ' apagado' : '')));
+        if (conPct) svg.append(texto(R.d1 - 15, am, `${fmt(d.pct, 0)} %`, 'wp' + (nivel > 0.55 ? ' claro' : '')));
         a = a1;
       }
       const vals = f.desc.filter((d) => d.pct !== null).map((d) => d.pct);
       const fm = vals.length ? vals.reduce((x, y) => x + y, 0) / vals.length : 0;
-      svg.append(s('path', { d: arco(R.c1, R.f1, af0, a), fill: c.color, 'fill-opacity': (0.35 + 0.6 * Math.min(1, fm / 30)).toFixed(2), stroke: 'white', 'stroke-width': 2 }));
-      svg.append(texto((R.c1 + R.f1) / 2, (af0 + a) / 2, f.fam, 'wf claro', a - af0 < 0.9));
+      const opFam = 0.35 + 0.6 * Math.min(1, fm / 30);
+      svg.append(s('path', { d: arco(R.c1, R.f1, af0, a), fill: c.color, 'fill-opacity': opFam.toFixed(2), stroke: 'white', 'stroke-width': 2 }));
+      // texto blanco solo sobre un fondo bastante oscuro; en familias casi vacías va con el color de la página
+      svg.append(texto((R.c1 + R.f1) / 2, (af0 + a) / 2, f.fam, 'wf' + (opFam > 0.55 ? ' claro' : ''), a - af0 < 0.9));
     }
     svg.append(s('path', { d: arco(R.c0, R.c1, ac0, a), fill: c.color, stroke: 'white', 'stroke-width': 3 }));
     const am = (ac0 + a) / 2;

@@ -22,7 +22,7 @@ set role anon;
 select set_config('request.headers','{"cf-connecting-ip":"1.1.1.1","x-forwarded-for":"9.9.9.9, 1.1.1.1"}',false) is not null;
 select pg_temp.espera_error($$select public.enviar_experiencia('{"cafe":"g","rol":"consumidor","palabra":"x"}')$$, 'Sin aceptar datos no comparte', 'tratamiento de datos');
 select pg_temp.ok(public.enviar_experiencia('{"acepta":"si","cafe":"g","rol":"catador","palabra":"suave","puntajes":{"acidez":"7","gusto":"8","fragancia":"99","hack":"5","dulzor":7},"notas":["Ciruela","Ciruela","Panela","<b>x</b>","Cocoa"],"estado":"aprobada"}') is not null, 'Cata de experto se envía');
-select pg_temp.ok(public.enviar_experiencia('{"acepta":"si","cafe":"brn","rol":"catador","puntajes":{"acidez":"6"}}') is not null, 'Una cata solo con puntajes es válida');
+select pg_temp.ok(public.enviar_experiencia('{"acepta":"si","cafe":"brn","rol":"consumidor","puntajes":{"acidez":"6"},"sentidos":{"nariz":["Panela quemada","mora","MORA","",5,"a\u0001b","sexto"],"lengua":["Sal"],"oreja":["x"],"boca":"no-es-lista"},"defectos":{"fermentado":"2","papa":3,"moho":"9","hack":"1","quemado":"1.5"}}') is not null, 'Un consumidor también cata, con sentidos y defectos');
 select pg_temp.espera_error($$select public.enviar_experiencia('{"acepta":"si","cafe":"g","rol":"catador","puntajes":{"acidez":"0"}}')$$, 'Puntaje fuera de 1–9 no cuenta como contenido', 'al menos una palabra');
 select pg_temp.espera_error($$select public.enviar_experiencia('{"acepta":"si","cafe":"g","rol":"admin","palabra":"a"}')$$, 'Rol inválido', 'Rol no válido');
 select pg_temp.espera_error($$select public.enviar_experiencia('[1]')$$, 'JSON que no es objeto', 'Datos no válidos');
@@ -88,3 +88,7 @@ select pg_temp.ok((select count(*) from public.cafes_compartidos where estado = 
 select pg_temp.ok(public.cabeceras_presentes() = '{cf-connecting-ip}', 'El diagnóstico devuelve solo los nombres de las cabeceras de IP (sin valores)');
 select pg_temp.ok((select nombre from public.cafes_compartidos) = 'Finca El Mirador', 'El público ve el café aprobado');
 reset role;
+select pg_temp.ok((select sentidos from public.experiencias_compartidas where cafe = 'brn') = '{"nariz":["panela quemada","mora","a b","sexto"],"lengua":["sal"]}'::jsonb, 'Sentidos: solo nariz, lengua y boca, en minúsculas, sin repetir ni controles, máximo 4');
+select pg_temp.ok((select defectos from public.experiencias_compartidas where cafe = 'brn') = '{"fermentado":2,"papa":3}'::jsonb, 'Defectos: solo los de la lista con intensidad 1 a 3');
+select pg_temp.ok((select sentidos = '{}' and defectos = '{}' from public.experiencias_compartidas where palabra = 'suave'), 'Sin sentidos ni defectos quedan objetos vacíos');
+select pg_temp.espera_error($$update public.experiencias_compartidas set sentidos = '[]' where cafe = 'brn'$$, 'La tabla exige que sentidos sea un objeto', 'experiencias_sentidos_objeto');
