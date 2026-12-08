@@ -89,7 +89,7 @@ jobs:
         with:
           path: _site
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
   zap:
     # escaneo pasivo de OWASP ZAP sobre el sitio publicado; deja el informe como artefacto
